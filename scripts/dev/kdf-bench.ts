@@ -8,11 +8,14 @@
  * output) alternately with the pure-JS engine and the Rust wasm engine,
  * then reports the per-engine mean and the speedup. Interleaved order
  * so thermal drift, allocator state, and JIT warmup hit both engines
- * the same way. Run: deno task scripts/dev/kdf-bench.ts
+ * the same way. Run: deno run --unstable-sloppy-imports --allow-read=. --allow-env --no-prompt scripts/dev/kdf-bench.ts
  */
 
 import { argon2id } from '@noble/hashes/argon2.js';
-import { loadArgon2idEngine, type Argon2idWasmEngine } from '../../src/lib/utils/kdf-wasm-engine';
+import {
+	loadArgon2idEngine,
+	type Argon2idWasmEngine
+} from '../../src/lib/utils/kdf-wasm-engine.ts';
 
 const OPTIONS = { m: 64 * 1024, t: 3, p: 1, dkLen: 32 };
 const PASSPHRASE = 'bmi-stellar kdf bench passphrase';
