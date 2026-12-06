@@ -3,7 +3,6 @@
 
 <script lang="ts">
 	import { Activity, Gem, Target } from 'lucide-svelte';
-	import { onMount, onDestroy } from 'svelte';
 	import { t as _t, localeVersion } from '#lib/i18n/index.ts';
 	import { getAppVersionDisplay } from '#lib/utils/app-version.ts';
 	let _rv = $derived($localeVersion);
@@ -13,28 +12,12 @@
 		return _t(key, params);
 	}
 	const appVersionTag = `v${getAppVersionDisplay()}`;
-
-	let animate = $state(false);
-	let rafId: number | null = null;
-
-	onMount(() => {
-		// Trigger animation on next frame for smooth entry
-		rafId = requestAnimationFrame(() => {
-			animate = true;
-		});
-	});
-
-	onDestroy(() => {
-		if (rafId !== null) {
-			cancelAnimationFrame(rafId);
-		}
-	});
 </script>
 
 <header class="hero-section">
 	<div class="hero-background"></div>
 
-	<div class="hero-content" class:animate>
+	<div class="hero-content">
 		<div class="hero-avatar" aria-hidden="true">
 			<!-- night-engrave-1: DPR-correct srcset over the master asset set.
              Every slot serves a real-width file so the browser always picks
@@ -90,26 +73,31 @@
 </header>
 
 <style>
+	/* Night-res-1: the entrance is pure CSS so the hero paints with the
+           HTML instead of waiting for hydration. The old JS gate held the whole
+           hero at opacity: 0 until onMount + rAF, which on a cold mobile load
+           left only the pager tab as the visible (and therefore LCP) content.
+           A CSS animation reaches the same 0.8s fade-up without that gate. */
 	.hero-content {
-		opacity: 0;
-		transform: translateY(20px);
-		transition:
-			opacity 0.8s var(--easing-material),
-			transform 0.8s var(--easing-material);
-		/* will-change removed — browser auto-promotes during transition */
+		animation: hero-enter 0.8s var(--easing-material) both;
 	}
 
-	.hero-content.animate {
-		opacity: 1;
-		transform: translateY(0);
+	@keyframes hero-enter {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
 	}
 
 	/* Reduced motion support */
 	@media (prefers-reduced-motion: reduce) {
 		.hero-content {
-			opacity: 1;
-			transform: none;
-			transition: none;
+			animation: none;
 		}
 	}
 </style>
