@@ -6,14 +6,19 @@ import { browser } from '$app/env';
 import { getAppVersionRaw } from '#lib/utils/app-version.ts';
 import { warnDevOnce } from '#lib/utils/warn-dev.ts';
 
-const UPSTREAM_PACKAGE_URL = 'https://raw.githubusercontent.com/oxyzenQ/bmi/main/package.json';
-const UPSTREAM_COMMIT_URL = 'https://api.github.com/repos/oxyzenQ/bmi/commits/main';
+const UPSTREAM_CHECK_URL = '/api/upstream-check';
 
-interface UpstreamPackage {
-	version?: string;
-}
-interface UpstreamCommit {
-	sha?: string;
+/**
+ * The edge-cached server snapshot served by the same-origin
+ * /api/upstream-check endpoint (night-res-1): both upstream reads -
+ * raw.githubusercontent.com (package.json) and api.github.com (the
+ * per-IP rate-limited commits endpoint that used to answer 403 on
+ * shared egress) - happen server-side, and the edge cache amortizes
+ * one upstream fetch per freshness window across a whole region.
+ */
+interface UpstreamSnapshot {
+	version?: string | null;
+	commit?: string | null;
 }
 
 type PwaUpdateCheckSource = 'manual' | 'auto';
@@ -21,13 +26,14 @@ type PwaUpdateCheckStatus = 'update-available' | 'up-to-date' | 'offline' | 'err
 
 /**
  * Minimum spacing between timer-driven automatic upstream update
- * checks (12 hours). The automatic check is a third-party GET: without
- * a floor it fires on every production load, maximizing the IP, user
- * agent, and timing exposure the README discloses and burning the
- * unauthenticated api.github.com per-IP pool on shared egress. Manual
- * checks (About) and service-worker-driven confirmations never
- * throttle. A failed or offline attempt is not recorded, so the next
- * load retries instead of blinding the check for the window.
+ * checks (12 hours). The automatic check is one same-origin GET to
+ * the edge-cached /api/upstream-check endpoint; without a floor it
+ * would still fire on every production load, keeping a request on
+ * the wire where one cached edge snapshot per region would do, and
+ * blinding the check for the window. Manual checks (About) and
+ * service-worker-driven confirmations never throttle. A failed or
+ * offline attempt is not recorded, so the next load retries instead
+ * of blinding the check for the window.
  */
 export const AUTO_UPDATE_CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000;
 
@@ -220,7 +226,7 @@ export function isNewerUpstreamForBuild({
 	suppressCommitMismatch = false
 
 	/** True while upstream mirrors may still be converging after an
-		            applied update: commit-mismatch-only signals are not updates. */
+                            applied update: commit-mismatch-only signals are not updates. */
 }: {
 	latestVersion: string | null;
 	latestCommit: string | null;
@@ -329,22 +335,32 @@ export async function checkForPwaUpdate(
 			const registration = registrationRef ?? (await navigator.serviceWorker?.getRegistration?.());
 			await registration?.update?.();
 
-			const [pkgResponse, commitResponse] = await Promise.allSettled([
-				fetch(UPSTREAM_PACKAGE_URL, { cache: 'no-store' }),
-				fetch(UPSTREAM_COMMIT_URL, { cache: 'no-store' })
-			]);
+			// night-res-1: one same-origin GET replaces the two
+			// cross-origin calls. cache: 'no-store' keeps the
+			// BROWSER cache out of the way; freshness is owned by
+			// the edge cache contract on the endpoint response
+			// (s-maxage 300 + stale-while-revalidate).
+			const response = await fetch(UPSTREAM_CHECK_URL, { cache: 'no-store' });
+			if (!response.ok) throw new Error('Update check failed');
 
 			let latestVersion: string | null = null;
 			let latestCommit: string | null = null;
 
-			if (pkgResponse.status === 'fulfilled' && pkgResponse.value.ok) {
-				const pkg = (await pkgResponse.value.json()) as UpstreamPackage;
-				latestVersion = typeof pkg.version === 'string' ? pkg.version.trim() : null;
-			}
-
-			if (commitResponse.status === 'fulfilled' && commitResponse.value.ok) {
-				const commit = (await commitResponse.value.json()) as UpstreamCommit;
-				latestCommit = typeof commit.sha === 'string' ? commit.sha.trim() : null;
+			try {
+				const snapshot = (await response.json()) as UpstreamSnapshot;
+				latestVersion =
+					typeof snapshot.version === 'string' && snapshot.version.trim()
+						? snapshot.version.trim()
+						: null;
+				latestCommit =
+					typeof snapshot.commit === 'string' && snapshot.commit.trim()
+						? snapshot.commit.trim()
+						: null;
+			} catch {
+				// A malformed snapshot body is a failed check, not a
+				// half-truth: fall through to the error path below.
+				latestVersion = null;
+				latestCommit = null;
 			}
 
 			if (!latestVersion && !latestCommit) {

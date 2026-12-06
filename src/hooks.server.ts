@@ -75,7 +75,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 				`font-src 'self' data:${vercelToolbarFontSrc}`,
 				`img-src 'self' data: blob:${vercelToolbarImgSrc}`,
 				"media-src 'self'",
-				`connect-src 'self' https://raw.githubusercontent.com https://api.github.com ${vercelInsightsOrigin}${vercelToolbarConnectSrc}`,
+				// night-res-1: the two GitHub upstream reads moved server-side
+				// (same-origin /api/upstream-check), so the page no longer
+				// contacts raw.githubusercontent.com or api.github.com at all.
+				`connect-src 'self' ${vercelInsightsOrigin}${vercelToolbarConnectSrc}`,
 				"manifest-src 'self'",
 				"worker-src 'self' blob:",
 				`frame-src 'self'${vercelLiveSrc}`,

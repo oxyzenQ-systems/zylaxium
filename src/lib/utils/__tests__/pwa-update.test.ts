@@ -33,6 +33,7 @@ import {
 	shortCommitId,
 	UPSTREAM_CONVERGENCE_WINDOW_MS
 } from '../../stores/pwa-update';
+import { getAppVersionRaw } from '../../utils/app-version';
 
 const FULL_SHA = '0123456789abcdef0123456789abcdef01234567';
 const OTHER_SHA = 'fedcba9876543210fedcba9876543210fedcba98';
@@ -424,6 +425,81 @@ describe('hard fresh cache purge (night-cafe-10)', () => {
 		vi.useRealTimers();
 		expect(deleted.sort()).toEqual(['cache-v1', 'cache-v2']);
 		expect(reloadSpy).toHaveBeenCalledTimes(1);
+	});
+});
+
+// ── upstream snapshot path (night-res-1) ──
+
+// The client now reads one same-origin endpoint (edge-cached, server
+// side) instead of the two rate-limited GitHub hosts. The mapping must
+// stay strict: a degraded snapshot (both fields empty) is a failed
+// check, not a false "up to date".
+
+describe('checkForPwaUpdate upstream snapshot path', () => {
+	function stubSnapshot(body: unknown, ok = true) {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({
+				ok,
+				status: ok ? 200 : 500,
+				json: async () => body
+			}))
+		);
+		vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+		vi.stubGlobal(
+			'serviceWorker',
+			Object.assign(navigator.serviceWorker ?? {}, { getRegistration: async () => null })
+		);
+	}
+
+	it('maps a full snapshot with the local version to up-to-date', async () => {
+		stubSnapshot({ version: getAppVersionRaw(), commit: FULL_SHA });
+		const result = await checkForPwaUpdate('manual');
+		expect(result.status).toBe('up-to-date');
+		expect(result.error).toBeNull();
+		let snapshot: { latestCommit?: string | null; latestVersion?: string | null } = {};
+		pwaUpdateState.subscribe((s) => (snapshot = s))();
+		expect(snapshot.latestCommit).toBe(normalizeCommitId(FULL_SHA));
+	});
+
+	it('maps a newer upstream version to update-available', async () => {
+		stubSnapshot({ version: '99.0.0', commit: OTHER_SHA });
+		const result = await checkForPwaUpdate('manual');
+		expect(result.status).toBe('update-available');
+	});
+
+	it('a degraded snapshot (both fields empty) is an error, not up-to-date', async () => {
+		stubSnapshot({ version: null, commit: null });
+		const result = await checkForPwaUpdate('manual');
+		expect(result.status).toBe('error');
+		expect(result.latestVersion).toBeNull();
+		expect(result.latestCommit).toBeNull();
+	});
+
+	it('a non-ok endpoint response is an error', async () => {
+		stubSnapshot({ version: '1.0.0', commit: FULL_SHA }, false);
+		const result = await checkForPwaUpdate('manual');
+		expect(result.status).toBe('error');
+	});
+
+	it('a malformed snapshot body is an error', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({
+				ok: true,
+				status: 200,
+				json: async () => {
+					throw new Error('invalid json');
+				}
+			}))
+		);
+		vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+		vi.stubGlobal(
+			'serviceWorker',
+			Object.assign(navigator.serviceWorker ?? {}, { getRegistration: async () => null })
+		);
+		const result = await checkForPwaUpdate('manual');
+		expect(result.status).toBe('error');
 	});
 });
 
