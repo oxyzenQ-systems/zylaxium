@@ -124,12 +124,12 @@ The zylaxium palette is a professional, dark-themed system with vibrant accents.
 
 ### 4.2. Accent colors
 
-| Role             | Color      | Hex       | Usage                              |
-| ---------------- | ---------- | --------- | ---------------------------------- |
-| Primary Accent   | Indigo 500 | `#6366F1` | Buttons, links, primary highlights |
-| Secondary Accent | Violet 500 | `#8B5CF6` | Secondary highlights, gauges       |
+| Role           | Color        | Hex       | Usage                              |
+| -------------- | ------------ | --------- | ---------------------------------- |
+| Primary Accent | Brand Purple | `#A855F7` | Buttons, links, primary highlights |
+| Light Tier     | Purple Tint  | `#C084FC` | Glow accents, gauge highlights     |
 
-> The accent hex values are the actual values used in `src/styles/tokens.css` (decomposed as `rgba(99,102,241,…)` for indigo and `rgba(139,92,246,…)` for violet). Tailwind's `Indigo 600` / `Violet 600` were referenced in older revisions but are not the values the cascade resolves to — use the hex values above for any external asset.
+> The accent hex values are the actual values used in `src/styles/tokens.css`: every purple family converges on the owner's brand purple `#A855F7` (the violet/purple/neon ladders are alpha steps of it, `rgba(168,85,247,…)`, and the light tiers `#C084FC`/`#E9D5FF` are its tints) — no other purple hue is allowed. This is the same purple the README support badge carries (`labelColor=111827`, flat-square). The Indigo `#6366F1` / Violet `#8B5CF6` accent values recorded in older revisions were removed with the rebrand and no longer exist anywhere in the source tree.
 
 > The premium white token was renamed with the rebrand:
 > `--zylaxium-white` (it previously carried the retired design word).

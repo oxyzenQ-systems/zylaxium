@@ -39,8 +39,8 @@
 > doc, open a PR — the docs themselves say the source is the truth.
 
 <p align="center">
-  <a href="https://ko-fi.com/rezky">
-    <img src="https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827" alt="Support on Ko-fi">
+  <a href="https://opencollective.com/oxyzenQ">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
 </p>
 
@@ -485,13 +485,13 @@ zylaxium is built and maintained independently by
 your own application, or saved you development time, consider
 supporting future maintenance:
 
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/rezky)
+[![Support zylaxium on Open Collective](https://img.shields.io/badge/Open%20Collective-donate-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827)](https://opencollective.com/oxyzenQ)
 
 _Support is completely optional, and the project will forever remain open-source._
 
 ### Public funding policy (final)
 
-- **Ko-fi** ([ko-fi.com/rezky](https://ko-fi.com/rezky)) is the **only** public
+- **Open Collective** ([opencollective.com/oxyzenQ](https://opencollective.com/oxyzenQ)) is the **only** public
   financial-support channel for this project.
 - **No public cryptocurrency address exists for this project.** Any crypto
   address you may have seen published for bmi in the past — for donations or
@@ -586,7 +586,7 @@ for the commercial ladder; trademark questions route through
 ---
 
 <p align="center">
-  © 2026 rezky_nightky (oxyzenQ). All rights reserved. zylaxium (zbmi)
+  © 2025-2026 rezky_nightky (oxyzenQ). All rights reserved. zylaxium (zbmi)
   and the zylaxium logo are trademarks of rezky_nightky (oxyzenQ).
 </p>
 

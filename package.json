@@ -99,8 +99,8 @@
 		"url": "https://github.com/oxyzenQ/zylaxium/issues"
 	},
 	"funding": {
-		"type": "ko-fi",
-		"url": "https://ko-fi.com/rezky"
+		"type": "opencollective",
+		"url": "https://opencollective.com/oxyzenQ"
 	},
 	"homepage": "https://github.com/oxyzenQ/zylaxium#readme",
 	"license": "AGPL-3.0-only OR LicenseRef-Commercial",

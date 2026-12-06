@@ -118,8 +118,8 @@ the gatekeeper — with these differences in legal scope:
 
 ## Payment
 
-- **Card payments:** the owner's Ko-fi page —
-  [ko-fi.com/rezky](https://ko-fi.com/rezky) — for Professional and
+- **Card payments:** the owner's Open Collective page —
+  [opencollective.com/oxyzenQ](https://opencollective.com/oxyzenQ) — for Professional and
   Business tiers.
 - **Enterprise Internal and White-Label / OEM:** invoiced under a signed
   agreement (bank transfer). Contact channels live in
