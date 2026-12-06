@@ -161,6 +161,10 @@ paper. Result: **ALL PASS, zero divergence** (36 checks).
   would be a second truth to keep in step — the zelynic
   one-discovery-law principle, applied to proofs.
 
+## Runtime migration note
+
+This audit captured package-manager commands before the Deno migration. Those snippets document the original experiment; current equivalent commands use `deno task` and the committed `deno.lock`.
+
 <!-- BMI-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.

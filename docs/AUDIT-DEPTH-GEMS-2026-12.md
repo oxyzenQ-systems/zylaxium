@@ -150,7 +150,7 @@ over-engineering this audit refuses.
 
 ```sh
 deno task test:fast && deno task test:crypto        # baseline green (126/126 crypto)
-bunx vitest run src/lib/utils/__tests__/db-versionchange.test.ts
+deno task test:run src/lib/utils/__tests__/db-versionchange.test.ts
 node -e "1" && grep -n "onversionchange" src/lib/utils/db.ts   # the gem, in-tree
 # dragon hunt (mechanical): exports with no runtime or test reference
 #   — method documented in the audit, run per-directory, core first
