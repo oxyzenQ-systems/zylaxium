@@ -28,4 +28,4 @@ release lanes — the Vercel deployment (zbmi.vercel.app), the PWA
 offline shell, and the repository source — ship the same source of
 truth (see verify.sh and scripts/build.sh).
 
-Repository: https://github.com/oxyzenQ/bmi
+Repository: https://github.com/oxyzenQ/zylaxium

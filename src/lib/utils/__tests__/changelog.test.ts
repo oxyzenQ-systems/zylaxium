@@ -252,14 +252,14 @@ describe('extractChangelogSection', () => {
 			'### Changed',
 			'- **a real entry** _(aaaaaaa)_',
 			'- **signed off as oxyzenQ) in prose** _(bbbbbbb)_',
-			'- **links github.com/oxyzenQ/bmi in prose** _(ccccccc)_',
+			'- **links github.com/oxyzenQ/zylaxium in prose** _(ccccccc)_',
 			''
 		].join('\n');
 		const section = extractChangelogSection(ledger, '80.0.0-night.1');
 		expect(section?.groups[0].entries).toHaveLength(2);
 		const flat = JSON.stringify(section);
 		expect(flat).not.toContain('oxyzenQ)');
-		expect(flat).toContain('github.com/oxyzenQ/bmi');
+		expect(flat).toContain('github.com/oxyzenQ/zylaxium');
 	});
 
 	it('ships the honest empty state when a section dissolves to ritual bullets alone', () => {

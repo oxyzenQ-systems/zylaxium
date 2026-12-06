@@ -8,7 +8,7 @@ import { json, type RequestHandler } from '@sveltejs/kit';
  *
  * The PWA update check used to fire two cross-origin GETs from every
  * client: raw.githubusercontent.com (package.json) and
- * api.github.com/repos/oxyzenQ/bmi/commits/main. The commits endpoint is
+ * api.github.com/repos/oxyzenQ/zylaxium/commits/main. The commits endpoint is
  * rate-limited per IP (60 unauthenticated requests/hour), so visitors
  * behind shared egress - carrier NATs, campus networks, VPNs - were
  * regularly answered with HTTP 403 (reproduced live in the lab bench).
@@ -26,8 +26,8 @@ import { json, type RequestHandler } from '@sveltejs/kit';
  * herd from every region. The timeout bounds how long a hung upstream can
  * hold the function slot.
  */
-const UPSTREAM_PACKAGE_URL = 'https://raw.githubusercontent.com/oxyzenQ/bmi/main/package.json';
-const UPSTREAM_COMMIT_URL = 'https://api.github.com/repos/oxyzenQ/bmi/commits/main';
+const UPSTREAM_PACKAGE_URL = 'https://raw.githubusercontent.com/oxyzenQ/zylaxium/main/package.json';
+const UPSTREAM_COMMIT_URL = 'https://api.github.com/repos/oxyzenQ/zylaxium/commits/main';
 const UPSTREAM_TIMEOUT_MS = 4000;
 
 const FRESH_CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=86400';

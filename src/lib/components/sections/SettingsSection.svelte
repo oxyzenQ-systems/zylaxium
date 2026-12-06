@@ -27,7 +27,7 @@
 
 		<div class="github-footer">
 			<a
-				href="https://github.com/oxyzenQ/bmi"
+				href="https://github.com/oxyzenQ/zylaxium"
 				target="_blank"
 				rel="noopener noreferrer"
 				class="github-link"

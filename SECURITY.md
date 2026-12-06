@@ -35,7 +35,7 @@ We deeply appreciate responsible disclosure and take all reports seriously.
 
 ### Sensitive Security Issues
 
-1. Use the [GitHub Security Advisories](https://github.com/oxyzenQ/bmi/security/advisories/new) feature to report issues privately.
+1. Use the [GitHub Security Advisories](https://github.com/oxyzenQ/zylaxium/security/advisories/new) feature to report issues privately.
 2. Provide detailed steps to reproduce the vulnerability.
 3. Include environment details: browser, OS, Deno version, and Node version when relevant.
 4. If applicable, describe the potential impact (data exposure, privilege escalation, etc.).
@@ -45,7 +45,7 @@ We deeply appreciate responsible disclosure and take all reports seriously.
 
 ### Non-Sensitive Issues
 
-For bugs that do not involve security vulnerabilities (e.g., visual glitches, incorrect calculations, accessibility issues), open a standard [GitHub Issue](https://github.com/oxyzenQ/bmi/issues).
+For bugs that do not involve security vulnerabilities (e.g., visual glitches, incorrect calculations, accessibility issues), open a standard [GitHub Issue](https://github.com/oxyzenQ/zylaxium/issues).
 
 ## Expected Response Timeline
 
@@ -170,7 +170,7 @@ Uses `@zxcvbn-ts/core` with `@zxcvbn-ts/language-common` dictionary for realisti
 
 ---
 
-If you identify a flaw in this cryptographic implementation, please report it immediately via the [GitHub Security Advisories](https://github.com/oxyzenQ/bmi/security/advisories/new) page.
+If you identify a flaw in this cryptographic implementation, please report it immediately via the [GitHub Security Advisories](https://github.com/oxyzenQ/zylaxium/security/advisories/new) page.
 
 <!-- BMI-DISCLAIMER -->
 <!--

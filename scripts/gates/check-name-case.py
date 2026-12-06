@@ -38,9 +38,10 @@ living file. Three classes stay legal, all recorded in BRANDING 2.3:
   c. the historical task identifiers - the night-*- worklog lineage,
      which is a record, not a brand surface.
 
-The single word "bmi" - the metric acronym and the repository slug -
-is not the project name and is not scanned; the app calculates BMI,
-and the repository stays github.com/oxyzenQ/bmi.
+The single word "bmi" - the metric acronym - is not the project name
+and is not scanned; the app calculates BMI. The repository slug
+(oxyzenQ/zylaxium) rides the identifier family and is not policed as
+prose.
 """
 
 from __future__ import annotations

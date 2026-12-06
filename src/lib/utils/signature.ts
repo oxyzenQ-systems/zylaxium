@@ -512,7 +512,7 @@ export const COPYRIGHT_YEAR = '2025-2026';
 export const LICENSE_LINE = 'AGPL-3.0-only OR Commercial';
 
 /** The canonical source surface, byte-aligned with the -V masterclass form. */
-export const SOURCE_LINE = 'https://github.com/oxyzenQ/bmi';
+export const SOURCE_LINE = 'https://github.com/oxyzenQ/zylaxium';
 
 // --- Public contract (kept stable across the signature generations) ---
 
