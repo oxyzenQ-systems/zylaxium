@@ -4,10 +4,7 @@
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { browser } from '$app/env';
 	import { get } from 'svelte/store';
-	import {
-		getPerformanceTier,
-		prefersReducedMotion as checkReducedMotion
-	} from '#lib/utils/animation-config.ts';
+	import { getPerformanceTier, prefersReducedMotion } from '#lib/utils/animation-config.ts';
 	import { createLazyLoader, createPairedLazyLoader } from '#lib/utils/lazy-load.ts';
 	import { STORAGE_KEYS, storageGet, storageSet, storageInvalidate } from '#lib/utils/storage.ts';
 	import { pwaUpdateState } from '#lib/stores/pwa-update.ts';
@@ -144,7 +141,7 @@
 
 	let activeIndex = $state(0);
 	let lastIndex = $state(0);
-	let prefersReducedMotion = $state(false);
+	let reducedMotion = $state(false);
 	let perfTier = $state<'high' | 'medium' | 'low'>('medium');
 
 	let pagerNavEl: HTMLElement | null = $state(null);
@@ -199,7 +196,7 @@
 		return activeScroller ?? findSectionScroller(pagerEl, sections[activeIndex].id);
 	}
 
-	let reducedMotionEffective = $derived(prefersReducedMotion);
+	let reducedMotionEffective = $derived(reducedMotion);
 	let contentReducedMotion = $derived(
 		reducedMotionEffective || isTouchDevice || perfTier !== 'high'
 	);
@@ -620,14 +617,17 @@
 		if (!browser) return;
 		perfTier = getPerformanceTier();
 		initLocale();
-		prefersReducedMotion = checkReducedMotion();
+		reducedMotion = prefersReducedMotion();
+
+		// Night-res-1: prewarm the calculator chunk on idle (field INP).
+		calculatorLoader.prewarmOnIdle();
 
 		// Enhancement #12: Live listener for prefers-reduced-motion changes
 		// If user toggles reduced-motion in OS settings while app is open,
 		// animations update immediately without page reload.
 		const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const onMotionChange = (e: MediaQueryListEvent) => {
-			prefersReducedMotion = e.matches;
+			reducedMotion = e.matches;
 		};
 		motionQuery.addEventListener('change', onMotionChange);
 

@@ -38,6 +38,8 @@ interface LazyLoaderResult<T> {
 	ensure: () => Promise<void>;
 	/** The loaded component (null until ensure() resolves) */
 	component: { value: T | null };
+	/** Schedules the same ensure() during browser idle (night-res-1). */
+	prewarmOnIdle: () => void;
 }
 
 /**
@@ -75,7 +77,12 @@ export function createLazyLoader<T>(opts: LazyLoaderOptions<T>): LazyLoaderResul
 		return pending;
 	}
 
-	return { ensure, component: ref };
+	return {
+		ensure,
+		component: ref,
+		/** Prewarms this chunk on idle (night-res-1): see prefetchOnIdle. */
+		prewarmOnIdle: () => prefetchOnIdle(ensure)
+	};
 }
 
 /**
@@ -91,6 +98,7 @@ export function createPairedLazyLoader<A, B>(
 	ensure: () => Promise<void>;
 	componentA: { value: A | null };
 	componentB: { value: B | null };
+	prewarmOnIdle: () => void;
 } {
 	let loadedA: A | null = null;
 	let loadedB: B | null = null;
@@ -123,5 +131,49 @@ export function createPairedLazyLoader<A, B>(
 		return pending;
 	}
 
-	return { ensure, componentA: refA, componentB: refB };
+	return {
+		ensure,
+		componentA: refA,
+		componentB: refB,
+		/** Prewarms both chunks on idle (night-res-1): see prefetchOnIdle. */
+		prewarmOnIdle: () => prefetchOnIdle(ensure)
+	};
+}
+
+/**
+ * Prewarms a lazy chunk while the browser is idle (night-res-1).
+ *
+ * The first navigation to a lazily-loaded section pays the dynamic
+ * import twice over: the chunk fetch AND the module compile/execute,
+ * both inside the interaction window - the field INP drag the Vercel
+ * data pointed at (the lab bench measured 6 chunk requests firing on
+ * the first calculator tap, 329ms tap-to-form on a throttled mobile
+ * profile). Running the same ensure() during idle moves both costs
+ * ahead of the interaction: the tap then only mounts.
+ *
+ * Guardrails: browser-only (a server render has no idle window);
+ * data-saver users keep the on-demand path (their metered bytes are
+ * the point of lazy loading); the idle callback carries a timeout so
+ * a permanently busy main thread cannot starve the prewarm forever;
+ * and a failed prewarm stays silent - the activation effect's ensure()
+ * remains the source of truth and retries on the spot.
+ */
+export function prefetchOnIdle(ensure: () => Promise<void>): void {
+	if (!browser) return;
+	const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+	if (connection?.saveData) return;
+
+	const warm = () => {
+		void ensure().catch(() => {
+			// Silent by design: the activation path re-ensures on demand.
+		});
+	};
+
+	if ('requestIdleCallback' in window) {
+		requestIdleCallback(warm, { timeout: 3000 });
+	} else {
+		// No idle API: fall back to a post-load timer, still off the
+		// critical path.
+		setTimeout(warm, 2000);
+	}
 }
