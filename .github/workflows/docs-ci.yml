@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 ---
-name: Stellar Guard - Docs
+name: zylaxium Guard - Docs
 
 on:
   push:

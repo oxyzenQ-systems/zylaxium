@@ -506,7 +506,7 @@
 		border: var(--btn-danger-border);
 		border-radius: 50%;
 		background: var(--btn-danger-bg);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		cursor: pointer;
 		transition: none;
 		overflow: hidden;
@@ -515,13 +515,13 @@
 
 	.dp-close:hover {
 		background: var(--btn-danger-bg-hover);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: var(--btn-danger-border-hover);
 	}
 
 	.dp-close:active {
 		background: var(--btn-danger-bg-hover);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: var(--btn-danger-border-hover);
 	}
 
@@ -540,7 +540,7 @@
 		font-size: 24px;
 		font-weight: 500;
 		line-height: 1;
-		color: var(--stellar-white) !important;
+		color: var(--zylaxium-white) !important;
 		pointer-events: none;
 		transform: none;
 		user-select: none;

@@ -140,7 +140,7 @@
 
 	.feedback-btn.success {
 		background: linear-gradient(135deg, rgba(5, 46, 22, 0.8), rgba(22, 101, 52, 0.6));
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: 1px solid rgba(74, 222, 128, 0.3);
 	}
 
@@ -152,7 +152,7 @@
 
 	.feedback-btn.error {
 		background: var(--btn-danger-bg);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: var(--btn-danger-border);
 	}
 

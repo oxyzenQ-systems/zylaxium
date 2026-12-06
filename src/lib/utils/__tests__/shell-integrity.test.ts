@@ -61,7 +61,7 @@ class FakeCache implements CacheLike {
 	}
 }
 
-const bodyFor = (url: string): string => `body of ${url} :: bmi-stellar shell`;
+const bodyFor = (url: string): string => `body of ${url} :: zylaxium shell`;
 
 /** The honest network: serves the true bytes for any URL. */
 const honestFetch = vi.fn(async (request: RequestInfo | URL): Promise<Response> => {

@@ -223,13 +223,13 @@
 
 	.notify-close:hover {
 		background: var(--w-10);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border-color: var(--w-30);
 	}
 
 	.notify-close:active {
 		background: var(--w-10);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border-color: var(--w-30);
 	}
 
@@ -313,7 +313,7 @@
 
 	.btn-success {
 		background: linear-gradient(135deg, rgba(5, 46, 22, 0.8), rgba(22, 101, 52, 0.6));
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: 1px solid rgba(74, 222, 128, 0.3);
 	}
 
@@ -326,7 +326,7 @@
 	.btn-delete,
 	.btn-error {
 		background: var(--btn-danger-bg);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: var(--btn-danger-border);
 	}
 
@@ -339,7 +339,7 @@
 
 	.btn-cancel {
 		background: var(--btn-bg);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: 1px solid rgba(130, 130, 130, 0.3);
 	}
 
@@ -362,7 +362,7 @@
 
 	.btn-warn {
 		background: linear-gradient(135deg, rgba(69, 26, 3, 0.8), rgba(146, 64, 14, 0.6));
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: 1px solid rgba(245, 158, 11, 0.3);
 	}
 

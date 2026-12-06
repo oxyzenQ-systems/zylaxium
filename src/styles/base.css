@@ -78,7 +78,7 @@ body:focus,
 	outline: none;
 }
 
-/* stellar background image */
+/* zylaxium background image */
 body::before {
 	content: '';
 	position: fixed;

@@ -6,7 +6,7 @@
 import { t } from '#lib/i18n/index.ts';
 import { CATEGORY_COLORS, COLORS, isBmiCategory, getCategoryLabel } from './bmi-category';
 import { formatShareTimestamp } from './share';
-import { BMI_STELLAR_SIGNATURE_HANDLE } from './signature';
+import { ZYLAXIUM_SIGNATURE_HANDLE } from './signature';
 
 /** Uppercase for Latin text; no-op for CJK/Korean (no case distinction). */
 function localeToUpper(text: string): string {
@@ -891,7 +891,7 @@ export async function generateBmiCard(data: BmiCardData): Promise<Blob | null> {
 	// quiet tone ("curiosity" is the owner's zelynic masterclass theme
 	// name). The handle materializes from the masked layer, so the claim
 	// never rides the bundle as a greppable literal.
-	const brandLine = `curiosity - by ${BMI_STELLAR_SIGNATURE_HANDLE}`;
+	const brandLine = `curiosity - by ${ZYLAXIUM_SIGNATURE_HANDLE}`;
 	const brandFont = fitFontSize(ctx, brandLine, 700, 21, 17, contentW);
 	ctx.font = brandFont;
 	ctx.textAlign = 'center';
@@ -905,7 +905,7 @@ export async function generateBmiCard(data: BmiCardData): Promise<Blob | null> {
 	ctx.fillStyle = 'rgba(255,255,255,0.34)';
 	ctx.font = '500 17px system-ui, sans-serif';
 	ctx.textAlign = 'left';
-	ctx.fillText('bmi-stellar.vercel.app', contentX + 8, footerMetaY);
+	ctx.fillText('zbmi.vercel.app', contentX + 8, footerMetaY);
 
 	ctx.fillStyle = 'rgba(255,255,255,0.26)';
 	ctx.font = fitFontSize(ctx, timestamp, 400, 16, 13, contentW * 0.46);
@@ -924,7 +924,7 @@ export async function shareBmiCard(
 	if (!blob) return { ok: false, method: 'none' };
 
 	const safeBmi = clamp(toFiniteNumber(data.bmi, 0), 0, 99.9);
-	const filename = `bmi-stellar-${safeBmi.toFixed(1)}.png`;
+	const filename = `zylaxium-${safeBmi.toFixed(1)}.png`;
 	const file = new File([blob], filename, { type: 'image/png' });
 
 	if (navigator.share && navigator.canShare?.({ files: [file] })) {

@@ -83,7 +83,7 @@ const authorsText = new TextDecoder('utf-8').decode(
 );
 
 // The identity material that must stay invisible in the artifact.
-// The manifest splits into brand prose ("BMI Stellar —", safe to
+// The manifest splits into brand prose ("zylaxium —", safe to
 // appear) and the identity tail; the probe pins the identity core
 // (the parenthesised handle) and the contact, plus the full strings
 // - every shape a scanner could find. The D3 domain separator is

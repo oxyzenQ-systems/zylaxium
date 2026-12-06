@@ -127,7 +127,7 @@
 
 	.seg-btn.seg-active {
 		background: var(--btn-bg-hover);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 	}
 
 	.optional-tag {
@@ -177,7 +177,7 @@
 
 	.act-btn.act-active {
 		background: var(--btn-bg-hover);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 	}
 
 	.act-label {

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 #
-# BMI STELLAR SETUP (night-improve-5)
+# ZYLAXIUM SETUP (night-improve-5)
 #
 # One-command bring-up, the zelynic setup.sh discipline: three phases,
 # each must pass, idempotent on re-run.
@@ -24,7 +24,7 @@ die() {
 	exit 1
 }
 
-echo "BMI Stellar setup - bring-up in three phases"
+echo "zylaxium setup - bring-up in three phases"
 echo ""
 
 # ── phase 1/3: toolchain ────────────────────────────────────────────────────

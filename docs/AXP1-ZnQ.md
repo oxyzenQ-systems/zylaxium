@@ -118,7 +118,7 @@ writes the survivors back. The write law:
 
 ## The wiring (the Sunday cadence and the apt lanes)
 
-The maintenance lane (`Stellar Guard - Dependency Maintenance`, cron
+The maintenance lane (`zylaxium Guard - Dependency Maintenance`, cron
 `0 3 * * 0` - Sunday 03:00 UTC = 10:00 WIB) runs the refresher as the
 step right after `Update all dependencies` and before the diff law,
 gated on nothing extra - it probes every Sunday even when the

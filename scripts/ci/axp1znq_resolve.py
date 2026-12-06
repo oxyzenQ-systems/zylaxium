@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # PLATFORM: the CI runners (Linux); any Python 3 host with stdlib works.
 #
-# BMI STELLAR AXP1-ZNQ RESOLVER - the repos-for-ci failover pick
+# ZYLAXIUM AXP1-ZNQ RESOLVER - the repos-for-ci failover pick
 # (Architect's eXecution Protocol 1)
 #
 """The failover half of AXP1-ZnQ (Architect's eXecution Protocol 1,

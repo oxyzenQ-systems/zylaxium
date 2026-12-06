@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
 
-# Contributing to BMI Stellar
+# Contributing to zylaxium
 
-Thank you for considering a contribution. This guide covers how to set up, develop, test, and submit changes that preserve BMI Stellar's core promises: correct health math, local-first privacy, smooth mobile interaction, accessible UI, and a polished dark premium identity.
+Thank you for considering a contribution. This guide covers how to set up, develop, test, and submit changes that preserve zylaxium's core promises: correct health math, local-first privacy, smooth mobile interaction, accessible UI, and a polished dark premium identity.
 
 ## Table of Contents
 
@@ -122,7 +122,7 @@ See [Furthermore Docs](../docs/furthermore.md) for the full architecture diagram
 - **Share image export:** Preserve PNG-only, 1:1 square output unless the change explicitly targets share rendering.
 - **Encrypted backups:** Do not change the encrypted backup envelope, KDF, cipher, or compatibility behavior casually.
 - **Mobile scroll:** Treat scroll/touch/wheel changes as high-risk. Preserve vertical scroll inside long sections and intentional horizontal section swipes.
-- **Visual identity:** Keep the dark premium Stellar language intact. Avoid broad redesigns in maintenance PRs.
+- **Visual identity:** Keep the dark premium zylaxium language intact. Avoid broad redesigns in maintenance PRs.
 - **Dependencies:** Avoid new dependencies unless they remove substantial risk or complexity.
 
 ## Internationalization Guidelines

@@ -10,9 +10,9 @@ import type { TranslationDict } from '../types';
 
 const en: TranslationDict = {
 	// ── Meta / SEO ──
-	'meta.title': 'BMI Stellar {version} \u2014 Privacy-First BMI Companion',
+	'meta.title': 'zylaxium {version} \u2014 Privacy-First BMI Companion',
 	'meta.description':
-		'Calculate BMI, TDEE, body-fat estimates, and ideal weight range with BMI Stellar \u2014 a privacy-first, offline-ready health companion with charts and encrypted backups.',
+		'Calculate BMI, TDEE, body-fat estimates, and ideal weight range with zylaxium \u2014 a privacy-first, offline-ready health companion with charts and encrypted backups.',
 	'meta.og_description':
 		'A privacy-first BMI companion with TDEE, body-fat estimates, progress charts, offline support, and encrypted backups.',
 
@@ -52,13 +52,13 @@ const en: TranslationDict = {
 	'notify.error_title': 'Error',
 
 	// ── Hero ──
-	'hero.title': 'BMI Stellar',
+	'hero.title': 'zylaxium (zbmi)',
 	'hero.subtitle':
 		'Calculate, understand, and track your body metrics \u2014 privately, offline, and beautifully.',
 	'hero.feature1': 'BMI + TDEE',
 	'hero.feature2': 'Local Progress',
 	'hero.feature3': 'Encrypted Backup',
-	'hero.edition': 'Stellar {version}',
+	'hero.edition': 'zylaxium {version}',
 
 	// ── Form ──
 	'form.title': 'BMI Calculator',
@@ -176,7 +176,7 @@ const en: TranslationDict = {
 	'crypto.crack_centuries': '{n} century',
 	'crypto.crack_centuries_plural': '{n} centuries',
 
-	// ── Stellar v15: Trust & Transparency ──
+	// ── Trust & Transparency (the v15-era additions) ──
 	'crypto.encryption_badge': 'Passphrase-encrypted backup',
 	'crypto.strong_warning':
 		'It cannot be recovered. Without it, your encrypted backup is permanently inaccessible.',
@@ -407,14 +407,14 @@ const en: TranslationDict = {
 	'error.reload': 'reload the app',
 
 	// ── Share ──
-	'share.title': 'BMI Stellar Result',
+	'share.title': 'zylaxium Result',
 	'share.bmi_line': 'BMI: {n} ({category})',
 	'share.prime_line': 'BMI Prime: {n}',
 	'share.weight_line': 'Weight: {n} {unit}',
 	'share.height_line': 'Height: {n} {unit}',
 	'share.tdee_line': 'TDEE: {n} kcal/day',
-	'share.footer': 'Calculated with BMI Stellar',
-	'share.card_header': 'BMI Stellar',
+	'share.footer': 'Calculated with zylaxium',
+	'share.card_header': 'zylaxium',
 	'share.card_prime': 'BMI Prime',
 	'share.card_ideal': 'Ideal Range',
 	'share.card_tdee': 'TDEE',
@@ -439,7 +439,7 @@ const en: TranslationDict = {
 	'history.integrity_failed':
 		'Integrity verification failed \u2014 the file has been tampered with and is not safe to import.',
 	'history.invalid_format':
-		'Invalid file format. This file was not exported by BMI Stellar or has been modified. Please export a new file and try again.',
+		'Invalid file format. This file was not exported by zylaxium or has been modified. Please export a new file and try again.',
 	'history.no_valid_records': 'No valid BMI records found.',
 	'history.save_failed': 'Failed to save history to storage.',
 	'history.import_success': 'Successfully imported {count} records',
@@ -482,17 +482,17 @@ const en: TranslationDict = {
 	'lang.title': 'Language',
 
 	// ── PWA ──
-	'pwa.install_title': 'Install BMI Stellar',
+	'pwa.install_title': 'Install zylaxium',
 	'pwa.not_installed_description':
-		"BMI apps haven't installed on your devices. Install BMI Stellar for faster launch, offline access, and an app-like experience.",
-	'pwa.installed_title': 'BMI Stellar installed',
+		"BMI apps haven't installed on your devices. Install zylaxium for faster launch, offline access, and an app-like experience.",
+	'pwa.installed_title': 'zylaxium installed',
 	'pwa.installed_description': 'BMI apps has been installed on your devices.',
 	'pwa.installed_btn': 'Installed',
 	'pwa.check_update': 'Check update',
 	'pwa.update_checking': 'Checking...',
 	'pwa.update_available':
-		'New BMI Stellar version is available. Reload now to activate the latest update.',
-	'pwa.up_to_date': 'You are already using the latest BMI Stellar version.',
+		'New zylaxium version is available. Reload now to activate the latest update.',
+	'pwa.up_to_date': 'You are already using the latest zylaxium version.',
 	'pwa.update_check_failed': 'Update check failed. Please check your connection and try again.',
 	'pwa.update_now': 'Update now',
 	'pwa.updating': 'Applying update...',
@@ -511,9 +511,9 @@ const en: TranslationDict = {
 		'Adult ranges: <em>Underweight</em> (< 18.5), <em>Normal</em> (18.5\u201324.9), <em>Overweight</em> (25.0\u201329.9), <em>Obese</em> (\u2265 30).',
 	'about.what_is_p3':
 		'Limitations: BMI doesn\u2019t distinguish fat vs muscle or fat distribution. Use it alongside waist circumference, body\u2011fat %, lifestyle factors, and clinical assessment.',
-	'about.app_title': 'About BMI Stellar',
+	'about.app_title': 'About zylaxium',
 	'about.app_desc':
-		'BMI Stellar is a privacy-first BMI companion built for fast body-metric calculations, local progress tracking, offline use, and encrypted backup export. Your BMI history, measurements, and backup passphrases stay on your device.',
+		'zylaxium is a privacy-first BMI companion built for fast body-metric calculations, local progress tracking, offline use, and encrypted backup export. Your BMI history, measurements, and backup passphrases stay on your device.',
 	'about.version': 'Version',
 	'about.branch': 'Branch',
 	'about.type_apps': 'Type Apps',
@@ -531,9 +531,9 @@ const en: TranslationDict = {
 	'about.limit_p2':
 		'For a clearer picture, combine BMI with waist circumference, body-fat estimates, activity level, nutrition, sleep, and professional medical advice when needed.',
 
-	'about.features_title': 'What BMI Stellar Calculates',
+	'about.features_title': 'What zylaxium Calculates',
 	'about.features_p1':
-		'BMI Stellar calculates BMI category, BMI Prime, ideal weight range, TDEE, BMR, body-fat estimate, and health-risk guidance based on your inputs.',
+		'zylaxium calculates BMI category, BMI Prime, ideal weight range, TDEE, BMR, body-fat estimate, and health-risk guidance based on your inputs.',
 	'about.features_p2':
 		'It also includes a radial gauge, progress snapshot, sparkline history, CSV/JSON export, share card generation, and multi-language support.',
 
@@ -545,14 +545,14 @@ const en: TranslationDict = {
 
 	'about.backup_title': 'Encrypted Backups',
 	'about.backup_p1':
-		'BMI Stellar supports encrypted backup export using AES-GCM with passphrase-based key derivation.',
+		'zylaxium supports encrypted backup export using AES-GCM with passphrase-based key derivation.',
 	'about.backup_p2':
 		'Your passphrase is not stored. If you lose it, encrypted backups cannot be recovered.',
 
 	'about.opensource_title': 'Open Source & Release',
 	'about.opensource_p1':
-		'BMI Stellar is an open-source project maintained by {author} with a focus on accessibility, privacy, responsive UI, and long-term stability.',
-	'about.opensource_p2': 'This release is part of the Stellar {version} milestone.',
+		'zylaxium is an open-source project maintained by {author} with a focus on accessibility, privacy, responsive UI, and long-term stability.',
+	'about.opensource_p2': 'This release is part of the zylaxium {version} milestone.',
 
 	'about.data_model': 'Data Model',
 	'about.local_first': 'Local-first',

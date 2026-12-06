@@ -88,14 +88,18 @@ GATE_PATH = ROOT / "scripts" / "gates" / "check-signature.ts"
 # binding (authors starts with the core) holds with the contact riding
 # after it. The sig surfaces render the identity and the contact as
 # separate facts; nothing else moves.
-MANIFEST = "BMI Stellar — Official Build by rezky_nightky (oxyzenQ) 2026"
+MANIFEST = "zylaxium — Official Build by rezky_nightky (oxyzenQ) 2026"
 AUTHORS = "rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"
 
 # Per-layer seeds. Decoys with no external meaning; rotating them is a
 # supported operation (re-run this tool, paste the new block). Both must
 # differ so the two layers never produce identical constants. Kept in
 # lockstep with the cosmostrix generator (same tool lineage).
-SEED_MANIFEST = 0x9D3A_7C1E_44B2_6F08
+# night-new-era-1: SEED_MANIFEST rotated (+2) with the zylaxium rebrand -
+# the new 59-byte manifest under the old stream masked into a word with
+# a 4+ printable run, tripping the strings-invisibility floor; the new
+# seed sits under it again (longest run 3/2, both layers).
+SEED_MANIFEST = 0x9D3A_7C1E_44B2_6F0A
 SEED_AUTHORS = 0x1F4E_6B8A_C27D_53A1
 
 MASK64 = (1 << 64) - 1
@@ -104,7 +108,7 @@ GOLDEN = 0x9E3779B97F4A7C15
 # D3: the signed domain separates this payload from every other Ed25519
 # message. The trusted key lives in ONE place outside the module - the
 # EXPECTED_OWNER_PUBLIC_KEY pin in scripts/gates/check-signature.ts.
-D3_DOMAIN = "bmi-stellar/depth-matrix/v1"
+D3_DOMAIN = "zylaxium/depth-matrix/v1"
 
 
 def splitmix64_mix(z: int) -> int:

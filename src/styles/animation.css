@@ -340,7 +340,7 @@
 	background: linear-gradient(180deg, var(--deep-void-55), rgba(107, 33, 168, 0.7));
 	border: 1px solid rgba(130, 130, 130, 0.3);
 	border-radius: var(--radius-pill);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	font-size: 0.82rem;
 	font-weight: 600;
 	cursor: pointer;

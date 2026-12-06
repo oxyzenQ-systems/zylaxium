@@ -97,20 +97,24 @@ import { bytesToHex } from './hex.ts';
 // words or digests: rotate via the generator (edit the truth strings
 // there, re-run, paste).
 
-export const MANIFEST_SEED = 0x9d3a7c1e44b26f08n;
-export const MANIFEST_BYTE_LEN = 62;
+// night-new-era-1 (the zylaxium rebrand): the manifest truth rides the
+// new brand prose, SEED_MANIFEST rotated (+2, the generator comment
+// records why), and the D3 pair re-signed under the rotated publisher
+// key - a deliberate, visible owner rotation recorded in the gate pin.
+export const MANIFEST_SEED = 0x9d3a7c1e44b26f0an;
+export const MANIFEST_BYTE_LEN = 59;
 export const MASKED_MANIFEST_WORDS = [
-	0x13d8e2e478419f4dn,
-	0x6ab1a4cc49f61061n,
-	0xd7eeb5dce4f687e5n,
-	0x6ecea9ca718b27d7n,
-	0x89595d0247adde20n,
-	0x06958de4eb49fbfdn,
-	0xce34a7aad0683a51n,
-	0xb094258ce9b53026n
+	0x0c5b2831a0000049n,
+	0x84af41d2f428ff29n,
+	0xc982349db5909918n,
+	0x46e0ef7de9b579fan,
+	0xdf1ee40858e642den,
+	0xa1d7834475a33d9dn,
+	0xc9af8887ae02050an,
+	0xfae84b6d2cb97436n
 ] as const; // D0, masked
 export const MANIFEST_FINGERPRINT =
-	'c1c1d1adda9e7bb0666b78a7fc8907e00ec8d147483b222b463bee21320d26b3'; // D2, BLAKE3-256
+	'898254c1cb0151d0760b176ca4c1f4d401213f24d3b29badd0cccbba0b53be02'; // D2, BLAKE3-256
 
 export const AUTHORS_SEED = 0x1f4e6b8ac27d53a1n;
 export const AUTHORS_BYTE_LEN = 43;
@@ -128,10 +132,10 @@ export const AUTHORS_FINGERPRINT =
 export const MASKED_AUTHORS_FIELD =
 	'fa61d696dee608a93a18ca644cbd1f74696ad9b99fe49f3c39cc949206baf29725dfaa10c82495b19a906dd1ae9bddd0'; // machine-readable D1 field
 
-export const D3_DOMAIN = 'bmi-stellar/depth-matrix/v1';
-export const OWNER_PUBLIC_KEY = '0aee05a0c96e92bd5bea6dff8b084849b098a597cf78820d7b160258d293345a'; // D3, Ed25519 publisher key
+export const D3_DOMAIN = 'zylaxium/depth-matrix/v1';
+export const OWNER_PUBLIC_KEY = '9afc1138f477816735b889f659031e5155a57e85be51a502d7b6298d933a8747'; // D3, Ed25519 publisher key
 export const OWNER_SIGNATURE =
-	'9ceb2ade4a040d67bb63b4a4aaa0ea2d85d12f46842a4c1f3d363e8db143d809f7b0ec11cc7ab2a0631b0aa5580d6bcdf4b12be2b5ec86169e70cb1a38214e0b'; // D3, Ed25519 over the framed clear bytes
+	'f0ceeff2b9f99c27f9eb4c46d3803b99f48c7988baaaac8aa1b7d5bc6a4ebd75f16d8f106d8a619a14a4b3715095d49c1452938ba9557f73c3f42376051cbc0d'; // D3, Ed25519 over the framed clear bytes
 
 // --- Mask machinery (shared by the generator's mirror contract) ------
 
@@ -515,7 +519,7 @@ export const SOURCE_LINE = 'https://github.com/oxyzenQ/bmi';
 const materialized = provenanceView();
 
 /** The full authors claim as the masked layer materializes it: identity, then the proton contact in the Cargo authors shape (night-remake-1). */
-export const BMI_STELLAR_SIGNATURE: string = materialized.authors;
+export const ZYLAXIUM_SIGNATURE: string = materialized.authors;
 
 /**
  * The identity core the manifest binds to (everything after the
@@ -524,7 +528,7 @@ export const BMI_STELLAR_SIGNATURE: string = materialized.authors;
  * string splitting, so a shape break surfaces as the raw authors
  * string instead of a silently wrong claim.
  */
-export const BMI_STELLAR_SIGNATURE_BUILDER: string =
+export const ZYLAXIUM_SIGNATURE_BUILDER: string =
 	identityCore(materialized.manifest) ?? materialized.authors;
 
 /**
@@ -534,13 +538,13 @@ export const BMI_STELLAR_SIGNATURE_BUILDER: string =
  * breaks, so a tampered layer shows its raw claim instead of an empty
  * string.
  */
-export const BMI_STELLAR_SIGNATURE_HANDLE: string = (() => {
-	const core = BMI_STELLAR_SIGNATURE_BUILDER;
+export const ZYLAXIUM_SIGNATURE_HANDLE: string = (() => {
+	const core = ZYLAXIUM_SIGNATURE_BUILDER;
 	const open = core.lastIndexOf('(');
 	return open !== -1 && core.endsWith(')') ? core.slice(open + 1, -1) : core;
 })();
 
 /** The proton contact riding the angle-bracket suffix of the authors claim (night-remake-1). */
-export const BMI_STELLAR_SIGNATURE_CONTACT: string = materialized.authors.includes(' <')
+export const ZYLAXIUM_SIGNATURE_CONTACT: string = materialized.authors.includes(' <')
 	? materialized.authors.slice(materialized.authors.lastIndexOf(' <') + 2, -1)
 	: '';

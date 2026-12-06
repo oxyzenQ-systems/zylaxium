@@ -3,7 +3,7 @@
 
 <script lang="ts">
 	/**
-	 * The DNA helix face (night-ux-orion-2) - BMI Stellar's one loading
+	 * The DNA helix face (night-ux-orion-2) - zylaxium's one loading
 	 * indicator, the masterclass face every large-data load shows.
 	 *
 	 * Thin glue on purpose: the frames, the lazy threshold, and the

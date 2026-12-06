@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
 
-# BMI Stellar — Architectural Deep Dive
+# zylaxium — Architectural Deep Dive
 
-This document is the canonical technical reference for BMI Stellar. It covers architecture decisions, internal systems, and design constraints at a depth intended for contributors, security auditors, and maintainers who need to understand _why_ the code works the way it does — not just _what_ it does.
+This document is the canonical technical reference for zylaxium. It covers architecture decisions, internal systems, and design constraints at a depth intended for contributors, security auditors, and maintainers who need to understand _why_ the code works the way it does — not just _what_ it does.
 
 ---
 
@@ -82,7 +82,7 @@ graph TD
 
 ## Accessibility Architecture
 
-BMI Stellar follows a **split focus pattern**: mouse focus is suppressed (`:focus:not(:focus-visible) { outline: none }`), while keyboard focus stays visible through two channels. Inputs speak focus by recoloring their own border to violet (`:focus` rules in `animation.css` and `PasswordFields.svelte`), so no outline doubles that signal. Every button — `.btn`, plain `button`, `a.button` — draws one shared violet keyboard ring (`:focus-visible` in `responsive-base.css`, `--violet-300-solid`, 2px with a 2px offset); the shared ring exists because the blanket suppression had left keyboard focus invisible on controls that carried no local indicator. The ring is keyboard-only by construction, so mouse clicks and touch taps keep the calm look, and it never fights the control's own border.
+zylaxium follows a **split focus pattern**: mouse focus is suppressed (`:focus:not(:focus-visible) { outline: none }`), while keyboard focus stays visible through two channels. Inputs speak focus by recoloring their own border to violet (`:focus` rules in `animation.css` and `PasswordFields.svelte`), so no outline doubles that signal. Every button — `.btn`, plain `button`, `a.button` — draws one shared violet keyboard ring (`:focus-visible` in `responsive-base.css`, `--violet-300-solid`, 2px with a 2px offset); the shared ring exists because the blanket suppression had left keyboard focus invisible on controls that carried no local indicator. The ring is keyboard-only by construction, so mouse clicks and touch taps keep the calm look, and it never fights the control's own border.
 
 **ARIA patterns in use:**
 
@@ -436,7 +436,7 @@ All compact numeric contexts use **universal unit symbols** (kg, cm, lb, in, kca
 | Output format    | PNG (`image/png`)       |
 | Corner radius    | 56px                    |
 | Font stack       | `system-ui, sans-serif` |
-| Filename pattern | `bmi-stellar-{bmi}.png` |
+| Filename pattern | `zylaxium-{bmi}.png`    |
 
 ### Card Structure
 
@@ -465,7 +465,7 @@ All compact numeric contexts use **universal unit symbols** (kg, cm, lb, in, kca
 
 | Property    | Value                                                        |
 | ----------- | ------------------------------------------------------------ |
-| Name        | BMI Stellar — Privacy-First BMI Companion                    |
+| Name        | zylaxium — Privacy-First BMI Companion                       |
 | Display     | `standalone`                                                 |
 | Orientation | `portrait`                                                   |
 | Theme color | `#000000`                                                    |

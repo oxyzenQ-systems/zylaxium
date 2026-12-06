@@ -29,7 +29,7 @@
 }
 
 .empty-text {
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 }
 
 /* ==============================
@@ -90,7 +90,7 @@
 	font-family: var(--font-mono);
 	font-size: 1.5rem;
 	font-weight: 700;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	line-height: 1;
 }
 
@@ -307,7 +307,7 @@
 	font-family: var(--font-mono-short);
 	font-size: var(--text-3xl);
 	font-weight: 700;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	line-height: 1.2;
 }
 
@@ -393,7 +393,7 @@
 	font-family: var(--font-mono-short);
 	font-size: 0.9rem;
 	font-weight: 700;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 }
 
 .tdee-cut .tdee-range-value {
@@ -454,7 +454,7 @@
 	width: 100%;
 	font-size: var(--text-2xl);
 	text-align: center;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 }
 
 /* Icon styling */
@@ -633,7 +633,7 @@
 	padding: 1.25rem 1.25rem;
 	background: black;
 	border-bottom: 2px solid var(--w-8);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	font-weight: 700;
 	border-top-left-radius: var(--radius-xl);
 	border-top-right-radius: var(--radius-xl);
@@ -661,7 +661,7 @@
 	gap: 0.75rem;
 	align-items: start;
 	padding: 0.875rem 1.25rem;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	border-bottom: 2px solid var(--w-6);
 	transition: background-color var(--dur-fast) var(--easing-smooth);
 }
@@ -730,7 +730,7 @@
 	width: 100%;
 	font-size: var(--text-5xl);
 	text-align: center;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 }
 
 .ref-card .subtitle {
@@ -748,6 +748,6 @@
 	font-size: var(--text-3-half-xl);
 	font-weight: 700;
 	margin-bottom: 0.75rem;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	letter-spacing: 0.01em;
 }

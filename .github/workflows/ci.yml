@@ -12,7 +12,7 @@
 # runs the script itself, so the gate CI enforces is the same invocation
 # the owner runs before every commit and the two can never drift apart
 # (the reference's NIGHT-boost-7 dedup discipline, applied to the
-# Stellar-side gate). The display name says what the job runs — a reader
+# zylaxium-side gate). The display name says what the job runs — a reader
 # who wants the exact contract copies the name straight into a terminal
 # and gets the same gate locally. The collapse also STRICTENS the lane:
 # audit:supply-chain and audit:proof-manifest ride check-all but never
@@ -30,7 +30,7 @@
 # security-audit.yml on their crons; runtime-proof.yml on the Sunday
 # clock plus dispatch — they watch external state, not the tree).
 ---
-name: Stellar Guard - CI
+name: zylaxium Guard - CI
 
 on:
   push:

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # PLATFORM: the CI runners (Linux); any Python 3 host with stdlib works.
 #
-# BMI STELLAR AXP1-ZNQ PROBE CORE - the shared reachability probe behind
+# ZYLAXIUM AXP1-ZNQ PROBE CORE - the shared reachability probe behind
 # the repos-for-ci catalog (Architect's eXecution Protocol 1)
 #
 """The one probe both AXP1-ZnQ (Architect's eXecution Protocol 1)

@@ -43,3 +43,10 @@ scripts/proof/.chrome/
 # Rust engine build output (the committed truth is the embedded module
 # plus the crate source; the wasm is rebuilt by wasm-provenance.sh)
 engine/argon2id/target/
+
+# The npm lockfile stays local: npm is the Vercel build machine's installer
+# (installCommand in vercel.json) and deno.lock is the committed lockfile.
+package-lock.json
+
+# Rust/wasm build output (wasm-provenance rebuilds it from the committed crate)
+engine/argon2id/target/

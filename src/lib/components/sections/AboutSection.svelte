@@ -28,10 +28,10 @@
 	import { promptPwaInstall, pwaInstallState } from '#lib/stores/pwa-install.ts';
 	import { applyPwaUpdate, checkForPwaUpdate, pwaUpdateState } from '#lib/stores/pwa-update.ts';
 	import { t as _t, localeVersion } from '#lib/i18n/index.ts';
-	import { getStellarVersionLabel, getAppVersionDisplay } from '#lib/utils/app-version.ts';
+	import { getZylaxiumVersionLabel, getAppVersionDisplay } from '#lib/utils/app-version.ts';
 	import {
-		BMI_STELLAR_SIGNATURE_BUILDER,
-		BMI_STELLAR_SIGNATURE_CONTACT,
+		ZYLAXIUM_SIGNATURE_BUILDER,
+		ZYLAXIUM_SIGNATURE_CONTACT,
 		provenanceView
 	} from '#lib/utils/signature.ts';
 
@@ -123,7 +123,7 @@
 
 					<div class="about-section-divider"></div>
 
-					<!-- About BMI Stellar -->
+					<!-- About zylaxium -->
 					<div class="about-section-block">
 						<div class="about-card-header">
 							<Info class="Info" />
@@ -150,7 +150,7 @@
 
 					<div class="about-section-divider"></div>
 
-					<!-- What BMI Stellar Calculates -->
+					<!-- What zylaxium Calculates -->
 					<div class="about-section-block">
 						<div class="about-card-header">
 							<ListChecks class="ListChecks" />
@@ -261,12 +261,12 @@
 						<h3>{t('about.opensource_title')}</h3>
 					</div>
 					<div class="about-card-content">
-						<p>{t('about.opensource_p1', { author: BMI_STELLAR_SIGNATURE_BUILDER })}</p>
+						<p>{t('about.opensource_p1', { author: ZYLAXIUM_SIGNATURE_BUILDER })}</p>
 						<p>{t('about.opensource_p2', { version: appVersionTag })}</p>
 						<div class="app-info">
 							<p class="info-row">
 								<PackageCheck class="PackageCheck" />
-								<strong>{t('about.version')}:</strong>{getStellarVersionLabel()}
+								<strong>{t('about.version')}:</strong>{getZylaxiumVersionLabel()}
 								<span class="commit-id">({gitCommitId})</span>
 							</p>
 							{#if gitBranch !== 'main'}
@@ -307,12 +307,12 @@
 							</p>
 							<p class="info-row">
 								<Fingerprint class="Fingerprint" />
-								<strong>{t('about.signature')}:</strong>{BMI_STELLAR_SIGNATURE_BUILDER}
+								<strong>{t('about.signature')}:</strong>{ZYLAXIUM_SIGNATURE_BUILDER}
 							</p>
 							<p class="info-row">
 								<Mail class="Mail" />
 								<strong>{t('about.contact')}:</strong><span class="contact-value"
-									>{BMI_STELLAR_SIGNATURE_CONTACT}</span
+									>{ZYLAXIUM_SIGNATURE_CONTACT}</span
 								>
 							</p>
 							<p class="info-row depth-row">

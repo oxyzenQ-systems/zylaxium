@@ -563,7 +563,7 @@
 	.lang-close {
 		background: var(--btn-danger-bg) !important;
 		border: var(--btn-danger-border) !important;
-		color: var(--stellar-white) !important;
+		color: var(--zylaxium-white) !important;
 	}
 
 	.notify-close:hover,
@@ -572,7 +572,7 @@
 	.lang-close:active {
 		background: var(--btn-danger-bg-hover) !important;
 		border: var(--btn-danger-border-hover) !important;
-		color: var(--stellar-white) !important;
+		color: var(--zylaxium-white) !important;
 		transform: none !important;
 	}
 

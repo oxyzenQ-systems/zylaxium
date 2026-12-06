@@ -3,9 +3,9 @@
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
 
-# BMI Stellar Commercial License
+# zylaxium Commercial License
 
-**BMI Stellar** is dual-licensed. The complete source is available to
+**zylaxium** is dual-licensed. The complete source is available to
 everyone under the [AGPL-3.0-only](LICENSE): use it, study it, fork it,
 run it, and return your improvements to the community — that path costs
 nothing and never will. This document is the paid path for teams and
@@ -14,7 +14,7 @@ works, including network services, under the same license), or who need
 the certainty of a conventional signed commercial grant.
 
 The ladder below is the **White-Label Focus** ladder: it is built
-around one premium tier — the right to ship BMI Stellar's validated
+around one premium tier — the right to ship zylaxium's validated
 local-first data chain inside your own product, under your own brand.
 
 > This document is the authoritative pricing table and the authoritative
@@ -30,11 +30,11 @@ local-first data chain inside your own product, under your own brand.
 | Enterprise Internal | $14,999/year                                | Enterprise >$10M/year, internal use only, NO redistribution    |
 | White-Label / OEM   | $49,999/year OR $99,999 one-time + 20%/year | Embedding or reselling in a shipped product                    |
 
-**Why BMI Stellar is priced like architecture, not an app.**
-BMI Stellar is not a health calculator. It is a local-first ledger with
+**Why zylaxium is priced like architecture, not an app.**
+zylaxium is not a health calculator. It is a local-first ledger with
 AES-256-GCM encryption, Argon2id key derivation, and signed exports —
 the same compliance stack that enterprise health platforms charge
-$60K–$400K/year to host. BMI Stellar delivers the security without the
+$60K–$400K/year to host. zylaxium delivers the security without the
 server, which means the enterprise eliminates HIPAA/GDPR server
 liability entirely. The white-label tier licenses the pattern: the
 validated data chain, the encryption stack, the PWA offline shell, and
@@ -43,7 +43,7 @@ infrastructure.
 
 ### Why the entry tier is $1,899, not $99.
 
-BMI Stellar is not a hobbyist app. It ships four frozen, public audit
+zylaxium is not a hobbyist app. It ships four frozen, public audit
 records covering architecture, privacy, and infrastructure, a signed
 license certificate for every grant, and a gatekeeper suite that keeps
 every claim in this repository checkable. Its commercial buyer is a
@@ -66,7 +66,7 @@ pays more than they agreed to.
 
 ## What Each Tier Grants
 
-Every paid tier grants the same underlying asset — the full BMI Stellar
+Every paid tier grants the same underlying asset — the full zylaxium
 source, the validated data chain, the crypto stack, the PWA shell, and
 the gatekeeper — with these differences in legal scope:
 
@@ -80,13 +80,13 @@ the gatekeeper — with these differences in legal scope:
 
 - **Closed-source use** means your modifications and deployments are not
   required to carry the AGPL license while the grant is active —
-  including operating BMI Stellar as a network service, which is the
+  including operating zylaxium as a network service, which is the
   obligation AGPL §13 would otherwise impose.
 - **Redistribution** means shipping the code (modified or unmodified) to
   third parties as part of a product. Enterprise Internal explicitly
   excludes it. The White-Label / OEM tier is the only tier that grants
   it, and it applies to the product named in your license certificate.
-- **White-Label / OEM** ships under **your own brand**. The BMI Stellar
+- **White-Label / OEM** ships under **your own brand**. The zylaxium
   name, logo, and Marks stay reserved per [TRADEMARK.md](TRADEMARK.md);
   using them in your product requires a separate written approval.
 - Seat counting covers the humans writing or deploying the software, not
@@ -138,7 +138,7 @@ the gatekeeper — with these differences in legal scope:
 
 ## Warranty and Liability
 
-BMI Stellar is licensed **"AS IS"**, without warranty of any kind,
+zylaxium is licensed **"AS IS"**, without warranty of any kind,
 express or implied — the same position as the AGPL grant, and a
 deliberate one for a product whose entire architecture is that your
 health data never leaves your device to begin with. To the maximum

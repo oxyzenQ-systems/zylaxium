@@ -6,9 +6,9 @@ import {
 	AUTHORS_BYTE_LEN,
 	AUTHORS_FINGERPRINT,
 	AUTHORS_SEED,
-	BMI_STELLAR_SIGNATURE,
-	BMI_STELLAR_SIGNATURE_BUILDER,
-	BMI_STELLAR_SIGNATURE_CONTACT,
+	ZYLAXIUM_SIGNATURE,
+	ZYLAXIUM_SIGNATURE_BUILDER,
+	ZYLAXIUM_SIGNATURE_CONTACT,
 	D3_DOMAIN,
 	MANIFEST_BYTE_LEN,
 	MANIFEST_FINGERPRINT,
@@ -32,7 +32,7 @@ import pkg from '../../../../package.json';
 // the one legitimate plaintext carrier in the module, because a test
 // that cannot name its expected output proves nothing. Test files are
 // never bundled into the app artifact (cosmostrix law).
-const MANIFEST_ORACLE = 'BMI Stellar — Official Build by rezky_nightky (oxyzenQ) 2026';
+const MANIFEST_ORACLE = 'zylaxium — Official Build by rezky_nightky (oxyzenQ) 2026';
 const AUTHORS_ORACLE = 'rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>';
 
 /** Hex decode for signature byte material (lowercase pairs). */
@@ -90,10 +90,10 @@ describe('the provenance depth matrix (night-signature-advanced-2)', () => {
 		expect(AUTHORS_ORACLE.startsWith(core ?? '')).toBe(true);
 		// A rebranded manifest (different identity) breaks the binding:
 		// the authors string no longer starts with the extracted core.
-		const forgedCore = identityCore('BMI Stellar — Official Build by someone_else 2026');
+		const forgedCore = identityCore('zylaxium — Official Build by someone_else 2026');
 		expect(AUTHORS_ORACLE.startsWith(forgedCore ?? '')).toBe(false);
 		// Missing marker or missing year are tampering signals.
-		expect(identityCore('BMI Stellar')).toBeNull();
+		expect(identityCore('zylaxium')).toBeNull();
 		expect(identityCore('Official Build by rezky_nightky')).toBeNull();
 	});
 
@@ -109,12 +109,12 @@ describe('the provenance depth matrix (night-signature-advanced-2)', () => {
 	});
 
 	it('keeps the public signature contract derived from the materialized authors', () => {
-		expect(BMI_STELLAR_SIGNATURE).toBe(AUTHORS_ORACLE);
-		expect(BMI_STELLAR_SIGNATURE_BUILDER).toBe('rezky_nightky (oxyzenQ)');
-		expect(BMI_STELLAR_SIGNATURE_CONTACT).toBe('oxyzenQ@proton.me');
+		expect(ZYLAXIUM_SIGNATURE).toBe(AUTHORS_ORACLE);
+		expect(ZYLAXIUM_SIGNATURE_BUILDER).toBe('rezky_nightky (oxyzenQ)');
+		expect(ZYLAXIUM_SIGNATURE_CONTACT).toBe('oxyzenQ@proton.me');
 		// The plain package author field doubles as an independent oracle:
 		// the Cargo authors shape (identity + contact) rides the manifest.
-		expect(pkg.author).toBe(BMI_STELLAR_SIGNATURE);
+		expect(pkg.author).toBe(ZYLAXIUM_SIGNATURE);
 	});
 
 	it('keeps the package signature field in masked parity', () => {
@@ -164,7 +164,7 @@ describe('the D3 publisher layer (night-netrunner-Z1)', () => {
 	});
 
 	it('D3 constants are shaped and the signature verifies over the framed truths', () => {
-		expect(D3_DOMAIN).toBe('bmi-stellar/depth-matrix/v1');
+		expect(D3_DOMAIN).toBe('zylaxium/depth-matrix/v1');
 		expect(OWNER_PUBLIC_KEY).toMatch(/^[0-9a-f]{64}$/);
 		expect(OWNER_SIGNATURE).toMatch(/^[0-9a-f]{128}$/);
 		const payload = signablePayload(
@@ -185,7 +185,7 @@ describe('the D3 publisher layer (night-netrunner-Z1)', () => {
 		// made by the owner's offline key over the owner's truths, so
 		// the reframed payload no longer verifies.
 		const manifest = new TextEncoder().encode(
-			'BMI Stellar — Official Build by mallory_thief (malloryQ) 2026'
+			'zylaxium — Official Build by mallory_thief (malloryQ) 2026'
 		);
 		const authors = new TextEncoder().encode('mallory_thief (malloryQ) <mallory@evil.example>');
 		const minted = signablePayload(manifest, authors);

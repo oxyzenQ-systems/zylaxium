@@ -36,7 +36,7 @@
 </script>
 
 <svelte:head>
-	<title>{statusText} — BMI Stellar</title>
+	<title>{statusText} — zylaxium</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 <div class="error-shell">
@@ -123,7 +123,7 @@
 	.error-title {
 		font-size: clamp(1.5rem, 4vw, 2rem);
 		font-weight: 700;
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		margin-bottom: 0.75rem;
 	}
 

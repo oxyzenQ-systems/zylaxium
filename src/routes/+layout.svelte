@@ -372,7 +372,7 @@
 		border-radius: var(--radius-pill);
 		background: var(--darkred-85);
 		backdrop-filter: blur(8px);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		font-size: 0.72rem;
 		font-weight: 600;
 		text-transform: uppercase;

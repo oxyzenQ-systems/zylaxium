@@ -5,7 +5,7 @@
 
 # Security Policy
 
-Security and user privacy are foundational pillars of BMI Stellar. This document defines the scope of our security commitments, how to report vulnerabilities, and the privacy/cryptographic architecture that protects user data.
+Security and user privacy are foundational pillars of zylaxium. This document defines the scope of our security commitments, how to report vulnerabilities, and the privacy/cryptographic architecture that protects user data.
 
 ## Table of Contents
 
@@ -76,7 +76,7 @@ Our maintenance team is committed to addressing security concerns promptly:
 
 ## Privacy Boundary
 
-BMI Stellar is local-first. BMI inputs, BMI history, goals, body-composition values, encrypted verifier data, and backup contents are stored and processed in the browser.
+zylaxium is local-first. BMI inputs, BMI history, goals, body-composition values, encrypted verifier data, and backup contents are stored and processed in the browser.
 
 The hosted production demo may load Vercel Analytics and Speed Insights for aggregate product/performance telemetry. Those integrations must never receive BMI values, history records, passphrases, encryption keys, backup payloads, or decrypted import contents.
 
@@ -90,7 +90,7 @@ Users can explicitly export or share data:
 
 ## Security Architecture
 
-BMI Stellar is engineered with a strict **Local-First, Zero-Trust** model:
+zylaxium is engineered with a strict **Local-First, Zero-Trust** model:
 
 - **Data Locality:** Health metrics are computed and stored on the user's device. There is no account system and no app backend that stores BMI data.
 - **Export Encryption:** Encrypted backups use AES-256-GCM authenticated encryption before download. Unencrypted export remains available for portability and is intentionally user-controlled.

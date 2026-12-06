@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
 
-# The BMI Stellar Innovation Ledger
+# The zylaxium Innovation Ledger
 
 This document records, in one sitting, the innovations this repository
 actually implements — for long-term support and for whoever has to
@@ -338,7 +338,7 @@ box, and locale-aware footer. `localeToUpper()` applies `.toUpperCase()`
 only to Latin text — CJK ideographs, Kana, and Hangul ranges are a
 no-op by code-point range, so no locale produces mojibake. Delivery:
 Web Share API when `navigator.share` + `canShare({files})` agree, else
-a programmatic `<a download>`; filename `bmi-stellar-{bmi}.png`.
+a programmatic `<a download>`; filename `zylaxium-{bmi}.png`.
 
 **19. The Trace ID Observability (v16.0) — correlation without
 leakage.** `src/lib/utils/trace.ts` generates session trace IDs with
@@ -420,7 +420,7 @@ the release is created (night-netrunner-1, the fix for the v80.5.1
 zip that failed `format:check` with 202 warnings as shipped).
 Pre-release suffixes are flagged pre-release and never marked
 latest. There are no binaries to sign because the npm package is
-private and BMI Stellar ships as a Vercel-deployed web app — the
+private and zylaxium ships as a Vercel-deployed web app — the
 README tells that story once.
 
 **24. The Provenance Depth Matrix — attribution that cannot silently
@@ -429,7 +429,7 @@ its draft, mirroring the cosmostrix scheme).** The ownership claim is
 embedded in `src/lib/utils/signature.ts` as three masked layers, so a
 `strings(1)`, `rg`, or custom scan over the tree or the built bundle
 finds nothing to strip. **D0**: the full Signature-line manifest
-(`BMI Stellar — Official Build by … 2026`) chunked into little-endian
+(`zylaxium — Official Build by … 2026`) chunked into little-endian
 64-bit words and XOR-masked with a splitmix64 stream keyed by a
 per-layer seed. **D1**: the Copyright-line authors string, masked the
 same way under an independent seed — two independent encodings of the
@@ -475,7 +475,7 @@ wrote them — a thief could re-run the committed generator over a
 stolen identity and ship a self-consistent matrix. The runtime now
 verifies an Ed25519 (RFC 8032) publisher signature over the
 length-framed clear bytes of both layers (domain
-`bmi-stellar/depth-matrix/v1`, every part u32le length-prefixed so no
+`zylaxium/depth-matrix/v1`, every part u32le length-prefixed so no
 boundary reads two ways) before reporting `status=verified`; the
 verdict space gains `status=unsigned` for the known empty-signature
 rotation state. The verifier is deliberately self-contained bigint
@@ -1339,8 +1339,8 @@ CHANGELOG.md) while the engine crate sat outside the contract forever:
 the exact staleness the zero-stale law exists to kill. The law now
 reads: every Cargo.toml anywhere in the tree whose `[package]` name
 belongs to the product family (the package.json name and its
-hyphenated descendants - `bmi-stellar` owns `bmi-stellar-argon2id`,
-`bmi-stellar-whatever`) follows the main version, with its committed
+hyphenated descendants - `zylaxium` owns `zylaxium-argon2id`,
+`zylaxium-whatever`) follows the main version, with its committed
 Cargo.lock entry riding along, and only the `[package]` version moves
 (the supply-chain law's exact-pinned dependency versions and the
 toolchain gate's MSRV floor are never touched). The prefix is read
@@ -1350,7 +1350,7 @@ dot dirs, and cargo build dirs - so a crate added tomorrow in any
 directory joins the contract on its first bump with zero edits
 anywhere. The pure core lives in `src/lib/utils/version-family.ts`
 (manifest parsing that never reads a dependency line, the hyphen
-boundary that keeps `bmi-stellarish` out, lock parity), pinned by a
+boundary that keeps `zylaxiumish` out, lock parity), pinned by a
 17-test battery on real fixture trees; `audit:version-sync` grew from
 the version triangle into the family parity gate (a stale manifest or
 a stale committed lock fails the tree, an honest absence stays a

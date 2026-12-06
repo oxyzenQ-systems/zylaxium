@@ -89,7 +89,7 @@
 
 	.unit-toggle-segment.active {
 		background: var(--btn-bg-hover);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 	}
 
 	@media (hover: none) and (pointer: coarse) {

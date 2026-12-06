@@ -9,7 +9,7 @@
 // 1.0.0 while the app moved on), the exact staleness this law removes.
 //
 // The family is the package.json name and its hyphenated descendants
-// (bmi-stellar -> bmi-stellar-argon2id, bmi-stellar-whatever): the
+// (zylaxium -> zylaxium-argon2id, zylaxium-whatever): the
 // prefix is read live from the package, so the same law serves any
 // project it sits in with no per-repo configuration. Discovery is
 // dynamic - a walk that skips dot directories, node_modules, and cargo
@@ -66,8 +66,8 @@ export function manifestPackage(toml: string): ManifestPackage | null {
 
 /**
  * Family membership: the package name itself or a hyphenated
- * descendant. `bmi-stellar` owns `bmi-stellar` and
- * `bmi-stellar-argon2id`; `not-my-crate` and `bmi-stellarish` stay out
+ * descendant. `zylaxium` owns `zylaxium` and
+ * `zylaxium-argon2id`; `not-my-crate` and `zylaxiumish` stay out
  * (the hyphen is the boundary, never a prefix smear).
  */
 export function isFamily(crateName: string, familyPrefix: string): boolean {

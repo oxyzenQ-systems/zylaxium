@@ -1,5 +1,5 @@
 {
-	"name": "bmi-stellar",
+	"name": "zylaxium",
 	"private": true,
 	"version": "80.7.3",
 	"type": "module",
@@ -111,7 +111,7 @@
 	"engines": {
 		"node": ">=22 <27"
 	},
-	"description": "Privacy-first BMI, TDEE, and body-composition companion with offline support, encrypted backups, progress charts, and responsive Stellar UI.",
+	"description": "Privacy-first BMI, TDEE, and body-composition companion with offline support, encrypted backups, progress charts, and a responsive zylaxium UI.",
 	"dependencies": {
 		"@fontsource-variable/inter": "^5.2.8",
 		"@fontsource-variable/jetbrains-mono": "^5.2.8",

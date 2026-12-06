@@ -18,7 +18,7 @@ import {
 } from '../../src/lib/utils/kdf-wasm-engine.ts';
 
 const OPTIONS = { m: 64 * 1024, t: 3, p: 1, dkLen: 32 };
-const PASSPHRASE = 'bmi-stellar kdf bench passphrase';
+const PASSPHRASE = 'zylaxium kdf bench passphrase';
 const SALT = new TextEncoder().encode('0123456789abcdef'); // 16 bytes
 
 const timed = (fn: () => unknown): number => {

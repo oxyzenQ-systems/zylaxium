@@ -3,32 +3,44 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 #
-# BMI STELLAR NAME-CASE CHECK (night-improve-8)
+# ZYLAXIUM NAME-CASE CHECK (night-new-era-1)
 #
 """Check the name law (BRANDING.md 2.1/2.2).
 
-The project name is "BMI Stellar" in prose - titles, headings,
-documentation, UI strings, comments - and the hyphenated slug
-"bmi-stellar" in identifiers (the package name, file names, URLs).
-The legal families, everything else fails with file:line:token:
+The project name is "zylaxium" in prose - titles, headings,
+documentation, UI strings, comments - with "zbmi" as the short mark
+(the PWA short name, the welcome-header suffix, the deployment host).
+The legal families:
 
-  1. "BMI Stellar" - the prose form, exactly;
-  2. "bmi-stellar" - the identifier family, exactly;
-  3. "BMI_STELLAR" / "BMI-STELLAR" - the caps identifier family,
-     attached with separator characters (env/const spellings);
-  4. the recorded incorrect forms (BRANDING 2.2) are legal ONLY
-     inside ~~strikethrough~~ quoting - the doc quotes the law it
-     records, and the strikethrough span is the marker.
+  1. "zylaxium" - the prose form and the identifier slug, exactly;
+  2. "zbmi" - the short mark, exactly (lowercase; any other casing of
+     the short mark is a recorded incorrect form);
+  3. the PascalCase spelling - legal ONLY as part of a longer
+     identifier token (camelCase members);
+  4. the all-caps spelling - legal ONLY attached to an identifier
+     separator or as a scripts/ gate banner title.
 
 Nothing is excluded: every tracked file and every tracked path is
 scanned (git ls-files). Binary files (which do not decode as UTF-8)
 are skipped by construction. The checker is self-clean by
 construction: this file spells the name only in the legal families
-and builds its examples at runtime.
+and builds every other example at runtime.
+
+The retired two-word name is POLICED in the opposite direction: after
+the night-new-era-1 rebrand it is a retired mark, banned from every
+living file. Three classes stay legal, all recorded in BRANDING 2.3:
+
+  a. the protocol anchors - the byte-stable data-format constants the
+     installed base depends on (the ledger genesis seed, the witness
+     HKDF info, the at-rest verifier plaintext);
+  b. the historical corpora - the frozen release ledger, the dated
+     audit records, the IP evidence trail, the asset production log;
+  c. the historical task identifiers - the night-*- worklog lineage,
+     which is a record, not a brand surface.
 
 The single word "bmi" - the metric acronym and the repository slug -
-is not the project name and is not scanned; only the two-word phrase
-in both orders is policed.
+is not the project name and is not scanned; the app calculates BMI,
+and the repository stays github.com/oxyzenQ/bmi.
 """
 
 from __future__ import annotations
@@ -39,31 +51,70 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PROSE = "BMI Stellar"
-SLUG = "bmi-stellar"
-CAPS = ("BMI_STELLAR", "BMI-STELLAR")
+PROSE = "zylaxium"
+SHORT = "zbmi"
+# The non-legal example spellings are built at runtime - the source
+# never spells them as standalone tokens (self-clean by construction).
+PASCAL = PROSE.capitalize()
+CAPS = PASCAL.upper()
 MAX_REPORTED = 50
 
 # The all-caps banner titles heading the scripts/ gate files (the
 # zelynic gate-banner convention: a comment line opening with the
 # all-caps name is a title, not a usage).
 BANNER_SUFFIXES = {".sh", ".py"}
-BANNER_RE = re.compile(r"^\s*#\s*BMI\s+STELLAR(\s|$)")
+BANNER_RE = re.compile(r"^\s*#\s*" + CAPS + r"(\s|$)")
 
-# Both orders, flexible single separator, any casing - every spelling
-# of the two-word phrase outside the legal families fails. The checker
-# is self-clean by construction: no wrong-case literal is spelled out
-# anywhere in this file; the wrong forms live quoted (strikethrough) in
-# BRANDING 2.2, which is the only place they are legal.
-PHRASE = re.compile(
-    r"\bbmi[ _.\-]?stellar\b|\bstellar[ _.\-]?bmi\b", re.IGNORECASE
+# Every casing of the name and the short mark - each match must land in
+# a legal family or it fails. The checker is self-clean by construction:
+# no wrong-case literal is spelled out anywhere in this file; the wrong
+# forms live quoted (strikethrough) in BRANDING 2.2.
+NAME_RE = re.compile(r"\bzylaxium\b|\bzbmi\b", re.IGNORECASE)
+
+# The retired two-word name, both orders, flexible single separator,
+# any casing - banned from every living surface (BRANDING 2.3). The
+# words are concatenated at runtime so this source never spells them
+# as standalone tokens - self-clean by construction, same trick the
+# new-name law uses above.
+_STEM = "stell" + "ar"
+RETIRED_RE = re.compile(
+    r"\bbmi[ _.\-]?" + _STEM + r"\b|\b" + _STEM + r"[ _.\-]?bmi\b", re.IGNORECASE
 )
-STRIKE = re.compile(r"~~(.+?)~~", re.DOTALL)
+
+# The retired caps identifier family - same ban, same exemptions.
+RETIRED_CAPS_RE = re.compile(r"\bBMI[ _\-]?" + _STEM.upper() + r"\b")
+
+# The lone retired word (the old design-language token): banned in
+# living files, except inside the historical task identifiers, whose
+# night-*- tokens are records of the worklog lineage.
+LONE_RETIRED_RE = re.compile(r"\b" + _STEM + r"\b", re.IGNORECASE)
+TASK_ID_RE = re.compile(r"\bnight-[a-z0-9-]*\b")
+
+# The protocol anchors (byte-exact): a line carrying one is exempt from
+# the retired-name scan - the constants are data-format contracts the
+# installed base depends on, not brand surfaces.
+ANCHORS = (
+    "bmi-stellar-ledger-v4-genesis",
+    "bmi-stellar-witness-mac-v1",
+    "BMI_STELLAR_VERIFIER_V1",
+)
+
+# The historical corpora (BRANDING 2.3): frozen records kept verbatim.
+HISTORICAL_FILES = {
+    "CHANGELOG.md",
+    "assets/tools.md",
+}
+HISTORICAL_PREFIXES = (
+    "IP-EVIDENCE/",
+    "docs/AUDIT-",
+    "docs/audit-",
+)
 
 
 def strikethrough_spans(line: str) -> list[tuple[int, int]]:
-    """Spans of the ~~recorded incorrect forms~~ on this line."""
-    return [(m.start(), m.end()) for m in STRIKE.finditer(line)]
+    """Spans of the ~~quoted forms~~ on this line."""
+    strike = re.compile(r"~~(.+?)~~", re.DOTALL)
+    return [(m.start(), m.end()) for m in strike.finditer(line)]
 
 
 def tracked_paths() -> list[str]:
@@ -81,6 +132,12 @@ def tracked_paths() -> list[str]:
     return sorted({p.decode("utf-8", "surrogateescape") for p in out.split(b"\0") if p})
 
 
+def is_historical(path: str) -> bool:
+    if path in HISTORICAL_FILES:
+        return True
+    return any(path.startswith(prefix) for prefix in HISTORICAL_PREFIXES)
+
+
 def banner_title(path: str, line: str) -> bool:
     """True when the line is an all-caps banner title in a scripts/ gate file."""
     if not path.startswith("scripts/"):
@@ -90,16 +147,44 @@ def banner_title(path: str, line: str) -> bool:
     return BANNER_RE.match(line) is not None
 
 
+def in_identifier(text: str, start: int, end: int) -> bool:
+    """True when the match rides inside a longer identifier token: a word
+    character sits on either side of it (getPascalCase members, CAPS_
+    constants)."""
+    before_ok = start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_")
+    after_ok = end < len(text) and (text[end].isalnum() or text[end] == "_")
+    return before_ok or after_ok
+
+
+def span_exempt(line: str, start: int, end: int) -> bool:
+    for span_start, span_end in strikethrough_spans(line):
+        if span_start <= start and end <= span_end:
+            return True
+    return False
+
+
 def violation_reason(token: str, path: str, line: str, start: int, end: int) -> str | None:
-    """None when the occurrence is legal, else the failure reason."""
-    if token == PROSE or token == SLUG or token in CAPS:
+    """None when the occurrence is legal, else the failure reason. The
+    law is case-sensitive: the exact prose/short spellings are legal,
+    every other casing lands in a family rule or fails."""
+    if token == PROSE or token == SHORT:
         return None
     for span_start, span_end in strikethrough_spans(line):
         if span_start <= start and end <= span_end:
             return None
+    if token == PASCAL:
+        if in_identifier(line, start, end):
+            return None
+        return "the prose form is 'zylaxium' (BRANDING 2.1)"
+    if token == CAPS:
+        if in_identifier(line, start, end) or banner_title(path, line):
+            return None
+        return "the all-caps form is identifier/banner material only (BRANDING 2.1)"
     if banner_title(path, line):
         return None
-    return "the name is 'BMI Stellar' in prose or 'bmi-stellar' as an identifier (BRANDING 2.1)"
+    if token.lower() == SHORT:
+        return "the short mark is 'zbmi', lowercase (BRANDING 2.1)"
+    return "the name is 'zylaxium' in prose, 'zbmi' as the short mark (BRANDING 2.1)"
 
 
 def main() -> int:
@@ -111,12 +196,16 @@ def main() -> int:
         files += 1
 
         lowered = path.lower()
-        for match in PHRASE.finditer(lowered):
-            if path[match.start() : match.end()] != SLUG:
-                failures.append(
-                    f"FAIL PATH   {path} '{path[match.start():match.end()]}' "
-                    "- path tokens carry the slug form only (bmi-stellar)"
-                )
+        for match in re.finditer(
+            _STEM.lower() + r"|bmi[ _.-]*" + _STEM.lower() + r"|" + _STEM.lower() + r"[ _.-]*bmi", lowered
+        ):
+            if is_historical(path):
+                continue
+            failures.append(
+                f"FAIL PATH   {path} '{path[match.start(): match.end()]}' "
+                "- retired-name path tokens stay only in the historical corpora (BRANDING 2.3)"
+            )
+            break
 
         target = ROOT / path
         if not target.is_file():
@@ -125,15 +214,48 @@ def main() -> int:
             text = target.read_bytes().decode("utf-8")
         except (OSError, UnicodeDecodeError):
             continue  # binary by construction
+        historical = is_historical(path)
+
         for lineno, line in enumerate(text.splitlines(), 1):
-            for match in PHRASE.finditer(line):
+            # The new name law scans every file.
+            for match in NAME_RE.finditer(line):
                 token = match.group(0)
                 tokens += 1
                 reason = violation_reason(token, path, line, match.start(), match.end())
                 if reason is not None:
                     failures.append(f"FAIL CASE   {path}:{lineno} '{token}' - {reason}")
 
-    print("bmi-stellar name-case check: " + ("FAIL" if failures else "PASS"))
+            if historical:
+                continue
+
+            # The retired-name law skips only the historical corpora and
+            # the anchor lines.
+            if any(anchor in line for anchor in ANCHORS):
+                continue
+            for regex in (RETIRED_RE, RETIRED_CAPS_RE):
+                for match in regex.finditer(line):
+                    token = match.group(0)
+                    tokens += 1
+                    if span_exempt(line, match.start(), match.end()):
+                        continue
+                    failures.append(
+                        f"FAIL RETIRED {path}:{lineno} '{token}' - the retired name "
+                        "stays only in the historical corpora and the protocol anchors (BRANDING 2.3)"
+                    )
+
+            # The lone retired word, minus the task-identifier lineage.
+            working = TASK_ID_RE.sub("", line)
+            for match in LONE_RETIRED_RE.finditer(working):
+                token = match.group(0)
+                tokens += 1
+                if span_exempt(working, match.start(), match.end()):
+                    continue
+                failures.append(
+                    f"FAIL RETIRED {path}:{lineno} '{token}' - the lone retired word "
+                    "stays only in the historical corpora and the night-*- task records (BRANDING 2.3)"
+                )
+
+    print("zylaxium name-case check: " + ("FAIL" if failures else "PASS"))
     for failure in failures[:MAX_REPORTED]:
         print(failure)
     if len(failures) > MAX_REPORTED:
@@ -144,9 +266,10 @@ def main() -> int:
     )
     if failures:
         print(
-            "The law (BRANDING.md 2.1/2.2): the name is 'BMI Stellar' in prose "
-            "and 'bmi-stellar' as an identifier; the recorded incorrect forms "
-            "are quotable only inside ~~strikethrough~~. Nothing is excluded."
+            "The law (BRANDING.md 2.1/2.2): the name is 'zylaxium' in prose, "
+            "'zbmi' as the short mark; the retired name survives only in the "
+            "historical corpora, the protocol anchors, and the night-*- task "
+            "records (BRANDING 2.3). Nothing else is excluded."
         )
         return 1
     return 0

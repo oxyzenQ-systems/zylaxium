@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 /**
- * Lightweight IndexedDB wrapper for BMI Stellar.
+ * Lightweight IndexedDB wrapper for zylaxium.
  *
  * Provides a simple key-value store backed by IndexedDB,
  * with no external dependencies. Used as the durable store

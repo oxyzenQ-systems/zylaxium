@@ -3,13 +3,13 @@
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
 
-# BMI Stellar Dormant Maintenance Guide
+# zylaxium Dormant Maintenance Guide
 
-This guide is the wake-up checklist for BMI Stellar after a quiet period of 1-5 years.
+This guide is the wake-up checklist for zylaxium after a quiet period of 1-5 years.
 
 ## Current Capsule
 
-- App: BMI Stellar
+- App: zylaxium
 - Version: `80.7.3`
 - Toolchain: Deno `2.9.8` from `.tool-versions`
 - Node range: `>=22 <27`
@@ -80,7 +80,7 @@ Use a production build or deployed preview.
 4. Close all app/browser tabs.
 5. Disable network.
 6. Open the installed PWA.
-7. Expected result: the real BMI Stellar app shell opens. The black `BMI Stellar is offline` fallback should not appear if the app shell was previously cached.
+7. Expected result: the real zylaxium app shell opens. The black `zylaxium is offline` fallback should not appear if the app shell was previously cached.
 8. Re-enable network and refresh once to confirm updates still work.
 
 Always run `deno task audit:pwa-offline` after changing [src/service-worker/index.ts](src/service-worker/index.ts).

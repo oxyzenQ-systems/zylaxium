@@ -1,6 +1,6 @@
 {
-        "name": "BMI Stellar — Privacy-First BMI Companion",
-        "short_name": "BMI Stellar",
+        "name": "zylaxium — Privacy-First BMI Companion",
+        "short_name": "zbmi",
         "id": "/",
         "description": "Calculate BMI, TDEE, body-fat estimates, and track progress locally with charts, offline support, and encrypted backups.",
         "start_url": "/",

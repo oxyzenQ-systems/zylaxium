@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 ---
-name: Stellar Guard - Release
+name: zylaxium Guard - Release
 
 on:
   push:
@@ -296,7 +296,7 @@ jobs:
               exit 1
             fi
           done
-          cd "$STAGE" && zip -qr "../bmi-stellar-source-${TAG}.zip" . && cd ..
+          cd "$STAGE" && zip -qr "../zylaxium-source-${TAG}.zip" . && cd ..
           # Post-zip manifest gate (the v80.0.0 lesson: a checksum
           # proves transport integrity, never archive contents). The
           # zip must carry package.json AND the dotfiles the verify
@@ -312,7 +312,7 @@ jobs:
           # never satisfy the root-level "package.json" requirement.
           MISSING=0
           for required in package.json .prettierrc .prettierignore .gitignore .npmrc BRANDING.md; do
-            if ! unzip -Z1 "bmi-stellar-source-${TAG}.zip" | grep -Fx "$required"; then
+            if ! unzip -Z1 "zylaxium-source-${TAG}.zip" | grep -Fx "$required"; then
               echo "FATAL: source zip does not contain ${required}" >&2
               MISSING=1
             fi
@@ -320,25 +320,25 @@ jobs:
           if [ "$MISSING" -ne 0 ]; then
             # Self-diagnosis: dump what the archive actually lists, so
             # a recurrence names its own truth instead of a guess.
-            unzip -Z1 "bmi-stellar-source-${TAG}.zip" > /tmp/source-zip-entries.txt || true
+            unzip -Z1 "zylaxium-source-${TAG}.zip" > /tmp/source-zip-entries.txt || true
             echo "::error::source zip manifest gate failed - first 80 entries actually present:" >&2
             head -80 /tmp/source-zip-entries.txt >&2
             exit 1
           fi
-          sha512sum "bmi-stellar-source-${TAG}.zip" > "bmi-stellar-source-${TAG}.zip.sha512sum"
+          sha512sum "zylaxium-source-${TAG}.zip" > "zylaxium-source-${TAG}.zip.sha512sum"
           # night-netrunner-1: the three-digest release contract, the
           # zelynic mature-release lane - SHA-512 (classical) + BLAKE3
           # (b3sum, the fast modern lane) + SHAKE256 (quantum-resistant
           # extensible-output). One sidecar per digest per archive, so
           # a verifier can cross-check any lane independently.
-          b3sum "bmi-stellar-source-${TAG}.zip" > "bmi-stellar-source-${TAG}.zip.b3sum"
+          b3sum "zylaxium-source-${TAG}.zip" > "zylaxium-source-${TAG}.zip.b3sum"
           # SHAKE256 via Python (cross-platform, consistent 64-byte output)
           python3 -c "
           import hashlib
-          data = open('bmi-stellar-source-${TAG}.zip', 'rb').read()
+          data = open('zylaxium-source-${TAG}.zip', 'rb').read()
           h = hashlib.shake_256(data).hexdigest(64)
-          print(f'{h}  bmi-stellar-source-${TAG}.zip')
-          " > "bmi-stellar-source-${TAG}.zip.shake256"
+          print(f'{h}  zylaxium-source-${TAG}.zip')
+          " > "zylaxium-source-${TAG}.zip.shake256"
           rm -rf "$STAGE"
 
       - name: Create build archive
@@ -380,29 +380,29 @@ jobs:
           if [ -d docs ]; then
             cp -r docs "$STAGE/"
           fi
-          cd "$STAGE" && zip -qr "../bmi-stellar-build-${TAG}.zip" . && cd ..
+          cd "$STAGE" && zip -qr "../zylaxium-build-${TAG}.zip" . && cd ..
           # Post-zip content gate: read the archive back and require
           # the app entry point inside the actual zip file. Same
           # zipinfo-mode discipline as the source gate above: literal
           # whole-line match on raw entry names, no column parsing.
-          if ! unzip -Z1 "bmi-stellar-build-${TAG}.zip" | grep -Fx "build/index.html"; then
+          if ! unzip -Z1 "zylaxium-build-${TAG}.zip" | grep -Fx "build/index.html"; then
             echo "FATAL: build zip does not contain build/index.html" >&2
             exit 1
           fi
-          sha512sum "bmi-stellar-build-${TAG}.zip" > "bmi-stellar-build-${TAG}.zip.sha512sum"
+          sha512sum "zylaxium-build-${TAG}.zip" > "zylaxium-build-${TAG}.zip.sha512sum"
           # night-netrunner-1: the three-digest release contract, the
           # zelynic mature-release lane - SHA-512 (classical) + BLAKE3
           # (b3sum, the fast modern lane) + SHAKE256 (quantum-resistant
           # extensible-output). One sidecar per digest per archive, so
           # a verifier can cross-check any lane independently.
-          b3sum "bmi-stellar-build-${TAG}.zip" > "bmi-stellar-build-${TAG}.zip.b3sum"
+          b3sum "zylaxium-build-${TAG}.zip" > "zylaxium-build-${TAG}.zip.b3sum"
           # SHAKE256 via Python (cross-platform, consistent 64-byte output)
           python3 -c "
           import hashlib
-          data = open('bmi-stellar-build-${TAG}.zip', 'rb').read()
+          data = open('zylaxium-build-${TAG}.zip', 'rb').read()
           h = hashlib.shake_256(data).hexdigest(64)
-          print(f'{h}  bmi-stellar-build-${TAG}.zip')
-          " > "bmi-stellar-build-${TAG}.zip.shake256"
+          print(f'{h}  zylaxium-build-${TAG}.zip')
+          " > "zylaxium-build-${TAG}.zip.shake256"
           rm -rf "$STAGE"
 
       # night-netrunner-1: the asset inventory tripwire, the zelynic
@@ -418,7 +418,7 @@ jobs:
           set -euo pipefail
           BROKEN=0
           for kind in source build; do
-            ARCHIVE="bmi-stellar-${kind}-${TAG}.zip"
+            ARCHIVE="zylaxium-${kind}-${TAG}.zip"
             if [ ! -f "${ARCHIVE}" ]; then
               echo "::error::Missing release archive ${ARCHIVE}"
               BROKEN=1
@@ -452,8 +452,8 @@ jobs:
           # The two archives are the release payload; the digest
           # sidecars are derived material covered transitively.
           subject-path: |
-            bmi-stellar-source-${{ steps.tag.outputs.TAG_NAME }}.zip
-            bmi-stellar-build-${{ steps.tag.outputs.TAG_NAME }}.zip
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5, SHA pin
@@ -469,14 +469,14 @@ jobs:
           # attestation contracts below are untouched.
           generate_release_notes: true
           files: |
-            bmi-stellar-source-${{ steps.tag.outputs.TAG_NAME }}.zip
-            bmi-stellar-source-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
-            bmi-stellar-source-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
-            bmi-stellar-source-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
-            bmi-stellar-build-${{ steps.tag.outputs.TAG_NAME }}.zip
-            bmi-stellar-build-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
-            bmi-stellar-build-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
-            bmi-stellar-build-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
           # An unmatched file name fails the release instead of logging
           # the "does not match any files" warning that would publish an
           # asset-less release silently.

@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 #
-# BMI STELLAR DISCLAIMER INJECTOR (night-dragon-2S, the zejtron port)
+# ZYLAXIUM DISCLAIMER INJECTOR (night-dragon-2S, the zejtron port)
 #
 # Guarantees the "documentation disclaimer" note sits at the BOTTOM
 # of every living git-tracked *.md file in the repo - the last
@@ -28,9 +28,9 @@
 #     remain;
 #   - one blank line separates the block from the body above it.
 #
-# Migration: a block riding the house variant
-# `<!-- BMI-STELLAR-DISCLAIMER -->` is relocated the same way and
-# re-emitted under the house marker.
+# night-new-era-1: the retired-name legacy marker variant is
+# gone - no tree file carried it, and the rebrand sweep verified that
+# with git grep before the removal.
 #
 # Excluded (the frozen-record class the gate must not demand edits
 # in): CHANGELOG.md - the frozen release ledger - and everything
@@ -56,10 +56,9 @@ elif [[ $# -gt 0 ]]; then
 	exit 2
 fi
 
-# The house marker and the legacy variant - a block riding either is
-# relocated to the bottom under the house marker.
+# The house marker - a block riding it is relocated to the bottom
+# under the house marker.
 MARKER="<!-- BMI-DISCLAIMER -->"
-LEGACY_MARKER="<!-- BMI-STELLAR-DISCLAIMER -->"
 
 # The canonical block. The leading separator blank line is added at
 # append time, so the heredoc carries the block proper only.
@@ -93,7 +92,6 @@ CHECKED=0
 OK_BOTTOM=0
 INJECTED=0
 RELOCATED=0
-MIGRATED=0
 NOT_BOTTOM=0
 
 TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/bmi-discl.XXXXXX")"
@@ -112,7 +110,7 @@ normalize() {
 	local n=${#lines[@]}
 	while [ "${i}" -lt "${n}" ]; do
 		local line="${lines[${i}]}"
-		if [ "${line}" = "${MARKER}" ] || [ "${line}" = "${LEGACY_MARKER}" ]; then
+		if [ "${line}" = "${MARKER}" ]; then
 			# swallow the one separator blank above the block
 			local top=$((${#kept[@]} - 1))
 			if [ "${top}" -ge 0 ] && [ -z "${kept[${top}]}" ]; then
@@ -154,12 +152,8 @@ process_file() {
 	CHECKED=$((CHECKED + 1))
 
 	local had_house=0
-	local had_legacy=0
 	if grep -Fq -- "${MARKER}" "${file}"; then
 		had_house=1
-	fi
-	if grep -Fq -- "${LEGACY_MARKER}" "${file}"; then
-		had_legacy=1
 	fi
 
 	local candidate
@@ -172,9 +166,6 @@ process_file() {
 	if [ "${CHECK_MODE}" = true ]; then
 		if [ "${changed}" -eq 0 ]; then
 			OK_BOTTOM=$((OK_BOTTOM + 1))
-		elif [ "${had_legacy}" -eq 1 ]; then
-			echo -e "${RED}LEGACY-MARKER block (needs migration): ${rel}${NC}"
-			NOT_BOTTOM=$((NOT_BOTTOM + 1))
 		elif [ "${had_house}" -eq 1 ]; then
 			echo -e "${RED}MISPLACED block (not the bottom block): ${rel}${NC}"
 			NOT_BOTTOM=$((NOT_BOTTOM + 1))
@@ -190,10 +181,7 @@ process_file() {
 		return 0
 	fi
 	cp "${candidate}" "${file}"
-	if [ "${had_legacy}" -eq 1 ]; then
-		echo "Migrated: ${rel} (legacy marker -> house marker, bottom)"
-		MIGRATED=$((MIGRATED + 1))
-	elif [ "${had_house}" -eq 1 ]; then
+	if [ "${had_house}" -eq 1 ]; then
 		echo "Relocated: ${rel} (block moved to the bottom)"
 		RELOCATED=$((RELOCATED + 1))
 	else
@@ -232,8 +220,8 @@ if [ "${CHECK_MODE}" = true ]; then
 fi
 
 echo ""
-echo -e "${GREEN}Injected: ${INJECTED}  Relocated: ${RELOCATED}  Migrated: ${MIGRATED}  Already-at-bottom: ${OK_BOTTOM}  Total: ${CHECKED}${NC}"
-if [ "$((INJECTED + RELOCATED + MIGRATED))" -gt 0 ]; then
+echo -e "${GREEN}Injected: ${INJECTED}  Relocated: ${RELOCATED}  Already-at-bottom: ${OK_BOTTOM}  Total: ${CHECKED}${NC}"
+if [ "$((INJECTED + RELOCATED))" -gt 0 ]; then
 	echo -e "${YELLOW}Review the git diff before staging.${NC}"
 fi
 exit 0

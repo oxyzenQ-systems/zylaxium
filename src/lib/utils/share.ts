@@ -67,7 +67,7 @@ export function formatBmiText(data: BmiShareData): string {
 	}
 
 	text += `\n${t('share.footer')}`;
-	text += `\nhttps://bmi-stellar.vercel.app`;
+	text += `\nhttps://zbmi.vercel.app`;
 	text += `\n${formatShareTimestamp()}`;
 
 	return text;
@@ -85,7 +85,7 @@ export async function shareBmiResult(
 	const shareData: ShareData = {
 		title: t('share.title'),
 		text,
-		url: 'https://bmi-stellar.vercel.app'
+		url: 'https://zbmi.vercel.app'
 	};
 
 	// Try Web Share API first (mobile)

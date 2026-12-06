@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 ---
-name: Stellar Guard - Runtime Proof
+name: zylaxium Guard - Runtime Proof
 
 on:
   # A measurement, not a promise: the runtime claims are proven live on

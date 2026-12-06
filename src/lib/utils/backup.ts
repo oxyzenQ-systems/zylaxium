@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 /**
- * Auto Backup System for BMI Stellar.
+ * Auto Backup System for zylaxium.
  *
  * Implements rolling local backups stored in IndexedDB:
  *   - Keeps last 3 backups (oldest auto-deleted on new backup)

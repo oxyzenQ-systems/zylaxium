@@ -4,7 +4,7 @@
 /**
  * The DNA helix frame core (night-ux-orion-2) - pure tables, zero deps.
  *
- * BMI Stellar's one loading face: a silent large-data load (the
+ * zylaxium's one loading face: a silent large-data load (the
  * Argon2id encrypt/decrypt of a full history export, the staged
  * restore of ten thousand records) is indistinguishable from a hang,
  * and the abandon a frozen-looking screen invites is a bug of

@@ -24,7 +24,7 @@
 }
 
 .app-info .info-row strong {
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	font-weight: 600;
 }
 
@@ -36,7 +36,7 @@
            the same floor the language rows already meet. The hit box opens
            without moving the text; the row simply breathes a little more. */
 	min-height: 44px;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	text-decoration: underline;
 	text-decoration-color: rgba(140, 140, 140, 0.45);
 	text-underline-offset: 3px;
@@ -167,7 +167,7 @@
 
 .input-label {
 	font-weight: 500;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	font-size: 0.9rem;
 	display: flex;
 	align-items: center;
@@ -198,7 +198,7 @@
 	border-left: 1px solid var(--w-14);
 	border-bottom: 1px solid var(--text-muted);
 	border-right: 1px solid var(--w-14);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	font-size: 1rem;
 	line-height: 1.5;
 	transition:
@@ -220,7 +220,7 @@
 .form-input:-webkit-autofill:hover,
 .form-input:-webkit-autofill:focus,
 .form-input:-webkit-autofill:active {
-	-webkit-text-fill-color: var(--stellar-white) !important;
+	-webkit-text-fill-color: var(--zylaxium-white) !important;
 	border: 1px solid rgba(140, 140, 140, 0.3) !important;
 	transition: background-color 5000s ease-in-out 0s;
 }

@@ -11,7 +11,7 @@
 	width: 100%;
 	font-size: var(--text-5xl);
 	text-align: center;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 }
 
 .about-bmi-section .subtitle {
@@ -105,7 +105,7 @@
 .about-card p em {
 	font-style: normal;
 	font-weight: 600;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 }
 
 /* ── Merged about card: unified container for multiple sections ── */
@@ -142,7 +142,7 @@
 .about-hero-title {
 	font-size: var(--text-4xl);
 	font-weight: 700;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	margin-bottom: 0.75rem;
 	line-height: 1.2;
 }
@@ -169,7 +169,7 @@
       ============================== */
 .footer-disclaimer {
 	text-align: center;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	font-size: var(--text-lg);
 	padding: clamp(2rem, 4vw, 4rem);
 	margin-top: clamp(2rem, 10vh, 7rem) !important;
@@ -211,7 +211,7 @@
 	align-items: center;
 	justify-content: center;
 	border-radius: var(--radius-pill);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	background: var(--btn-bg-hover);
 	border: var(--btn-border-hover);
 	margin-inline: auto;
@@ -232,7 +232,7 @@
 	margin: 0 0 0.35rem;
 	font-size: clamp(1.15rem, 2.3vw, 1.45rem);
 	line-height: 1.2;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 }
 
 .pwa-install-copy p {
@@ -274,7 +274,7 @@
 	min-height: var(--btn-height);
 	padding-inline: var(--btn-padding-x);
 	border-radius: var(--btn-radius);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	background: rgba(24, 210, 110, 0.12);
 	border: 1px solid rgba(24, 210, 110, 0.3);
 	font: var(--btn-font);
@@ -335,7 +335,7 @@
 
 .github-footer span {
 	font-weight: 500;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 }
 
 .github-link {

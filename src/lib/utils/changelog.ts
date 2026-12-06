@@ -79,7 +79,8 @@ const GPG_RITUAL_BULLET = /^[*_ \t]*\(gpg:/;
  * The ship-path identity law (night-ux-1, the join that surfaced
  * history): the parser serves the ledger's full wrapped text, and some
  * of that history quotes strings that name the builder (an old footer
- * read `BMI Stellar - by rezky_nightky (oxyzenQ) - vN`). The artifact
+ * once read `<brand> - by <builder> - vN`; the retired-name
+ * form stays in the frozen ledger only). The artifact
  * provenance gate forbids plaintext identity in ANY shipped payload
  * (scripts/gates/check-artifact-provenance.ts, identityNeedles; CI #719
  * shipped the signer contact inside the version section the app

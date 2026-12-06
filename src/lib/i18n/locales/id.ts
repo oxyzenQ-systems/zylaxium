@@ -9,9 +9,9 @@ import type { TranslationDict } from '../types';
 
 const id: TranslationDict = {
 	// ── Meta / SEO ──
-	'meta.title': 'BMI Stellar {version} \u2014 Pendamping BMI Privacy-First',
+	'meta.title': 'zylaxium {version} \u2014 Pendamping BMI Privacy-First',
 	'meta.description':
-		'Hitung BMI, TDEE, estimasi lemak tubuh, dan rentang berat ideal dengan BMI Stellar \u2014 aplikasi offline-ready dengan grafik dan backup terenkripsi.',
+		'Hitung BMI, TDEE, estimasi lemak tubuh, dan rentang berat ideal dengan zylaxium \u2014 aplikasi offline-ready dengan grafik dan backup terenkripsi.',
 	'meta.og_description':
 		'Pendamping BMI privacy-first dengan TDEE, estimasi lemak tubuh, grafik progres, dukungan offline, dan backup terenkripsi.',
 
@@ -51,13 +51,13 @@ const id: TranslationDict = {
 	'notify.error_title': 'Error',
 
 	// ── Hero ──
-	'hero.title': 'BMI Stellar',
+	'hero.title': 'zylaxium (zbmi)',
 	'hero.subtitle':
 		'Hitung, pahami, dan lacak metrik tubuhmu \u2014 secara privat, offline, dan elegan.',
 	'hero.feature1': 'BMI + TDEE',
 	'hero.feature2': 'Progres Lokal',
 	'hero.feature3': 'Backup Terenkripsi',
-	'hero.edition': 'Stellar {version}',
+	'hero.edition': 'zylaxium {version}',
 
 	// ── Form ──
 	'form.title': 'Kalkulator BMI',
@@ -175,7 +175,7 @@ const id: TranslationDict = {
 	'crypto.crack_centuries': '{n} abad',
 	'crypto.crack_centuries_plural': '{n} abad',
 
-	// ── Stellar v15: Trust & Transparency ──
+	// ── Trust & Transparency (the v15-era additions) ──
 	'crypto.encryption_badge': 'Backup terenkripsi passphrase',
 	'crypto.strong_warning':
 		'Tidak dapat dipulihkan. Tanpa passphrase, backup terenkripsi Anda akan tidak dapat diakses secara permanen.',
@@ -408,14 +408,14 @@ const id: TranslationDict = {
 	'error.reload': 'muat ulang aplikasi',
 
 	// ── Share ──
-	'share.title': 'Hasil BMI Stellar',
+	'share.title': 'Hasil zylaxium',
 	'share.bmi_line': 'BMI: {n} ({category})',
 	'share.prime_line': 'BMI Prime: {n}',
 	'share.weight_line': 'Berat: {n} {unit}',
 	'share.height_line': 'Tinggi: {n} {unit}',
 	'share.tdee_line': 'TDEE: {n} kcal/hari',
-	'share.footer': 'Dihitung dengan BMI Stellar',
-	'share.card_header': 'BMI Stellar',
+	'share.footer': 'Dihitung dengan zylaxium',
+	'share.card_header': 'zylaxium',
 	'share.card_prime': 'BMI Prime',
 	'share.card_ideal': 'Rentang Ideal',
 	'share.card_tdee': 'TDEE',
@@ -440,7 +440,7 @@ const id: TranslationDict = {
 	'history.integrity_failed':
 		'Verifikasi integritas gagal \u2014 file telah dimodifikasi dan tidak aman untuk diimpor.',
 	'history.invalid_format':
-		'Format file tidak valid. File ini tidak diekspor oleh BMI Stellar atau telah dimodifikasi.',
+		'Format file tidak valid. File ini tidak diekspor oleh zylaxium atau telah dimodifikasi.',
 	'history.no_valid_records': 'Tidak ada catatan BMI yang valid.',
 	'history.save_failed': 'Gagal menyimpan riwayat ke storage.',
 	'history.import_success': 'Berhasil mengimpor {count} catatan',
@@ -483,17 +483,17 @@ const id: TranslationDict = {
 	'lang.title': 'Bahasa',
 
 	// ── PWA ──
-	'pwa.install_title': 'Instal BMI Stellar',
+	'pwa.install_title': 'Instal zylaxium',
 	'pwa.not_installed_description':
-		'Aplikasi BMI belum terinstal di perangkat Anda. Instal BMI Stellar untuk akses lebih cepat, dukungan luring, dan pengalaman seperti aplikasi.',
-	'pwa.installed_title': 'BMI Stellar sudah terinstal',
+		'Aplikasi BMI belum terinstal di perangkat Anda. Instal zylaxium untuk akses lebih cepat, dukungan luring, dan pengalaman seperti aplikasi.',
+	'pwa.installed_title': 'zylaxium sudah terinstal',
 	'pwa.installed_description': 'Aplikasi BMI sudah terinstal di perangkat Anda.',
 	'pwa.installed_btn': 'Terinstal',
 	'pwa.check_update': 'Cek update',
 	'pwa.update_checking': 'Mengecek...',
 	'pwa.update_available':
-		'Versi baru BMI Stellar tersedia. Muat ulang sekarang untuk mengaktifkan update terbaru.',
-	'pwa.up_to_date': 'Anda sudah menggunakan versi BMI Stellar terbaru.',
+		'Versi baru zylaxium tersedia. Muat ulang sekarang untuk mengaktifkan update terbaru.',
+	'pwa.up_to_date': 'Anda sudah menggunakan versi zylaxium terbaru.',
 	'pwa.update_check_failed': 'Gagal mengecek update. Periksa koneksi lalu coba lagi.',
 	'pwa.update_now': 'Update sekarang',
 	'pwa.updating': 'Menerapkan update...',
@@ -512,9 +512,9 @@ const id: TranslationDict = {
 		'Rentang dewasa: <em>Kurus</em> (< 18,5), <em>Normal</em> (18,5\u201324,9), <em>Gemuk</em> (25,0\u201329,9), <em>Obesitas</em> (\u2265 30).',
 	'about.what_is_p3':
 		'Keterbatasan: BMI tidak membedakan lemak vs otot atau distribusi lemak. Gunakan bersama lingkar pinggang, persentase lemak tubuh, faktor gaya hidup, dan penilaian klinis.',
-	'about.app_title': 'Tentang BMI Stellar',
+	'about.app_title': 'Tentang zylaxium',
 	'about.app_desc':
-		'BMI Stellar adalah pendamping BMI privacy-first untuk menghitung metrik tubuh dengan cepat, melacak progres secara lokal, mendukung penggunaan offline, dan mengekspor backup terenkripsi. Riwayat BMI, pengukuran, dan passphrase backup Anda tetap berada di perangkat Anda.',
+		'zylaxium adalah pendamping BMI privacy-first untuk menghitung metrik tubuh dengan cepat, melacak progres secara lokal, mendukung penggunaan offline, dan mengekspor backup terenkripsi. Riwayat BMI, pengukuran, dan passphrase backup Anda tetap berada di perangkat Anda.',
 	'about.version': 'Versi',
 	'about.branch': 'Cabang',
 	'about.type_apps': 'Tipe Aplikasi',
@@ -532,9 +532,9 @@ const id: TranslationDict = {
 	'about.limit_p2':
 		'Untuk gambaran yang lebih jelas, kombinasikan BMI dengan lingkar pinggang, estimasi lemak tubuh, tingkat aktivitas, nutrisi, tidur, dan saran tenaga medis bila diperlukan.',
 
-	'about.features_title': 'Apa yang Dihitung BMI Stellar',
+	'about.features_title': 'Apa yang Dihitung zylaxium',
 	'about.features_p1':
-		'BMI Stellar menghitung kategori BMI, BMI Prime, rentang berat ideal, TDEE, BMR, estimasi lemak tubuh, dan panduan risiko kesehatan berdasarkan input Anda.',
+		'zylaxium menghitung kategori BMI, BMI Prime, rentang berat ideal, TDEE, BMR, estimasi lemak tubuh, dan panduan risiko kesehatan berdasarkan input Anda.',
 	'about.features_p2':
 		'Aplikasi ini juga menyediakan radial gauge, snapshot progres, riwayat sparkline, ekspor CSV/JSON, pembuatan kartu hasil, dan dukungan multi-bahasa.',
 
@@ -546,14 +546,14 @@ const id: TranslationDict = {
 
 	'about.backup_title': 'Backup Terenkripsi',
 	'about.backup_p1':
-		'BMI Stellar mendukung ekspor backup terenkripsi menggunakan AES-GCM dengan derivasi kunci berbasis passphrase.',
+		'zylaxium mendukung ekspor backup terenkripsi menggunakan AES-GCM dengan derivasi kunci berbasis passphrase.',
 	'about.backup_p2':
 		'Passphrase tidak disimpan. Jika hilang, backup terenkripsi tidak dapat dipulihkan.',
 
 	'about.opensource_title': 'Open Source & Rilis',
 	'about.opensource_p1':
-		'BMI Stellar adalah project open-source yang dikelola oleh {author} dengan fokus pada aksesibilitas, privasi, UI responsif, dan stabilitas jangka panjang.',
-	'about.opensource_p2': 'Rilis ini adalah bagian dari milestone Stellar {version}.',
+		'zylaxium adalah project open-source yang dikelola oleh {author} dengan fokus pada aksesibilitas, privasi, UI responsif, dan stabilitas jangka panjang.',
+	'about.opensource_p2': 'Rilis ini adalah bagian dari milestone zylaxium {version}.',
 
 	'about.data_model': 'Model Data',
 	'about.local_first': 'Local-first',

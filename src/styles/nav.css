@@ -262,7 +262,7 @@ html[data-performance-tier='high'] :is(.hero-content, .bmi-card) {
 	border-radius: 50%;
 	border: 1px solid var(--violet-18);
 	background: var(--btn-bg-hover);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -283,7 +283,7 @@ html[data-performance-tier='high'] :is(.hero-content, .bmi-card) {
 .pager-btn-futuristic:hover {
 	background: var(--btn-bg-active);
 	border-color: var(--violet-30);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	transform: translateY(-1px);
 }
 

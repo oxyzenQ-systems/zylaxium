@@ -63,7 +63,7 @@ a.button {
 	height: var(--btn-height);
 	padding-inline: var(--btn-padding-x);
 	font: var(--btn-font);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	text-decoration: none;
 	cursor: pointer;
 	user-select: none;
@@ -118,7 +118,7 @@ button[aria-disabled='true'] {
 }
 
 .btn-primary {
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	background: linear-gradient(180deg, var(--deep-void-55), rgba(107, 33, 168, 0.7));
 	border: 1px solid rgba(130, 130, 130, 0.3);
 }
@@ -150,7 +150,7 @@ button[aria-disabled='true'] {
 
 /* Red-tinted glass for destructive actions. */
 .btn-danger {
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	background: var(--btn-danger-bg);
 	border: var(--btn-danger-border);
 }
@@ -318,7 +318,7 @@ button[aria-disabled='true'] {
 
 .hero-subtitle {
 	font-size: var(--text-2xl);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	margin-bottom: 2rem;
 	line-height: 1.6;
 	max-width: 600px;
@@ -340,7 +340,7 @@ button[aria-disabled='true'] {
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	font-size: 0.875rem;
 	font-weight: 500;
 	padding: 0.5rem 1rem;
@@ -360,7 +360,7 @@ button[aria-disabled='true'] {
 
 .feature span {
 	background: var(--bg-cosmic);
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	background-clip: text;
 }
 

@@ -3,15 +3,15 @@
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
 
-# BMI Stellar Brand Guidelines
+# zylaxium Brand Guidelines
 
-This document defines the visual identity and communication standards for the BMI Stellar project. It ensures consistent branding across all touchpoints — from the GitHub repository to the application UI and documentation.
+This document defines the visual identity and communication standards for the zylaxium project. It ensures consistent branding across all touchpoints — from the GitHub repository to the application UI and documentation.
 
 ---
 
 ## 1. Brand Identity
 
-**BMI Stellar** is a serious, privacy-first health metrics application built for local-first measurement and long-term tracking. The brand reflects:
+**zylaxium** is a serious, privacy-first health metrics application built for local-first measurement and long-term tracking. The brand reflects:
 
 - **Privacy** — local-first data, encrypted backups, zero-knowledge architecture
 - **Precision** — accurate calculations (BMI, TDEE, body-fat), strict unit handling
@@ -20,31 +20,71 @@ This document defines the visual identity and communication standards for the BM
 
 The brand sits at the intersection of **health technology** and **personal privacy**.
 
+> **The rebrand record (night-new-era-1, 2026-12-06).** The project was
+> previously released under the owner's retired two-word mark; the estate
+> rebranded to zylaxium (zbmi) in one atomic change: every living
+> surface, the provenance depth matrix (regenerated and re-signed under
+> the rotated publisher key), the engine crate (renamed with a
+> byte-identical rebuilt artifact), the release artifact names, the CI
+> guard family, the deployment host, and this law. The retired name
+> survives only in the places 2.3 records — and nowhere else.
+
 ---
 
 ## 2. Name Usage
 
 ### 2.1. Correct forms
 
-| Context                                 | Format                         |
-| --------------------------------------- | ------------------------------ |
-| Running text / prose                    | BMI Stellar                    |
-| Titles / headings                       | BMI Stellar                    |
-| Code / Repo                             | `bmi` (lowercase)              |
-| Identifiers (package name, files, URLs) | `bmi-stellar` (lowercase slug) |
+| Context                                 | Format                                                                      |
+| --------------------------------------- | --------------------------------------------------------------------------- |
+| Running text / prose                    | zylaxium                                                                    |
+| Titles / headings                       | zylaxium                                                                    |
+| The welcome header (the hero)           | zylaxium (zbmi)                                                             |
+| Short surfaces (PWA short name, host)   | `zbmi`                                                                      |
+| Code / Repo                             | `bmi` (lowercase; the repo slug stays `oxyzenQ/bmi`)                        |
+| Identifiers (package name, files, URLs) | `zylaxium` (lowercase slug)                                                 |
+| CamelCase identifiers                   | `getZylaxiumVersionLabel` — the capitalised form only inside a longer token |
+| Caps identifiers / gate banners         | `ZYLAXIUM_SIGNATURE` and the scripts/ gate banner titles                    |
 
 ### 2.2. Incorrect forms
 
-- ~~Bmi Stellar~~ (BMI should be all-caps)
-- ~~BMIstellar~~ (no space)
-- ~~Stellar BMI~~ (wrong order)
-- ~~B.M.I. Stellar~~ (no periods)
+- ~~Zylaxium~~ standing alone in prose (the prose form is lowercase)
+- ~~ZBMI~~ (the short mark is lowercase)
+- ~~zYlaxium~~ (random casing)
 
 Enforcement: `scripts/gates/check-name-case.py` scans every tracked file
 and path - nothing excluded - and fails on any casing outside the legal
-families (2.1). The incorrect forms above are quotable only inside
+families (2.1) and on every retired-name occurrence outside the classes
+2.3 records. The incorrect forms above are quotable only inside
 ~~strikethrough~~ quoting, which is exactly how this section records
 them.
+
+### 2.3. What the retired name may touch
+
+The retired two-word name is banned from every living file. Exactly
+three classes stay legal, each a record or a contract, not a brand
+surface:
+
+1. **The protocol anchors** - the byte-stable data-format constants the
+   installed base depends on. Renaming one would break the installed
+   ledgers, sealed witnesses, or passphrase verifiers:
+   - the ledger genesis seed (`bmi-stellar-ledger-v4-genesis`,
+     `src/lib/utils/ledger-chain.ts`);
+   - the witness HKDF info (`bmi-stellar-witness-mac-v1`,
+     `src/lib/utils/witness-key.ts`);
+   - the at-rest verifier plaintext (`BMI_STELLAR_VERIFIER_V1`,
+     `src/lib/utils/crypto.ts`).
+2. **The historical corpora** - the frozen release ledger
+   (`CHANGELOG.md`, old sections verbatim), the dated audit records
+   (`docs/AUDIT-*`, `docs/audit-*`), the IP evidence trail
+   (`IP-EVIDENCE/`), and the asset production log (`assets/tools.md`).
+3. **The historical task identifiers** - the `night-*-` worklog
+   lineage. A task id is a record of when and by whom a change was
+   made, not a brand surface.
+
+The single word "bmi" - the metric acronym and the repository slug -
+is not a brand surface and is not policed: the app calculates BMI, and
+the repository stays `github.com/oxyzenQ/bmi`.
 
 ---
 
@@ -53,6 +93,12 @@ them.
 ### 3.1. Logo file
 
 The official logo is located at [`assets/bmi-original-logo-2026.png`](assets/bmi-original-logo-2026.png) at the repository root — the same layout and naming pattern the sibling zelynic project uses (`zelynic-original-logo-2026.png`). The web-facing derivatives sized for the PWA (128, 180, 192, 216, 256, 512, 512-maskable, 1024) live in `static/assets/`; the full-resolution master is kept out of the deployed client so it does not enter the service-worker precache. Every brand image, including the master, carries a BLAKE3 digest in `assets/signature.b3sum` enforced by the signature-assets gate.
+
+The asset FILE names keep the `bmi-` prefix by design: the master is
+frozen artwork (sections 3.2 and 8), the filename is part of its frozen
+lineage, and the single word `bmi` is not the brand (2.3). The demo
+screenshots were renamed to `demo-zylaxium-*.png` with the rebrand;
+their bytes and digests are unchanged.
 
 ### 3.2. Usage rules
 
@@ -64,7 +110,7 @@ The official logo is located at [`assets/bmi-original-logo-2026.png`](assets/bmi
 
 ## 4. Color Palette
 
-The BMI Stellar palette is a professional, dark-themed system with vibrant accents.
+The zylaxium palette is a professional, dark-themed system with vibrant accents.
 
 ### 4.1. Primary colors
 
@@ -84,6 +130,10 @@ The BMI Stellar palette is a professional, dark-themed system with vibrant accen
 
 > The accent hex values are the actual values used in `src/styles/tokens.css` (decomposed as `rgba(99,102,241,…)` for indigo and `rgba(139,92,246,…)` for violet). Tailwind's `Indigo 600` / `Violet 600` were referenced in older revisions but are not the values the cascade resolves to — use the hex values above for any external asset.
 
+> The premium white token was renamed with the rebrand:
+> `--zylaxium-white` (it previously carried the retired design word).
+> Same value, same role — `#FFFFFF` through `var(--zylaxium-white)`.
+
 ---
 
 ## 5. Typography
@@ -97,7 +147,7 @@ The BMI Stellar palette is a professional, dark-themed system with vibrant accen
 
 ## 6. Tone of Voice
 
-BMI Stellar's communication should be technically precise, respectful of privacy, and professional.
+zylaxium's communication should be technically precise, respectful of privacy, and professional.
 
 - **Direct and technical** — describe metrics accurately.
 - **Privacy-focused** — emphasize local-first and encryption.
@@ -107,9 +157,9 @@ BMI Stellar's communication should be technically precise, respectful of privacy
 
 ## 7. Third-party Usage
 
-External projects or articles referencing BMI Stellar should:
+External projects or articles referencing zylaxium should:
 
-- Use the correct project name: BMI Stellar
+- Use the correct project name: zylaxium
 - Link to the official repository: <https://github.com/oxyzenQ/bmi>
 - Use the official logo without modification
 
@@ -126,12 +176,13 @@ the standard **immutable master · production-peak · LTS**:
   regeneration, replacement, or reinterpretation. Only technically
   necessary asset conversions are permitted, and every exported asset must
   preserve the original visual identity. Implementation changes; identity
-  never changes.
+  never changes. The night-new-era-1 rebrand changed the name the estate
+  ships under, not the frozen artwork.
 - **Platform adaptation.** The web/PWA surface ships the eight signed
   derivatives in `static/assets/` (section 3.1); no decorative branding
   enters runtime or data-path code.
 - **Archival continuity.** Superseded artwork is preserved byte-exact,
-  never destroyed, with original filenames kept: bmi implements the
+  never destroyed, with original filenames kept: zylaxium implements the
   governance archive and provenance policies as the consolidated
   [`IP-EVIDENCE/`](IP-EVIDENCE/timeline.md) trail (00-original-master,
   01-design-iterations, 02-selected-master, 03-human-design-contributions,
@@ -148,7 +199,9 @@ the standard **immutable master · production-peak · LTS**:
   and `b3sum -c IP-EVIDENCE/manifests/BLAKE3SUMS.txt`. The
   BLAKE3 supply-chain lock on the active brand surface remains the law of
   section 3.1 (`assets/signature.b3sum`, enforced by the signature-assets
-  gate).
+  gate). The runtime provenance layer (the depth matrix) was regenerated
+  and re-signed under the rotated publisher key with the rebrand — the
+  gate pin records that rotation as a visible, auditable diff.
 
 <!-- BMI-DISCLAIMER -->
 <!--

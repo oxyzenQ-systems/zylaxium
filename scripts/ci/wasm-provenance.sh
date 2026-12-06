@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 #
-# BMI STELLAR WASM PROVENANCE (night-enhance-1)
+# ZYLAXIUM WASM PROVENANCE (night-enhance-1)
 #
 # The engine artifact chain: engine/argon2id (Rust, the only Rust seat in
 # the tree) -> wasm32-unknown-unknown with simd128 ->
@@ -27,7 +27,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CRATE="$ROOT/engine/argon2id"
 EMBEDDED="$ROOT/src/lib/utils/kdf-wasm-embedded.ts"
-WASM="$CRATE/target/wasm32-unknown-unknown/release/bmi_stellar_argon2id.wasm"
+WASM="$CRATE/target/wasm32-unknown-unknown/release/zylaxium_argon2id.wasm"
 
 # THE ARTIFACT SIZE CEILING (night-supply-1, the arrayref tripwire):
 # the digest gate proves the embedded bytes are the built bytes, but a

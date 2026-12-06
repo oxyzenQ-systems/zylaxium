@@ -291,7 +291,7 @@
 
 	.sex-btn.active {
 		background: var(--btn-bg-hover);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 	}
 
 	.bf-result {

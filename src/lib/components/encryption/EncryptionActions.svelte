@@ -70,20 +70,20 @@
 
 	.btn-cancel {
 		background: var(--btn-bg);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: 1px solid rgba(130, 130, 130, 0.3);
 	}
 
 	.btn-cancel:hover {
 		background: var(--btn-bg-hover);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		transform: translateY(-1px);
 		border-color: rgba(130, 130, 130, 0.45);
 	}
 
 	.btn-confirm {
 		background: var(--bg-by-rezky);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		border: 1px solid rgba(168, 85, 247, 0.45);
 	}
 
@@ -104,7 +104,7 @@
 		width: 14px;
 		height: 14px;
 		border: 2px solid rgba(255, 255, 255, 0.3);
-		border-top-color: var(--stellar-white);
+		border-top-color: var(--zylaxium-white);
 		border-radius: 50%;
 		animation: spin var(--dur-spin-fast) linear infinite;
 		margin-right: 6px;

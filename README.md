@@ -14,7 +14,7 @@
   <h1>bmi</h1>
 
   <p>
-    <strong>BMI Stellar — a serious privacy-first health metrics application for local BMI, TDEE, body-fat, and progress analysis.</strong>
+    <strong>zylaxium (zbmi) — a serious privacy-first health metrics application for local BMI, TDEE, body-fat, and progress analysis.</strong>
   </p>
 
   <p>
@@ -47,30 +47,30 @@
 ## Demo
 
 <p align="center">
-  <img src="assets/demo-bmi-stellar-home-page.png"
-    alt="BMI Stellar demo"
+  <img src="assets/demo-zylaxium-home-page.png"
+    alt="zylaxium demo"
     width="800"
     style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
 
 <p align="center">
-  <img src="assets/demo-bmi-stellar-gauge.png"
-    alt="BMI Stellar gauge demo"
+  <img src="assets/demo-zylaxium-gauge.png"
+    alt="zylaxium gauge demo"
     width="800"
     style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
   <br>
-  <img src="assets/demo-bmi-stellar-gauge-active.png"
-    alt="BMI Stellar gauge active demo"
+  <img src="assets/demo-zylaxium-gauge-active.png"
+    alt="zylaxium gauge active demo"
     width="800"
     style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
   <br>
-  <img src="assets/demo-bmi-stellar-results.png"
-    alt="BMI Stellar results demo"
+  <img src="assets/demo-zylaxium-results.png"
+    alt="zylaxium results demo"
     width="800"
     style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
   <br>
-  <img src="assets/demo-bmi-stellar-snapshot.png"
-    alt="BMI Stellar snapshot demo"
+  <img src="assets/demo-zylaxium-snapshot.png"
+    alt="zylaxium snapshot demo"
     width="800"
     style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
@@ -322,9 +322,9 @@ admits.
 
 ## Branches
 
-| Branch | Purpose                                    | Status              |
-| ------ | ------------------------------------------ | ------------------- |
-| `main` | BMI Stellar PWA (SvelteKit + Deno tooling) | Dormant maintenance |
+| Branch | Purpose                                 | Status              |
+| ------ | --------------------------------------- | ------------------- |
+| `main` | zylaxium PWA (SvelteKit + Deno tooling) | Dormant maintenance |
 
 ## Contributing
 
@@ -428,10 +428,10 @@ carries the config dotfiles (`.prettierrc`, `.prettierignore`,
 
 ```bash
 # verify a downloaded archive (any digest lane)
-sha512sum -c bmi-stellar-source-<TAG>.zip.sha512sum
-b3sum -c bmi-stellar-source-<TAG>.zip.b3sum
+sha512sum -c zylaxium-source-<TAG>.zip.sha512sum
+b3sum -c zylaxium-source-<TAG>.zip.b3sum
 # SHAKE256: compare the printed 64-byte hex against the sidecar
-python3 -c "import hashlib,sys; print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" bmi-stellar-source-<TAG>.zip
+python3 -c "import hashlib,sys; print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" zylaxium-source-<TAG>.zip
 ```
 
 The channel itself is bound twice (night-netrunner-Z1): the release
@@ -442,7 +442,7 @@ transparency log:
 
 ```bash
 # prove the archive was built by this repository's release workflow
-gh attestation verify bmi-stellar-build-<TAG>.zip --repo oxyzenQ/bmi
+gh attestation verify zylaxium-build-<TAG>.zip --repo oxyzenQ/bmi
 ```
 
 The release checklist, tag rules, and rollback procedure live in
@@ -462,7 +462,7 @@ stale.
 
 Current release: `v80.7.3`.
 
-The npm package is private (`private: true`): BMI Stellar ships as a
+The npm package is private (`private: true`): zylaxium ships as a
 Vercel-deployed web app and nothing is published to the npm registry.
 
 > [!IMPORTANT]
@@ -480,7 +480,7 @@ pre-releases and never marks them "latest"). The tag must match
 
 ## Support
 
-BMI Stellar is built and maintained independently by
+zylaxium is built and maintained independently by
 **rezky_nightky (oxyzenQ)**. If this project has helped you, inspired
 your own application, or saved you development time, consider
 supporting future maintenance:
@@ -510,7 +510,7 @@ _Support is completely optional, and the project will forever remain open-source
 
 ## Commercial Licensing
 
-BMI Stellar is dual-licensed: AGPL-3.0-only for everything the Affero
+zylaxium is dual-licensed: AGPL-3.0-only for everything the Affero
 bargain covers, and a commercial ladder for use that cannot carry it —
 closed-source deployments, network services, and embedding the code in
 shipped products:
@@ -540,7 +540,7 @@ or commercial product without permission, read
 were given is license theft, and your own operating guidelines already
 refuse it.
 
-**BMI Stellar** and its Marks (the name, logo, and branding) are
+**zylaxium** and its Marks (the name, the zbmi short mark, the logo, and the branding) are
 governed by [TRADEMARK.md](TRADEMARK.md). The Marks are NOT covered by
 the source license and are reserved by the owner. Commercial use
 beyond the AGPL bargain is sold only through the tiered ladder in
@@ -551,7 +551,7 @@ prohibited.
 **Forking policy** — two categories with different rules:
 
 - **Contribution forks** (bug fixes, features, PRs back to upstream):
-  allowed without permission. Keep the BMI Stellar name, logo, and
+  allowed without permission. Keep the zylaxium name, logo, and
   branding unchanged — no rename or rebrand required. Just open a PR.
 - **Non-contribution forks** (rebrand, relaunch, derivative product):
   require owner discussion first and MUST use a different project name
@@ -586,8 +586,8 @@ for the commercial ladder; trademark questions route through
 ---
 
 <p align="center">
-  © 2026 rezky_nightky (oxyzenQ). All rights reserved. BMI Stellar and
-  the BMI Stellar logo are trademarks of rezky_nightky (oxyzenQ).
+  © 2026 rezky_nightky (oxyzenQ). All rights reserved. zylaxium (zbmi)
+  and the zylaxium logo are trademarks of rezky_nightky (oxyzenQ).
 </p>
 
 <p align="center">

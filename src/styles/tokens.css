@@ -51,14 +51,14 @@
 	--aurora-glow: #c084fc;
 
 	/* Accent colors */
-	--stellar-white: #ffffff;
+	--zylaxium-white: #ffffff;
 	--cosmic-silver: #d6ccff;
 
 	/* Wallpaper system */
 	--wallpaper-current: url('/images/oxyzenq-lite.webp');
 
 	/* Text & accents */
-	--text-primary: var(--stellar-white);
+	--text-primary: var(--zylaxium-white);
 	--text-secondary: var(--cosmic-silver);
 	--text-muted: var(--slate-400-solid);
 	--accent-blue: var(--aurora-bright);

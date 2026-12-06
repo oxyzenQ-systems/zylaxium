@@ -256,7 +256,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 
 		animation: pulse var(--dur-breathe) ease-in-out infinite;
 	}
@@ -353,7 +353,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		background: color-mix(in srgb, var(--risk-color) 88%, black);
 		border: 1px solid color-mix(in srgb, var(--risk-color) 46%, transparent);
 	}
@@ -388,7 +388,7 @@
 	.risk-bmi {
 		font-size: var(--text-3xl);
 		font-weight: 700;
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		text-align: right;
 	}
 

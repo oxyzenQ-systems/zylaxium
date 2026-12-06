@@ -16,6 +16,6 @@ export function getAppVersionDisplay(): string {
 	return getAppVersionRaw() || '0.0.0';
 }
 
-export function getStellarVersionLabel(): string {
-	return `Stellar v${getAppVersionDisplay()}`;
+export function getZylaxiumVersionLabel(): string {
+	return `zylaxium v${getAppVersionDisplay()}`;
 }

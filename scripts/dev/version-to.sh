@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 #
-# BMI STELLAR VERSION MANAGER
+# ZYLAXIUM VERSION MANAGER
 #
-# The zelynic dev/version-to.sh shape carrying the BMI Stellar surfaces:
+# The zelynic dev/version-to.sh shape carrying the zylaxium surfaces:
 # one command moves every version surface so the surfaces can never
 # drift. package.json is the single source of truth (the role Cargo.toml
 # plays in zelynic); scripts/build.sh -V and the doctor banner read it
@@ -35,7 +35,7 @@
 # Surfaces updated (the night-improve-3 contracts, unchanged from the
 # TypeScript tool this file replaces):
 #   package.json  "version" - the source of truth, full X.Y.Z
-#   README.md     the "Current release: `vX.Y.Z`" line, the "BMI Stellar
+#   README.md     the "Current release: `vX.Y.Z`" line, the "zylaxium (zbmi)
 #                 vX.Y.Z" display title, the "badge/version-vX.Y.Z-" badge
 #                 URL, and the 'alt="Version vX.Y.Z"' alt - full vX.Y.Z
 #   DORMANT.md    the "Version: `X.Y.Z`" capsule line - full X.Y.Z
@@ -307,7 +307,7 @@ compose_splice() {
 }
 
 show_usage() {
-        printf '\033[0;36mBMI Stellar version manager\033[0m - the zelynic dev lane shape\n'
+        printf '\033[0;36mzylaxium version manager\033[0m - the zelynic dev lane shape\n'
         printf '\n'
         printf 'Usage:\n'
         printf '  ./scripts/dev/version-to.sh                     show the current version\n'
@@ -362,7 +362,7 @@ if [ -z "${POSITIONAL}" ]; then
                 # section that could not record it while being written
                 # gains its line. Honors --dry-run.
                 [ -f CHANGELOG.md ] || die "CHANGELOG.md not found - run from the repository root"
-                printf '\033[0;36m  BMI Stellar - release-line backfill\033[0m\n\n'
+                printf '\033[0;36m  zylaxium - release-line backfill\033[0m\n\n'
                 backfill_release_line
                 exit $?
         fi
@@ -402,7 +402,7 @@ validate_version "${NEW}"
 CHANGED=0
 
 printf '\n'
-printf '\033[0;36m  BMI Stellar - Version Manager\033[0m\n'
+printf '\033[0;36m  zylaxium - Version Manager\033[0m\n'
 printf '  Current: %s\n' "${CURRENT}"
 printf '  Target:  %s\n' "${NEW}"
 if [ "${DRY_RUN}" = true ]; then
@@ -442,7 +442,7 @@ fi
 # Every Cargo.toml anywhere in the tree whose [package] name belongs to
 # the product family follows the main version - the zero-stale law. The
 # family is the package.json name and its hyphenated descendants
-# (bmi-stellar -> bmi-stellar-argon2id, bmi-stellar-whatever): the
+# (zylaxium -> zylaxium-argon2id, zylaxium-whatever): the
 # prefix is read live, so the same script serves any project it sits in,
 # and the discovery is dynamic - find, no hardcoded list - so a crate
 # added tomorrow in any directory joins the contract on its first bump;
@@ -561,9 +561,9 @@ else
         else
                 warn "README.md current-release line - surface absent, nothing to rewrite"
         fi
-        if grep -qE 'BMI Stellar v[0-9]+\.[0-9]+(\.[0-9]+)?(-[A-Za-z0-9.]+)?' README.md; then
+        if grep -qE 'zylaxium \(zbmi\) v[0-9]+\.[0-9]+(\.[0-9]+)?(-[A-Za-z0-9.]+)?' README.md; then
                 FOUND=$((FOUND + 1))
-                EXPR+=(-e "s/BMI Stellar v[0-9]+\.[0-9]+(\.[0-9]+)?(-[A-Za-z0-9.]+)?/BMI Stellar v${NEW}/g")
+                EXPR+=(-e "s/zylaxium \(zbmi\) v[0-9]+\.[0-9]+(\.[0-9]+)?(-[A-Za-z0-9.]+)?/zylaxium (zbmi) v${NEW}/g")
         else
                 warn "README.md display title - surface absent, nothing to rewrite"
         fi

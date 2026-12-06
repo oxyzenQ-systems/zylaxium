@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 /**
- * Optional passphrase-based encryption for BMI Stellar.
+ * Optional passphrase-based encryption for zylaxium.
  *
  * Uses Web Crypto API (AES-GCM) to encrypt/decrypt stored data
  * and exported files. Encryption is entirely optional — the user

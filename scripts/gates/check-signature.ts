@@ -28,7 +28,7 @@ import {
 	AUTHORS_BYTE_LEN,
 	AUTHORS_FINGERPRINT,
 	AUTHORS_SEED,
-	BMI_STELLAR_SIGNATURE,
+	ZYLAXIUM_SIGNATURE,
 	MANIFEST_BYTE_LEN,
 	MANIFEST_FINGERPRINT,
 	MANIFEST_SEED,
@@ -50,7 +50,7 @@ import {
 // (words + digests together) still stops here, and editing these
 // values is a visible, auditable diff.
 const EXPECTED_MANIFEST_FINGERPRINT =
-	'c1c1d1adda9e7bb0666b78a7fc8907e00ec8d147483b222b463bee21320d26b3';
+	'898254c1cb0151d0760b176ca4c1f4d401213f24d3b29badd0cccbba0b53be02';
 const EXPECTED_AUTHORS_FINGERPRINT =
 	'118a2237bace37140d951feb29342d86ccb83ef28e9d58e0ec259dcf08171516';
 
@@ -59,9 +59,11 @@ const EXPECTED_AUTHORS_FINGERPRINT =
 // constants and the module's key still stops here - replacing this
 // pin means editing the gate, the loudest possible diff. The Python
 // oracle (generate-provenance-words.py --check) pins the same value
-// from its own side of the mirror.
+// from its own side of the mirror. night-new-era-1: the pin rotated
+// with the zylaxium rebrand - a deliberate, visible owner key
+// rotation recorded in the same change as the new truths.
 const EXPECTED_OWNER_PUBLIC_KEY =
-	'0aee05a0c96e92bd5bea6dff8b084849b098a597cf78820d7b160258d293345a';
+	'9afc1138f477816735b889f659031e5155a57e85be51a502d7b6298d933a8747';
 
 function fail(message: string): never {
 	console.error(`[FAIL] ${message}`);
@@ -112,7 +114,7 @@ console.log('[OK]   independent unmask+fold reproduces the pins');
 
 // 4. Identity binding, checked directly.
 const core = identityCore(view.manifest);
-if (core === null || !BMI_STELLAR_SIGNATURE.startsWith(core)) {
+if (core === null || !ZYLAXIUM_SIGNATURE.startsWith(core)) {
 	fail('identity binding broken: authors string does not start with the manifest core');
 }
 console.log('[OK]   identity binding holds (authors starts with the manifest core)');
@@ -220,7 +222,7 @@ const surfaces: Surface[] = [
 			// '#lib/utils/signature' or '#lib/utils/signature.ts' (the kit 3
 			// subpath-imports style); the contract is the module identity.
 			c.includes("from '#lib/utils/signature") &&
-			c.includes('BMI_STELLAR_SIGNATURE') &&
+			c.includes('ZYLAXIUM_SIGNATURE') &&
 			c.includes('provenanceView') &&
 			c.includes('depthLine')
 	},
@@ -259,7 +261,7 @@ const surfaces: Surface[] = [
 		// may be spelled '#lib/utils/signature' or '#lib/utils/signature.ts'
 		// (the kit 3 subpath-imports style), and the surface contract is the
 		// module identity, not the spelling.
-		probe: (c) => c.includes("from '#lib/utils/signature") && c.includes('BMI_STELLAR_SIGNATURE')
+		probe: (c) => c.includes("from '#lib/utils/signature") && c.includes('ZYLAXIUM_SIGNATURE')
 	}
 ];
 

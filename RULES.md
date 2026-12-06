@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
 
-# BMI Stellar Engineering Rules
+# zylaxium Engineering Rules
 
 ## Line Count Discipline
 
@@ -66,13 +66,21 @@ Nothing else lives at the `scripts/` root.
 
 ## Project Name Casing
 
-The project name is "BMI Stellar" in every prose context - titles,
-headings, documentation, UI strings, comments - and "bmi-stellar" as the
-identifier family (package name, file names, URLs). The caps spellings
-`BMI_STELLAR` / `BMI-STELLAR` are legal only attached to separator
-characters, and the all-caps banner titles heading the scripts/ gate
-files are legal as titles. The recorded incorrect forms (BRANDING 2.2)
-are quotable only inside ~~strikethrough~~ quoting.
+The project name is "zylaxium" in every prose context - titles,
+headings, documentation, UI strings, comments - with "zbmi" as the
+short mark (the PWA short name, the welcome-header suffix, the
+deployment host). the capitalised form is legal only inside a longer identifier
+token, the all-caps form only attached to an identifier separator or as the
+banner titles heading the scripts/ gate files. The recorded
+incorrect forms (BRANDING 2.2) are quotable only inside
+~~strikethrough~~ quoting.
+
+The retired two-word name is policed in the opposite direction since
+night-new-era-1: banned from every living file, legal only in the
+historical corpora (the frozen release ledger, the dated audit
+records, the IP evidence trail, the asset production log), on the
+protocol-anchor lines (the byte-stable data-format constants), and
+inside the night-*- task-identifier lineage (BRANDING 2.3).
 
 Enforced by `scripts/gates/check-name-case.py` over every tracked file
 and path - nothing excluded, untracked-but-not-ignored files included so

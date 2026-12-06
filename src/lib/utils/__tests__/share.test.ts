@@ -13,7 +13,7 @@ describe('share utils', () => {
 			});
 			expect(text).toContain('BMI: 22.50');
 			expect(text).toContain('Normal Weight');
-			expect(text).toContain('BMI Stellar');
+			expect(text).toContain('zylaxium');
 		});
 
 		it('includes BMI Prime when provided', () => {

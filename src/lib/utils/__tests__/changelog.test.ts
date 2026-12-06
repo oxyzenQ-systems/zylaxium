@@ -58,7 +58,7 @@ describe('extractChangelogSection', () => {
 	});
 
 	it('matches release headings that carry a suffix label', () => {
-		const withSuffix = LEDGER.replace('## [80.5.4]', '## [80.5.4] — Stellar-v80.5.4');
+		const withSuffix = LEDGER.replace('## [80.5.4]', '## [80.5.4] — legacy-v80.5.4');
 		const section = extractChangelogSection(withSuffix, '80.5.4');
 		expect(section?.groups).toHaveLength(2);
 	});
@@ -233,12 +233,12 @@ describe('extractChangelogSection', () => {
 			'## [80.0.0-night.1]',
 			'',
 			'### Changed',
-			'- **The share card footer dropped the brand line.** The line used to render `BMI Stellar - by rezky_nightky (oxyzenQ) - vN` through a violet gradient; it now reads the plain neutral tier.',
+			'- **The share card footer dropped the brand line.** The line used to render `<retired brand> - by rezky_nightky (oxyzenQ) - vN` through a violet gradient; it now reads the plain neutral tier.',
 			''
 		].join('\n');
 		const section = extractChangelogSection(ledger, '80.0.0-night.1');
 		expect(section?.groups[0].entries[0].text).toBe(
-			'The share card footer dropped the brand line. The line used to render `BMI Stellar - by the builder - vN` through a violet gradient; it now reads the plain neutral tier.'
+			'The share card footer dropped the brand line. The line used to render `<retired brand> - by the builder - vN` through a violet gradient; it now reads the plain neutral tier.'
 		);
 	});
 
@@ -342,7 +342,7 @@ describe('extractChangelogHistory', () => {
 
 	it('keeps per-section untitled groups and suffix labels honest', () => {
 		const ledger = [
-			'## [80.5.4] — Stellar-v80.5.4',
+			'## [80.5.4] — legacy-v80.5.4',
 			'- **loose bullet** _(abc1234)_',
 			'',
 			'### Changed',

@@ -3,10 +3,10 @@
   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 -->
 
-# The Hadal Depth Benchmark — BMI Stellar versus the BMI-calculator ecosystem
+# The Hadal Depth Benchmark — zylaxium versus the BMI-calculator ecosystem
 
 Date: 2026-11-28. This document is the corrected, verified landing of an
-external ecosystem-depth report ("BMI Stellar vs Palung Mariana"), run
+external ecosystem-depth report (the retired-name era, "vs Palung Mariana"), run
 through the repository's own audit discipline before anything from it was
 accepted: every number in the cross-check section was re-measured on this
 tree, every physics anchor of the metaphor was checked against its public
@@ -31,7 +31,7 @@ origin, pushes last seen 2020–2024, none still operating.
 | 332 m — world scuba record (Ahmed Gabr, 2014)                                       | MarcinusX (405 stars, Flutter)   | 1 widget test, MIT, a real Johny Vino design — dormant since 2023-09                                                                                                                                                                                           |
 | 3,800 m — Titanic wreck                                                             | GermaVinsmoke (202 stars, React) | 4 test files, codecov/coveralls badges, 7-day plaintext localStorage history — the ecosystem's deepest "functional" point                                                                                                                                      |
 | 8,178–8,336 m — the snailfish zone (Mariana snailfish 2017; the filmed record 2023) | antonio-pedro99 / amsavarthan    | the largest non-vendored LOC (1,915–2,368), modern stacks — 0 tests, 0 CI, 0 encryption                                                                                                                                                                        |
-| 10,935 m ±6 — Challenger Deep                                                       | BMI Stellar                      | the hull: 67 test files / 882 tests, 10 CI workflows, 18 gate scripts + gate-keepers + commit gates, argon2id + AES-256-GCM at rest with exact pins, 50 SHA-pinned actions, cargo-deny + CodeQL, D3 Ed25519 provenance (RFC 8032), AGPL-3.0-only OR Commercial |
+| 10,935 m ±6 — Challenger Deep                                                       | zylaxium                         | the hull: 67 test files / 882 tests, 10 CI workflows, 18 gate scripts + gate-keepers + commit gates, argon2id + AES-256-GCM at rest with exact pins, 50 SHA-pinned actions, cargo-deny + CodeQL, D3 Ed25519 provenance (RFC 8032), AGPL-3.0-only OR Commercial |
 
 Structural findings from the sample worth keeping: 4 of 8 repositories
 ship no license file at all (one displays an MIT badge with no license
@@ -107,7 +107,7 @@ point survives the correction, and lands stronger: the headroom above
 this benchmark is not a sliver — it is longer than the entire descent.
 
 ```
-10,935 m  Challenger Deep   ████ BMI Stellar (67 files / 882 tests, 10 workflows, hull)
+10,935 m  Challenger Deep   ████ zylaxium (67 files / 882 tests, 10 workflows, hull)
  8,336 m  snailfish record  ▊ amsavarthan (0 tests, 0 CI)
  8,178 m  Mariana snailfish ▊ antonio-pedro99 (0 tests, 0 CI)
  3,800 m  Titanic           ▌ GermaVinsmoke (7 days, plaintext)

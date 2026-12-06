@@ -198,7 +198,7 @@
 		background: var(--btn-bg);
 		border: 1px solid rgba(130, 130, 130, 0.3);
 		border-radius: var(--control-radius);
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		cursor: pointer;
 		/* night-cafe-7: scoped to the three properties :hover changes —
 		   an "all" transition would arm layout and filter properties
@@ -225,7 +225,7 @@
 	}
 
 	.eye-btn:hover {
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		background: var(--btn-bg-hover);
 		border-color: rgba(130, 130, 130, 0.45);
 	}

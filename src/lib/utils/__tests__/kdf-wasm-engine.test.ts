@@ -265,7 +265,7 @@ describe('kdf wasm engine error parity (what one engine rejects, both reject)', 
 });
 
 describe('kdf wasm engine envelope interop (the envelope format does not change)', () => {
-	const plaintext = new TextEncoder().encode('bmi-stellar envelope interop proof');
+	const plaintext = new TextEncoder().encode('zylaxium envelope interop proof');
 	const salt = randomBytes(prng, 16);
 	const iv = randomBytes(prng, 12);
 	const passphrase = 'envelope-interop-passphrase';

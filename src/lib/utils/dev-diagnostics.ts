@@ -115,7 +115,7 @@ export function initDevDiagnostics(): void {
 
 	if (import.meta.env.DEV) {
 		console.log(
-			'%c[dev] %cBMI Stellar diagnostics available: window.__bmi_dev',
+			'%c[dev] %czylaxium diagnostics available: window.__bmi_dev',
 			'color:#f59e0b;font-weight:bold',
 			'color:#c084fc;font-weight:bold'
 		);

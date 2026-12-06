@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-# Cosmic Dragon gatekeeper — runs the full BMI Stellar verification gate.
+# Cosmic Dragon gatekeeper — runs the full zylaxium verification gate.
 # Mirrors .github/workflows/ci.yml (the code lane) and re-reads the
 # proof tier table enforced by .github/workflows/proofs.yml
 # (the for-all lane) so what passes locally passes in CI.
@@ -80,7 +80,7 @@ readonly BMI_VERSION
 # About rows and is enforced fail-closed by
 # scripts/gates/check-signature.ts (BLAKE3-pinned).
 sig_report() {
-  "$DENO_BIN" eval --allow-read="$ROOT/src" "const { provenanceView, BMI_STELLAR_SIGNATURE_BUILDER, BMI_STELLAR_SIGNATURE_CONTACT, COPYRIGHT_YEAR, LICENSE_LINE, SOURCE_LINE } = await import('${ROOT}/src/lib/utils/signature.ts'); const v = provenanceView(); console.log('Signature: ' + v.manifest); console.log(v.depthLine); console.log('Copyright (c) ' + COPYRIGHT_YEAR + ' ' + BMI_STELLAR_SIGNATURE_BUILDER); console.log('License: ' + LICENSE_LINE); console.log('Source: ' + SOURCE_LINE); console.log('Contact: ' + BMI_STELLAR_SIGNATURE_CONTACT);"
+  "$DENO_BIN" eval --allow-read="$ROOT/src" "const { provenanceView, ZYLAXIUM_SIGNATURE_BUILDER, ZYLAXIUM_SIGNATURE_CONTACT, COPYRIGHT_YEAR, LICENSE_LINE, SOURCE_LINE } = await import('${ROOT}/src/lib/utils/signature.ts'); const v = provenanceView(); console.log('Signature: ' + v.manifest); console.log(v.depthLine); console.log('Copyright (c) ' + COPYRIGHT_YEAR + ' ' + ZYLAXIUM_SIGNATURE_BUILDER); console.log('License: ' + LICENSE_LINE); console.log('Source: ' + SOURCE_LINE); console.log('Contact: ' + ZYLAXIUM_SIGNATURE_CONTACT);"
 }
 
 run_step() {
@@ -114,7 +114,7 @@ doctor_warn() { echo "  │  [WARN]  $1"; }
 doctor_fail() { echo "  │  [FAIL]  $1"; }
 
 show_version() {
-  echo "BMI Stellar build script v${BMI_VERSION} (bmi-stellar)"
+  echo "zylaxium build script v${BMI_VERSION} (zylaxium)"
   sig_report
 }
 
@@ -122,9 +122,9 @@ doctor() {
   local health=0
   local node_ver node_major deno_ver pinned_deno hooks_path gates workflows
 
-  echo "BMI Stellar doctor - environment diagnostics"
+  echo "zylaxium doctor - environment diagnostics"
   echo ""
-  echo "  ├─ Version: v${BMI_VERSION} (bmi-stellar, from package.json)"
+  echo "  ├─ Version: v${BMI_VERSION} (zylaxium, from package.json)"
   local sig_report_out
   sig_report_out="$(sig_report)"
   echo "  ├─ $(sed -n '1p' <<<"$sig_report_out")"

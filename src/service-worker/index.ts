@@ -13,7 +13,7 @@
 import { version } from '$app/env';
 import { assets, immutable } from '$app/manifest';
 import { asset, resolve } from '$app/paths';
-import { BMI_STELLAR_SIGNATURE } from '#lib/utils/signature.ts';
+import { ZYLAXIUM_SIGNATURE } from '#lib/utils/signature.ts';
 import {
 	buildIntegrityManifest,
 	noteShellWrite,
@@ -96,7 +96,7 @@ function offlineFallbackResponse(): Response {
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>BMI Stellar Offline</title>
+		<title>zylaxium Offline</title>
 		<style>
 			html, body { margin: 0; min-height: 100%; background: #000; color: #fff; font-family: system-ui, sans-serif; }
 			body {
@@ -123,9 +123,9 @@ function offlineFallbackResponse(): Response {
 	</head>
 	<body>
 		<main>
-			<h1>BMI Stellar is offline</h1>
+			<h1>zylaxium is offline</h1>
 			<p>Reconnect and refresh to load the latest app shell.</p>
-			<p class="sig">BMI Stellar — ${BMI_STELLAR_SIGNATURE}</p>
+			<p class="sig">zylaxium — ${ZYLAXIUM_SIGNATURE}</p>
 		</main>
 	</body>
 </html>`,

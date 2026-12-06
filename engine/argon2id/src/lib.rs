@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-//! The bmi-stellar Argon2id key-derivation engine, compiled to WebAssembly.
+//! The zylaxium Argon2id key-derivation engine, compiled to WebAssembly.
 //!
 //! This crate is the Rust seat of the KDF worker (innovation 6): the
 //! derivation itself runs here instead of in pure JavaScript, while every

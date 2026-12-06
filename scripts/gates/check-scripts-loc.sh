@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 #
-# BMI STELLAR SCRIPTS FILE LOC CHECK (night-improve-7)
+# ZYLAXIUM SCRIPTS FILE LOC CHECK (night-improve-7)
 #
 # Every script under scripts/ (shell AND python, recursive) stays under
 # the hard LOC cap, the zelynic scripts budget (RULES.md "Line Count

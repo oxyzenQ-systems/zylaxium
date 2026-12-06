@@ -93,13 +93,13 @@ git push origin main
 
 ## Artifacts
 
-| File                           | Contents                              |
-| ------------------------------ | ------------------------------------- |
-| `bmi-stellar-source-{tag}.zip` | Full source, rebuild from scratch     |
-| `bmi-stellar-build-{tag}.zip`  | Pre-built static output, deploy ready |
-| `*.sha512sum`                  | Integrity checksums (SHA-512)         |
-| `*.b3sum`                      | Integrity checksums (BLAKE3)          |
-| `*.shake256`                   | Integrity checksums (SHAKE256)        |
+| File                        | Contents                              |
+| --------------------------- | ------------------------------------- |
+| `zylaxium-source-{tag}.zip` | Full source, rebuild from scratch     |
+| `zylaxium-build-{tag}.zip`  | Pre-built static output, deploy ready |
+| `*.sha512sum`               | Integrity checksums (SHA-512)         |
+| `*.b3sum`                   | Integrity checksums (BLAKE3)          |
+| `*.shake256`                | Integrity checksums (SHAKE256)        |
 
 The source archive is a self-verifying tree: it ships the config
 dotfiles (`.prettierrc`, `.prettierignore`, `.gitignore`,

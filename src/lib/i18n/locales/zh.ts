@@ -4,9 +4,9 @@ import type { TranslationDict } from '../types';
 
 const zh: TranslationDict = {
 	// ── Meta / SEO ──
-	'meta.title': 'BMI Stellar {version} \u2014 \u9690\u79c1\u4f18\u5148\u7684BMI\u4f34\u4fa3',
+	'meta.title': 'zylaxium {version} \u2014 \u9690\u79c1\u4f18\u5148\u7684BMI\u4f34\u4fa3',
 	'meta.description':
-		'\u4f7f\u7528 BMI Stellar \u8ba1\u7b97 BMI\u3001TDEE\u3001\u4f53\u8102\u4f30\u7b97\u548c\u7406\u60f3\u4f53\u91cd\u8303\u56f4 \u2014 \u9690\u79c1\u4f18\u5148\u3001\u79bb\u7ebf\u53ef\u7528\u3001\u5e26\u56fe\u8868\u548c\u52a0\u5bc6\u5907\u4efd\u7684\u5065\u5eb7\u4f34\u4fa3\u3002',
+		'\u4f7f\u7528 zylaxium \u8ba1\u7b97 BMI\u3001TDEE\u3001\u4f53\u8102\u4f30\u7b97\u548c\u7406\u60f3\u4f53\u91cd\u8303\u56f4 \u2014 \u9690\u79c1\u4f18\u5148\u3001\u79bb\u7ebf\u53ef\u7528\u3001\u5e26\u56fe\u8868\u548c\u52a0\u5bc6\u5907\u4efd\u7684\u5065\u5eb7\u4f34\u4fa3\u3002',
 	'meta.og_description':
 		'\u9690\u79c1\u4f18\u5148\u7684BMI\u4f34\u4fa3\uff0c\u652f\u6301TDEE\u3001\u4f53\u8102\u4f30\u7b97\u3001\u8fdb\u5ea6\u56fe\u8868\u3001\u79bb\u7ebf\u4f7f\u7528\u548c\u52a0\u5bc6\u5907\u4efd\u3002',
 
@@ -47,13 +47,13 @@ const zh: TranslationDict = {
 	'notify.error_title': '\u9519\u8bef',
 
 	// ── Hero ──
-	'hero.title': 'BMI Stellar',
+	'hero.title': 'zylaxium (zbmi)',
 	'hero.subtitle':
 		'\u8ba1\u7b97\u3001\u4e86\u89e3\u5e76\u8ffd\u8e2a\u60a8\u7684\u8eab\u4f53\u6307\u6807 \u2014 \u79c1\u5bc6\u3001\u79bb\u7ebf\u3001\u4f18\u96c5\u3002',
 	'hero.feature1': 'BMI + TDEE',
 	'hero.feature2': '\u672c\u5730\u8fdb\u5ea6',
 	'hero.feature3': '\u52a0\u5bc6\u5907\u4efd',
-	'hero.edition': 'Stellar {version}',
+	'hero.edition': 'zylaxium {version}',
 
 	// ── Form ──
 	'form.title': 'BMI \u8ba1\u7b97\u5668',
@@ -170,7 +170,7 @@ const zh: TranslationDict = {
 	'crypto.crack_centuries': '{n} \u4e2a\u4e16\u7eaa',
 	'crypto.crack_centuries_plural': '{n} \u4e2a\u4e16\u7eaa',
 
-	// ── Stellar v15: Trust & Transparency ──
+	// ── Trust & Transparency (the v15-era additions) ──
 	'crypto.encryption_badge': '\u5bc6\u7801\u77ed\u8bed\u52a0\u5bc6\u5907\u4efd',
 	'crypto.strong_warning':
 		'\u5bc6\u7801\u65e0\u6cd5\u6062\u590d\u3002\u6ca1\u6709\u5bc6\u7801\uff0c\u52a0\u5bc6\u5907\u4efd\u5c06\u6c38\u4e45\u65e0\u6cd5\u8bbf\u95ee\u3002',
@@ -424,14 +424,14 @@ const zh: TranslationDict = {
 	'error.reload': '\u91cd\u65b0\u52a0\u8f7d\u5e94\u7528',
 
 	// ── Share ──
-	'share.title': 'BMI Stellar 结果',
+	'share.title': 'zylaxium 结果',
 	'share.bmi_line': 'BMI: {n} ({category})',
 	'share.prime_line': 'BMI Prime: {n}',
 	'share.weight_line': '\u4f53\u91cd: {n} {unit}',
 	'share.height_line': '\u8eab\u9ad8: {n} {unit}',
 	'share.tdee_line': 'TDEE: {n} kcal/\u5929',
-	'share.footer': '\u7531 BMI Stellar \u8ba1\u7b97',
-	'share.card_header': 'BMI Stellar',
+	'share.footer': '\u7531 zylaxium \u8ba1\u7b97',
+	'share.card_header': 'zylaxium',
 	'share.card_prime': 'BMI Prime',
 	'share.card_ideal': '\u7406\u60f3\u8303\u56f4',
 	'share.card_tdee': 'TDEE',
@@ -505,16 +505,16 @@ const zh: TranslationDict = {
 	'lang.title': '\u8bed\u8a00',
 
 	// ── PWA ──
-	'pwa.install_title': '安装 BMI Stellar',
+	'pwa.install_title': '安装 zylaxium',
 	'pwa.not_installed_description':
-		'BMI 应用尚未安装在您的设备上。安装 BMI Stellar 可获得更快启动、离线访问和接近原生应用的体验。',
-	'pwa.installed_title': 'BMI Stellar 已安装',
+		'BMI 应用尚未安装在您的设备上。安装 zylaxium 可获得更快启动、离线访问和接近原生应用的体验。',
+	'pwa.installed_title': 'zylaxium 已安装',
 	'pwa.installed_description': 'BMI 应用已安装在您的设备上。',
 	'pwa.installed_btn': '已安装',
 	'pwa.check_update': '检查更新',
 	'pwa.update_checking': '检查中...',
-	'pwa.update_available': 'BMI Stellar 有新版本可用。立即重新加载以启用最新更新。',
-	'pwa.up_to_date': '您已经在使用最新版本的 BMI Stellar。',
+	'pwa.update_available': 'zylaxium 有新版本可用。立即重新加载以启用最新更新。',
+	'pwa.up_to_date': '您已经在使用最新版本的 zylaxium。',
 	'pwa.update_check_failed': '检查更新失败。请检查连接后重试。',
 	'pwa.update_now': '立即更新',
 	'pwa.install_fallback': '请使用浏览器地址栏中的安装图标，或打开浏览器菜单并选择安装应用。',
@@ -531,9 +531,9 @@ const zh: TranslationDict = {
 		'\u6210\u4eba\u8303\u56f4\uff1a<em>\u504f\u7626</em>\uff08< 18.5\uff09\u3001<em>\u6b63\u5e38</em>\uff0818.5\u201324.9\uff09\u3001<em>\u504f\u80d6</em>\uff0825.0\u201329.9\uff09\u3001<em>\u80a5\u80d6</em>\uff08\u2265 30\uff09\u3002',
 	'about.what_is_p3':
 		'\u5c40\u9650\u6027\uff1aBMI \u65e0\u6cd5\u533a\u5206\u8102\u80aa\u4e0e\u808c\u8089\u6216\u8102\u80aa\u5206\u5e03\u3002\u5e94\u7ed3\u5408\u8170\u56f4\u3001\u4f53\u8102\u7387\u3001\u751f\u6d3b\u65b9\u5f0f\u56e0\u7d20\u548c\u4e34\u5e8a\u8bc4\u4f30\u4e00\u8d77\u4f7f\u7528\u3002',
-	'about.app_title': '\u5173\u4e8e BMI Stellar',
+	'about.app_title': '\u5173\u4e8e zylaxium',
 	'about.app_desc':
-		'BMI Stellar \u662f\u4e00\u6b3e\u9690\u79c1\u4f18\u5148\u7684BMI\u4f34\u4fa3\uff0c\u4e13\u4e3a\u5feb\u901f\u8eab\u4f53\u6307\u6807\u8ba1\u7b97\u3001\u672c\u5730\u8fdb\u5ea6\u8ffd\u8e2a\u3001\u79bb\u7ebf\u4f7f\u7528\u548c\u52a0\u5bc6\u5907\u4efd\u5bfc\u51fa\u800c\u8bbe\u8ba1\u3002\u5b83\u65e8\u5728\u63d0\u4f9b\u7cbe\u81f4\u4f53\u9a8c\uff0c\u800c\u4e0d\u4f1a\u5c06\u60a8\u7684\u4e2a\u4eba\u5065\u5eb7\u6570\u636e\u53d1\u9001\u5230\u670d\u52a1\u5668\u3002',
+		'zylaxium \u662f\u4e00\u6b3e\u9690\u79c1\u4f18\u5148\u7684BMI\u4f34\u4fa3\uff0c\u4e13\u4e3a\u5feb\u901f\u8eab\u4f53\u6307\u6807\u8ba1\u7b97\u3001\u672c\u5730\u8fdb\u5ea6\u8ffd\u8e2a\u3001\u79bb\u7ebf\u4f7f\u7528\u548c\u52a0\u5bc6\u5907\u4efd\u5bfc\u51fa\u800c\u8bbe\u8ba1\u3002\u5b83\u65e8\u5728\u63d0\u4f9b\u7cbe\u81f4\u4f53\u9a8c\uff0c\u800c\u4e0d\u4f1a\u5c06\u60a8\u7684\u4e2a\u4eba\u5065\u5eb7\u6570\u636e\u53d1\u9001\u5230\u670d\u52a1\u5668\u3002',
 	'about.version': '\u7248\u672c',
 	'about.branch': '\u5206\u652f',
 	'about.type_apps': '\u5e94\u7528\u7c7b\u578b',
@@ -551,9 +551,9 @@ const zh: TranslationDict = {
 	'about.limit_p2':
 		'\u8981\u83b7\u5f97\u66f4\u6e05\u6670\u7684\u5168\u9762\u60c5\u51b5\uff0c\u8bf7\u5c06 BMI \u4e0e\u8170\u56f4\u3001\u4f53\u8102\u4f30\u7b97\u3001\u6d3b\u52a8\u6c34\u5e73\u3001\u8425\u517b\u3001\u7761\u7720\u4ee5\u53ca\u5fc5\u8981\u65f6\u7684\u4e13\u4e1a\u533b\u7597\u5efa\u8bae\u7ed3\u5408\u4f7f\u7528\u3002',
 
-	'about.features_title': 'BMI Stellar \u8ba1\u7b97\u7684\u5185\u5bb9',
+	'about.features_title': 'zylaxium \u8ba1\u7b97\u7684\u5185\u5bb9',
 	'about.features_p1':
-		'BMI Stellar \u6839\u636e\u60a8\u7684\u8f93\u5165\u8ba1\u7b97 BMI \u7c7b\u522b\u3001BMI Prime\u3001\u7406\u60f3\u4f53\u91cd\u8303\u56f4\u3001TDEE\u3001BMR\u3001\u4f53\u8102\u4f30\u7b97\u548c\u5065\u5eb7\u98ce\u9669\u6307\u5bfc\u3002',
+		'zylaxium \u6839\u636e\u60a8\u7684\u8f93\u5165\u8ba1\u7b97 BMI \u7c7b\u522b\u3001BMI Prime\u3001\u7406\u60f3\u4f53\u91cd\u8303\u56f4\u3001TDEE\u3001BMR\u3001\u4f53\u8102\u4f30\u7b97\u548c\u5065\u5eb7\u98ce\u9669\u6307\u5bfc\u3002',
 	'about.features_p2':
 		'\u5b83\u8fd8\u5305\u62ec\u5f84\u5411\u4eea\u8868\u76d8\u3001\u8fdb\u5ea6\u5feb\u7167\u3001\u706b\u82b1\u7ebf\u5386\u53f2\u3001CSV/JSON \u5bfc\u51fa\u3001\u7ed3\u679c\u5361\u7247\u751f\u6210\u548c\u591a\u8bed\u8a00\u652f\u6301\u3002',
 
@@ -565,15 +565,15 @@ const zh: TranslationDict = {
 
 	'about.backup_title': '\u52a0\u5bc6\u5907\u4efd',
 	'about.backup_p1':
-		'BMI Stellar \u652f\u6301\u4f7f\u7528\u57fa\u4e8e\u5bc6\u7801\u77ed\u8bed\u7684\u5bc6\u94a5\u6d3e\u751f\u7684 AES-GCM \u52a0\u5bc6\u5907\u4efd\u5bfc\u51fa\u3002',
+		'zylaxium \u652f\u6301\u4f7f\u7528\u57fa\u4e8e\u5bc6\u7801\u77ed\u8bed\u7684\u5bc6\u94a5\u6d3e\u751f\u7684 AES-GCM \u52a0\u5bc6\u5907\u4efd\u5bfc\u51fa\u3002',
 	'about.backup_p2':
 		'\u5bc6\u7801\u77ed\u8bed\u4e0d\u4f1a\u88ab\u5b58\u50a8\u3002\u5982\u679c\u4e22\u5931\uff0c\u52a0\u5bc6\u5907\u4efd\u5c06\u65e0\u6cd5\u6062\u590d\u3002',
 
 	'about.opensource_title': '\u5f00\u6e90\u4e0e\u53d1\u5e03',
 	'about.opensource_p1':
-		'BMI Stellar \u662f\u7531 {author} \u7ef4\u62a4\u7684\u5f00\u6e90\u9879\u76ee\uff0c\u4e13\u6ce8\u4e8e\u53ef\u8bbf\u95ee\u6027\u3001\u9690\u79c1\u3001\u54cd\u5e94\u5f0fUI\u548c\u957f\u671f\u7a33\u5b9a\u6027\u3002',
+		'zylaxium \u662f\u7531 {author} \u7ef4\u62a4\u7684\u5f00\u6e90\u9879\u76ee\uff0c\u4e13\u6ce8\u4e8e\u53ef\u8bbf\u95ee\u6027\u3001\u9690\u79c1\u3001\u54cd\u5e94\u5f0fUI\u548c\u957f\u671f\u7a33\u5b9a\u6027\u3002',
 	'about.opensource_p2':
-		'\u672c\u7248\u672c\u662f Stellar {version} \u91cc\u7a0b\u7891\u7684\u4e00\u90e8\u5206\u3002',
+		'\u672c\u7248\u672c\u662f zylaxium {version} \u91cc\u7a0b\u7891\u7684\u4e00\u90e8\u5206\u3002',
 
 	'about.data_model': '\u6570\u636e\u6a21\u578b',
 	'about.local_first': '\u672c\u5730\u4f18\u5148',

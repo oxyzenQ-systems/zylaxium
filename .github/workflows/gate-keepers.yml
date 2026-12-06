@@ -10,7 +10,7 @@
 # shape (strict), and the version surfaces. Runs unfiltered - docs-only
 # changes included - because the docs are part of the discipline.
 
-name: Stellar Guard - Gate-keepers
+name: zylaxium Guard - Gate-keepers
 
 on:
   push:

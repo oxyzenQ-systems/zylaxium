@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 /**
- * i18n type definitions for BMI Stellar
+ * i18n type definitions for zylaxium
  * Supports 4 locales: en (English), id (Indonesian), zh (Chinese), ja (Japanese)
  */
 

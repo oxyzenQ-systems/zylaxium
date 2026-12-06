@@ -49,7 +49,7 @@
 }
 
 .card-subtitle {
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	font-size: var(--text-lg);
 	line-height: 1.5;
 }
@@ -142,7 +142,7 @@
 .advice-title {
 	font-size: var(--text-xl);
 	font-weight: 600;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	margin-bottom: 1rem;
 	display: flex;
 	align-items: center;
@@ -217,7 +217,7 @@
 .explanation-title {
 	font-size: var(--text-lg);
 	font-weight: 600;
-	color: var(--stellar-white);
+	color: var(--zylaxium-white);
 	margin-bottom: 1rem;
 }
 

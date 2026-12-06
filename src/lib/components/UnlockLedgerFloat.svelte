@@ -237,7 +237,7 @@
 		border: 1px solid var(--w-15);
 	}
 	.unlock-submit {
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 		background: var(--violet-300-solid);
 		border: 1px solid transparent;
 	}

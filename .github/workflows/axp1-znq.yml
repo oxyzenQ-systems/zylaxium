@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 ---
-name: Stellar Guard - AXP1-ZnQ Defense Verdict
+name: zylaxium Guard - AXP1-ZnQ Defense Verdict
 
 # AXP1-ZnQ (night-solid-defense-1): the supply-chain defense bot of the
 # Sunday guardian anchor. It chains off the weekly dependency maintenance
@@ -16,7 +16,7 @@ name: Stellar Guard - AXP1-ZnQ Defense Verdict
 on:
   workflow_run:
     workflows:
-      - 'Stellar Guard - Dependency Maintenance'
+      - 'zylaxium Guard - Dependency Maintenance'
     types:
       - completed
   workflow_dispatch: {}

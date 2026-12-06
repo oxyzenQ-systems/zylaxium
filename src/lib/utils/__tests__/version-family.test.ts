@@ -56,16 +56,16 @@ const LOCK = (name: string, version: string, extra = ''): string =>
 
 describe('manifestPackage', () => {
 	it('reads the [package] name and version', () => {
-		expect(manifestPackage(MANIFEST('bmi-stellar-argon2id', '1.0.0'))).toEqual({
-			name: 'bmi-stellar-argon2id',
+		expect(manifestPackage(MANIFEST('zylaxium-argon2id', '1.0.0'))).toEqual({
+			name: 'zylaxium-argon2id',
 			version: '1.0.0'
 		});
 	});
 
 	it('never reads a dependency version line', () => {
 		// The exact-pinned dependency versions stay invisible to the law.
-		const parsed = manifestPackage(MANIFEST('bmi-stellar-argon2id', '1.0.0') + DEPS);
-		expect(parsed).toEqual({ name: 'bmi-stellar-argon2id', version: '1.0.0' });
+		const parsed = manifestPackage(MANIFEST('zylaxium-argon2id', '1.0.0') + DEPS);
+		expect(parsed).toEqual({ name: 'zylaxium-argon2id', version: '1.0.0' });
 		expect(manifestPackage(DEPS.trim())).toBeNull();
 	});
 
@@ -80,15 +80,15 @@ describe('manifestPackage', () => {
 
 describe('isFamily', () => {
 	it('admits the prefix itself and hyphenated descendants', () => {
-		expect(isFamily('bmi-stellar', 'bmi-stellar')).toBe(true);
-		expect(isFamily('bmi-stellar-argon2id', 'bmi-stellar')).toBe(true);
-		expect(isFamily('bmi-stellar-whatever-deep', 'bmi-stellar')).toBe(true);
+		expect(isFamily('zylaxium', 'zylaxium')).toBe(true);
+		expect(isFamily('zylaxium-argon2id', 'zylaxium')).toBe(true);
+		expect(isFamily('zylaxium-whatever-deep', 'zylaxium')).toBe(true);
 	});
 
 	it('keeps the hyphen as the boundary, never a prefix smear', () => {
-		expect(isFamily('bmi-stellarish', 'bmi-stellar')).toBe(false);
-		expect(isFamily('not-my-crate', 'bmi-stellar')).toBe(false);
-		expect(isFamily('bmi', 'bmi-stellar')).toBe(false);
+		expect(isFamily('zylaxiumish', 'zylaxium')).toBe(false);
+		expect(isFamily('not-my-crate', 'zylaxium')).toBe(false);
+		expect(isFamily('bmi', 'zylaxium')).toBe(false);
 	});
 });
 
@@ -96,10 +96,10 @@ describe('discoverManifests', () => {
 	it('finds every Cargo.toml anywhere, skips build and dep and dot dirs', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
-			'engine/argon2id/Cargo.toml': MANIFEST('bmi-stellar-argon2id', '80.6.0'),
-			'tests/bench/Cargo.toml': MANIFEST('bmi-stellar-bench', '80.6.0'),
-			'deep/a/b/Cargo.toml': MANIFEST('bmi-stellar-deep', '80.6.0'),
+			'package.json': pkgJson('zylaxium', '80.6.0'),
+			'engine/argon2id/Cargo.toml': MANIFEST('zylaxium-argon2id', '80.6.0'),
+			'tests/bench/Cargo.toml': MANIFEST('zylaxium-bench', '80.6.0'),
+			'deep/a/b/Cargo.toml': MANIFEST('zylaxium-deep', '80.6.0'),
 			'node_modules/x/Cargo.toml': MANIFEST('foreign', '9.9.9'),
 			'target/debug/Cargo.toml': MANIFEST('foreign', '9.9.9'),
 			'.hidden/Cargo.toml': MANIFEST('foreign', '9.9.9')
@@ -114,7 +114,7 @@ describe('discoverManifests', () => {
 
 	it('returns an empty list on a tree without manifests', async () => {
 		const root = makeRoot();
-		writeTree(root, { 'package.json': pkgJson('bmi-stellar', '80.6.0') });
+		writeTree(root, { 'package.json': pkgJson('zylaxium', '80.6.0') });
 		expect(await discoverManifests(root)).toEqual([]);
 	});
 });
@@ -123,7 +123,7 @@ describe('auditVersionSurfaces', () => {
 	it('holds vacuously on a tree with no manifests', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
+			'package.json': pkgJson('zylaxium', '80.6.0'),
 			'DORMANT.md': 'Version: `80.6.0`\n'
 		});
 		const audit = await auditVersionSurfaces(root);
@@ -134,36 +134,36 @@ describe('auditVersionSurfaces', () => {
 	it('finds a family crate in a nested dir and accepts parity', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
+			'package.json': pkgJson('zylaxium', '80.6.0'),
 			'DORMANT.md': 'Version: `80.6.0`\n',
-			'engine/argon2id/Cargo.toml': MANIFEST('bmi-stellar-argon2id', '80.6.0'),
-			'engine/argon2id/Cargo.lock': LOCK('bmi-stellar-argon2id', '80.6.0')
+			'engine/argon2id/Cargo.toml': MANIFEST('zylaxium-argon2id', '80.6.0'),
+			'engine/argon2id/Cargo.lock': LOCK('zylaxium-argon2id', '80.6.0')
 		});
 		const audit = await auditVersionSurfaces(root);
 		expect(audit.violations).toEqual([]);
 		expect(audit.family).toEqual([
-			{ path: 'engine/argon2id/Cargo.toml', name: 'bmi-stellar-argon2id', version: '80.6.0' }
+			{ path: 'engine/argon2id/Cargo.toml', name: 'zylaxium-argon2id', version: '80.6.0' }
 		]);
 	});
 
 	it('flags a family crate left behind at the old version', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
-			'engine/argon2id/Cargo.toml': MANIFEST('bmi-stellar-argon2id', '1.0.0')
+			'package.json': pkgJson('zylaxium', '80.6.0'),
+			'engine/argon2id/Cargo.toml': MANIFEST('zylaxium-argon2id', '1.0.0')
 		});
 		const audit = await auditVersionSurfaces(root);
 		expect(audit.violations).toContain(
-			'engine/argon2id/Cargo.toml: bmi-stellar-argon2id 1.0.0 != package.json 80.6.0'
+			'engine/argon2id/Cargo.toml: zylaxium-argon2id 1.0.0 != package.json 80.6.0'
 		);
 	});
 
 	it('flags a stale committed lock beside an up-to-date manifest', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
-			'engine/argon2id/Cargo.toml': MANIFEST('bmi-stellar-argon2id', '80.6.0'),
-			'engine/argon2id/Cargo.lock': LOCK('bmi-stellar-argon2id', '1.0.0')
+			'package.json': pkgJson('zylaxium', '80.6.0'),
+			'engine/argon2id/Cargo.toml': MANIFEST('zylaxium-argon2id', '80.6.0'),
+			'engine/argon2id/Cargo.lock': LOCK('zylaxium-argon2id', '1.0.0')
 		});
 		const audit = await auditVersionSurfaces(root);
 		expect(audit.violations).toContain(
@@ -174,9 +174,9 @@ describe('auditVersionSurfaces', () => {
 	it('notes an absent lock honestly instead of failing it', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
+			'package.json': pkgJson('zylaxium', '80.6.0'),
 			'DORMANT.md': 'Version: `80.6.0`\n',
-			'engine/argon2id/Cargo.toml': MANIFEST('bmi-stellar-argon2id', '80.6.0')
+			'engine/argon2id/Cargo.toml': MANIFEST('zylaxium-argon2id', '80.6.0')
 		});
 		const audit = await auditVersionSurfaces(root);
 		expect(audit.violations).toEqual([]);
@@ -188,7 +188,7 @@ describe('auditVersionSurfaces', () => {
 	it('skips non-family crates as notes, never violations', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
+			'package.json': pkgJson('zylaxium', '80.6.0'),
 			'DORMANT.md': 'Version: `80.6.0`\n',
 			'vendored/other/Cargo.toml': MANIFEST('not-my-crate', '9.9.9')
 		});
@@ -200,9 +200,9 @@ describe('auditVersionSurfaces', () => {
 	it('keeps the hyphen boundary on discovered manifests too', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
+			'package.json': pkgJson('zylaxium', '80.6.0'),
 			'DORMANT.md': 'Version: `80.6.0`\n',
-			'smear/Cargo.toml': MANIFEST('bmi-stellarish', '9.9.9')
+			'smear/Cargo.toml': MANIFEST('zylaxiumish', '9.9.9')
 		});
 		const audit = await auditVersionSurfaces(root);
 		expect(audit.violations).toEqual([]);
@@ -212,10 +212,10 @@ describe('auditVersionSurfaces', () => {
 	it('rides the pre-release suffix on every surface', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '100.0.0-dragon.1'),
+			'package.json': pkgJson('zylaxium', '100.0.0-dragon.1'),
 			'DORMANT.md': 'Version: `100.0.0-dragon.1`\n',
-			'engine/argon2id/Cargo.toml': MANIFEST('bmi-stellar-argon2id', '100.0.0-dragon.1'),
-			'engine/argon2id/Cargo.lock': LOCK('bmi-stellar-argon2id', '100.0.0-dragon.1')
+			'engine/argon2id/Cargo.toml': MANIFEST('zylaxium-argon2id', '100.0.0-dragon.1'),
+			'engine/argon2id/Cargo.lock': LOCK('zylaxium-argon2id', '100.0.0-dragon.1')
 		});
 		const audit = await auditVersionSurfaces(root);
 		expect(audit.violations).toEqual([]);
@@ -233,7 +233,7 @@ describe('auditVersionSurfaces', () => {
 	it('still polices the DORMANT capsule alongside the family law', async () => {
 		const root = makeRoot();
 		writeTree(root, {
-			'package.json': pkgJson('bmi-stellar', '80.6.0'),
+			'package.json': pkgJson('zylaxium', '80.6.0'),
 			'DORMANT.md': 'Version: `80.5.9`\n'
 		});
 		const audit = await auditVersionSurfaces(root);

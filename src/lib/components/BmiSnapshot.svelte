@@ -335,7 +335,7 @@
 		font-weight: 700;
 		line-height: 1;
 		margin-bottom: 0.5rem;
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 	}
 
 	.card-category {
@@ -365,7 +365,7 @@
 	.progress-value {
 		font-size: 1.25rem;
 		font-weight: 700;
-		color: var(--stellar-white);
+		color: var(--zylaxium-white);
 	}
 
 	.progress-bar {

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # PLATFORM: the CI runners (Linux); any Python 3 host with stdlib works.
 #
-# BMI STELLAR AXP1-ZNQ REFRESHER - the Sunday repos-for-ci catalog pass
+# ZYLAXIUM AXP1-ZNQ REFRESHER - the Sunday repos-for-ci catalog pass
 # (Architect's eXecution Protocol 1)
 #
 """The catalog half of AXP1-ZnQ (Architect's eXecution Protocol 1,

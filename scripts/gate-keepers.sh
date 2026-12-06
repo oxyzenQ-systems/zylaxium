@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 #
-# BMI STELLAR GATE-KEEPERS (night-improve-5)
+# ZYLAXIUM GATE-KEEPERS (night-improve-5)
 #
 # The wholesale non-code lane, the zelynic gate-keepers.sh discipline:
 # numbered sections, one concern each, counters that name their skips,
@@ -284,8 +284,8 @@ header "[14] Documentation Disclaimer (inject-disclaimer.sh)"
 # The bottom-block law (night-dragon-2S, the zejtron port): every
 # living .md carries the stale-data disclaimer as its final block -
 # PLACEMENT is the verdict, marker presence never was. A misplaced
-# block is relocated, the BMI-STELLAR legacy marker migrates to the
-# house marker, and CHANGELOG.md / docs/archive/ stay frozen.
+# block is relocated, and CHANGELOG.md / docs/archive/ stay frozen
+# (the retired-name legacy marker variant is retired with the rebrand).
 # --fix-all normalizes; the plain run verifies and points at the
 # one-command fix.
 if [ "${FIX_ALL}" = true ]; then
