@@ -33,11 +33,11 @@ b3sum assets/*.png static/assets/*.png static/images/*.webp | sort -k2
 | file                                            | bytes   | blake3                                                             |
 | ----------------------------------------------- | ------- | ------------------------------------------------------------------ |
 | assets/bmi-original-logo-2026.png               | 1203437 | `ba271d4e9b84915a1831072d8a0b29b3e79c92020ab2dcde935990b300064517` |
-| assets/demo-zylaxium-gauge-active.png           | 343120  | `c9b8b36e38ffd5510eb1b958b386bd005face9836bd90872e76dd041b8b15ca7` |
-| assets/demo-zylaxium-gauge.png                  | 332711  | `6084e0698478ea6489d86620c00f1955714a431591dc6f5bb023fd1e31091a57` |
-| assets/demo-zylaxium-home-page.png              | 446416  | `6edecf7d653fdf7ee4997cffb89e2e732aa3fee82b053a4e74b84c4e29344c83` |
-| assets/demo-zylaxium-results.png                | 544441  | `bd736e28cc44f33a6fe25baf2a5a3589ae91f356b29791e13ab1fdf44a6a2685` |
-| assets/demo-zylaxium-snapshot.png               | 346415  | `4d356ab5a3a7f9c11bcd605740f4a68c280aafe07293afc92d0e5a075c4f819f` |
+| assets/demo-zylaxium-gauge-active.png           | 530577  | `c4cc701772d4533365168ecbe6cb542cd15ca87415508f0d6301b2ca0856bfe4` |
+| assets/demo-zylaxium-gauge.png                  | 533357  | `849c2ea90da2bf79c696319ac453e297023f17f0736f78dcf35c80cb1a304e9d` |
+| assets/demo-zylaxium-home-page.png              | 523284  | `3f0f3b84be72aea9c031e7c98b559be3a606c58921ead138832cf380b130d627` |
+| assets/demo-zylaxium-results.png                | 561176  | `c12a38d6360540c541aa20cb651de3adbbde8aa6a3c801df7328bcbbd3ef1456` |
+| assets/demo-zylaxium-snapshot.png               | 574737  | `6dd416591c9799d0b1921d70711f64a988c4f6f2c1e05675abbda4168470eb43` |
 | static/assets/bmi-logo-masters-1024.png         | 875871  | `1f44c76b5384b50216d0120e06301cf12b8110c78d6751ce281dbd23933b42f5` |
 | static/assets/bmi-logo-masters-128.png          | 17388   | `351f732f29fd982dabd9a3d0c3d08a8d6f997ec6888927ce1bf7106e311b56f7` |
 | static/assets/bmi-logo-masters-180.png          | 32726   | `11df76c8b995b7a0ff5a8f25d2a62dcefb72b8612429b14799ec6ca313a1809a` |

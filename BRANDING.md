@@ -98,8 +98,11 @@ The official logo is located at [`assets/bmi-original-logo-2026.png`](assets/bmi
 The asset FILE names keep the `bmi-` prefix by design: the master is
 frozen artwork (sections 3.2 and 8), the filename is part of its frozen
 lineage, and the single word `bmi` is not the brand (2.3). The demo
-screenshots were renamed to `demo-zylaxium-*.png` with the rebrand;
-their bytes and digests are unchanged.
+screenshots carry the `demo-zylaxium-*.png` names adopted with the
+rebrand; the master plate and the PWA derivatives keep their original
+bytes, while the five demo captures are refreshed periodically from
+the running client and their rows in `assets/signature-assets.md`
+move in the same commit as the new bytes.
 
 ### 3.2. Usage rules
 
