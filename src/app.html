@@ -7,7 +7,10 @@
 <html lang="en" data-sveltekit-preload-data="hover">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" href="%sveltekit.assets%/assets/bmi-logo-masters-512.png" />
+		<!-- night-res-1: the default favicon is the 128 master, not the 512.
+                     Chrome fetches the plain rel=icon on every cold load; pointing it
+                     at the 512 master cost 247 KB of transfer for a 16 px tab icon. -->
+		<link rel="icon" href="%sveltekit.assets%/assets/bmi-logo-masters-128.png" />
 		<link rel="icon" sizes="192x192" href="/assets/bmi-logo-masters-192.png" />
 		<link rel="apple-touch-icon" href="/assets/bmi-logo-masters-180.png" />
 		<link rel="manifest" href="/manifest.json?v=21.8.0" />
