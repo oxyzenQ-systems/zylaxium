@@ -53,6 +53,15 @@ jobs:
       - name: Install dependencies
         run: deno install --frozen
 
+      # Deno never runs npm lifecycle scripts, so the SvelteKit generated
+      # surface (.svelte-kit plus the node_modules/$app alias the root
+      # tsconfig extends) would not exist and the vitest transform of the
+      # proof harnesses dies on "tsconfig '$app/tsconfig': Tsconfig not
+      # found". Syncing here runs the trusted first-party tool explicitly
+      # instead of re-enabling lifecycle scripts for the whole tree.
+      - name: Generate the SvelteKit sync surface
+        run: deno task prepare
+
       - name: Theorem verdict - ${{ matrix.harness }}
         run: deno task test:proofs -- proofs/${{ matrix.harness }}.test.ts
 

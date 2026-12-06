@@ -63,6 +63,16 @@ jobs:
       - name: Install current dependencies
         run: deno install --frozen
 
+      # Deno never runs npm lifecycle scripts, so the SvelteKit generated
+      # surface (.svelte-kit plus the node_modules/$app alias the root
+      # tsconfig extends) would not exist and the quality checks below
+      # would die on "File '$app/tsconfig' not found" (svelte-check does
+      # not embed a sync, unlike the check task). Syncing here runs the
+      # trusted first-party tool explicitly instead of re-enabling
+      # lifecycle scripts for the whole tree.
+      - name: Generate the SvelteKit sync surface
+        run: deno task prepare
+
       - name: Audit current dependency tree (informational, non-blocking)
         # Non-blocking on purpose: this audit runs BEFORE the update step.
         # If a CVE already exists in the lockfile, blocking here would
