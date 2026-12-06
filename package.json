@@ -43,10 +43,10 @@
 		"build:optimized": "NODE_ENV=production vite build --mode production",
 		"analyze": "vite build --mode analyze",
 		"verify": "deno task format:check && deno task audit:loc && deno task audit:headers && deno task audit:branding && deno task audit:pwa-offline && deno task check && deno task lint && deno task test:deno-audit && deno task test:run && deno task build",
-		"bmi-update-version": "bash scripts/dev/version-to.sh",
-		"bmi-bump:patch": "bash scripts/dev/version-to.sh patch",
-		"bmi-bump:minor": "bash scripts/dev/version-to.sh minor",
-		"bmi-bump:major": "bash scripts/dev/version-to.sh major"
+		"zylaxium-update-version": "bash scripts/dev/version-to.sh",
+		"zylaxium-bump:patch": "bash scripts/dev/version-to.sh patch",
+		"zylaxium-bump:minor": "bash scripts/dev/version-to.sh minor",
+		"zylaxium-bump:major": "bash scripts/dev/version-to.sh major"
 	},
 	"devDependencies": {
 		"@types/node": "^25.5.0",

@@ -16,7 +16,7 @@ deno task verify
 #    the family is the package.json name and its hyphenated descendants,
 #    discovered dynamically wherever a manifest sits in the tree)
 ./scripts/dev/version-to.sh <version>   # the zelynic-style direct entry
-deno task bmi-update-version <version>    # the package task entry point
+deno task zylaxium-update-version <version>    # the package task entry point
 #   CHANGELOG.md gets two automatic writes: the bare vX.Y.Z line in the
 #   ## [Released] ledger (newest first) and the ## [X.Y.Z] release
 #   section spliced into the Released area, right after the ledger,

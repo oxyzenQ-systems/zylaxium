@@ -91,7 +91,7 @@ Always run `deno task audit:pwa-offline` after changing [src/service-worker/inde
 - Preview production build: `deno task preview`
 - Vercel runtime: `nodejs26.x` in workflows
 - Release tags: `v<major>.<minor>.<patch>` (pre-release: `-<suffix>`)
-- Version sync: `deno task bmi-update-version <version>`
+- Version sync: `deno task zylaxium-update-version <version>`
 
 Do not edit version strings manually across files.
 

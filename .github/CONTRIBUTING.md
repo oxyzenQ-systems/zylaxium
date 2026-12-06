@@ -25,8 +25,8 @@ Thank you for considering a contribution. This guide covers how to set up, devel
 1. **Fork** the repository on GitHub.
 2. **Clone** your fork locally:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/bmi.git
-   cd bmi
+   git clone https://github.com/YOUR_USERNAME/zylaxium.git
+   cd zylaxium
    ```
 3. **Install** dependencies using Deno:
    ```bash
@@ -88,7 +88,7 @@ src/lib/actions/        # Svelte actions (DOM portal)
 src/lib/types/          # TypeScript type definitions
 src/styles/             # 18-file modular CSS cascade (see below)
 src/routes/             # SvelteKit pages and layouts
-scripts/                # Maintenance scripts (bmi-update-version)
+scripts/                # Maintenance scripts (zylaxium-update-version)
 ```
 
 ### CSS Cascade

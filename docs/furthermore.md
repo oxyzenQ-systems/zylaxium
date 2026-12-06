@@ -498,10 +498,10 @@ GitHub workflows are located in `.github/workflows/`.
 
 ```bash
 # Preview changes before applying
-deno task bmi-update-version --dry-run <version>
+deno task zylaxium-update-version --dry-run <version>
 
 # Apply version update (syncs package.json, README.md, and DORMANT.md)
-deno task bmi-update-version <version>
+deno task zylaxium-update-version <version>
 
 # Verify integrity before tagging
 ./scripts/build.sh check-all

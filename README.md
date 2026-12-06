@@ -9,9 +9,9 @@
 > terms with the owner; nothing between.
 
 <div align="center">
-  <img src="assets/bmi-original-logo-2026.png" alt="bmi logo" width="260">
+  <img src="assets/bmi-original-logo-2026.png" alt="zylaxium logo" width="260">
 
-  <h1>bmi</h1>
+  <h1>zylaxium</h1>
 
   <p>
     <strong>zylaxium (zbmi) — a serious privacy-first health metrics application for local BMI, TDEE, body-fat, and progress analysis.</strong>
@@ -75,15 +75,15 @@
     style="border-radius:24px; box-shadow:0 4px 20px rgba(0,0,0,0.15);">
 </p>
 
-## Why bmi?
+## Why zylaxium?
 
 Typical health calculators render a number and forget it — or worse,
-mail it to somebody's analytics. bmi is a **ledger**: every measurement
+mail it to somebody's analytics. zylaxium is a **ledger**: every measurement
 is validated, classified, encrypted on export, and kept on the device,
 with the full history browsing experience of a native app in a browser
 tab.
 
-### What makes bmi sharp
+### What makes zylaxium sharp
 
 Every claim below maps to a mechanism in the source — the deep dive
 lives in [docs/furthermore.md](docs/furthermore.md), the consolidated
@@ -114,7 +114,7 @@ and [docs/AUDIT-ENG-2026-11.md](docs/AUDIT-ENG-2026-11.md):
 | ------------------ | -------------------------------- | ------------- | ------------------------------- | ------------------- |
 | Web calculators    | Often a server or analytics sink | No            | None                            | No                  |
 | Cloud fitness apps | Vendor cloud                     | Partial       | Vendor-managed                  | App install         |
-| **bmi**            | **Your device only**             | **Yes (PWA)** | **AES-256-GCM, zero-knowledge** | **Installable PWA** |
+| **zylaxium**       | **Your device only**             | **Yes (PWA)** | **AES-256-GCM, zero-knowledge** | **Installable PWA** |
 
 ## Quick Start
 
@@ -128,7 +128,7 @@ and [docs/AUDIT-ENG-2026-11.md](docs/AUDIT-ENG-2026-11.md):
 ```bash
 # Clone the repository
 git clone https://github.com/oxyzenQ/zylaxium.git
-cd bmi
+cd zylaxium
 
 # Install dependencies (frozen lockfile is what CI enforces)
 deno install --frozen
@@ -152,29 +152,29 @@ deno task preview   # serve the production build locally
 
 ## Core Scripts
 
-| Command                                            | Description                                                                                                                              |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `deno task dev`                                    | Start local dev server with HMR                                                                                                          |
-| `deno task check`                                  | Svelte and TypeScript diagnostics (warnings fail the gate)                                                                               |
-| `deno task lint`                                   | ESLint with Svelte plugin (warnings fail the gate)                                                                                       |
-| `deno task test`                                   | Vitest in watch mode                                                                                                                     |
-| `deno task test:run`                               | Single test run                                                                                                                          |
-| `deno task test:ci`                                | CI-friendly test run (forked, 2 workers)                                                                                                 |
-| `deno task test:fast`                              | Fast test run (excludes crypto/history-io)                                                                                               |
-| `deno task test:crypto`                            | Run only crypto + history-io test suites                                                                                                 |
-| `deno task build`                                  | Production build                                                                                                                         |
-| `deno task preview`                                | Serve the production build locally                                                                                                       |
-| `deno task format`                                 | Prettier auto-format                                                                                                                     |
-| `deno task format:check`                           | Prettier check (no write)                                                                                                                |
-| `deno task verify`                                 | Full local gate: format + 4 audits + check + lint + test:run + build                                                                     |
-| `./scripts/build.sh check-all`                     | Wholesale gate: format + 11 audits + type-check + lint + test:ci + build (the full `scripts/build.sh` chain)                             |
-| `./scripts/proof/run-proof.sh [report]`            | Runtime proof harness: nineteen fail-closed runtime claims against the production build in a pinned browser                              |
-| `deno task audit:deps`                             | Policy-gated dependency audit (blocking + allowlist-aware)                                                                               |
-| `deno task audit:axp1-znq`                         | AXP1-ZnQ (Architect's eXecution Protocol 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER) |
-| `deno task lint:fix`                               | ESLint auto-fix                                                                                                                          |
-| `deno task clean`                                  | Remove `.svelte-kit`, `build`, `dist`, `node_modules/.cache`                                                                             |
-| `deno task bmi-update-version <version>`           | Sync version across all canonical files                                                                                                  |
-| `deno task bmi-update-version --dry-run <version>` | Preview a version update without writing                                                                                                 |
+| Command                                                 | Description                                                                                                                              |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `deno task dev`                                         | Start local dev server with HMR                                                                                                          |
+| `deno task check`                                       | Svelte and TypeScript diagnostics (warnings fail the gate)                                                                               |
+| `deno task lint`                                        | ESLint with Svelte plugin (warnings fail the gate)                                                                                       |
+| `deno task test`                                        | Vitest in watch mode                                                                                                                     |
+| `deno task test:run`                                    | Single test run                                                                                                                          |
+| `deno task test:ci`                                     | CI-friendly test run (forked, 2 workers)                                                                                                 |
+| `deno task test:fast`                                   | Fast test run (excludes crypto/history-io)                                                                                               |
+| `deno task test:crypto`                                 | Run only crypto + history-io test suites                                                                                                 |
+| `deno task build`                                       | Production build                                                                                                                         |
+| `deno task preview`                                     | Serve the production build locally                                                                                                       |
+| `deno task format`                                      | Prettier auto-format                                                                                                                     |
+| `deno task format:check`                                | Prettier check (no write)                                                                                                                |
+| `deno task verify`                                      | Full local gate: format + 4 audits + check + lint + test:run + build                                                                     |
+| `./scripts/build.sh check-all`                          | Wholesale gate: format + 11 audits + type-check + lint + test:ci + build (the full `scripts/build.sh` chain)                             |
+| `./scripts/proof/run-proof.sh [report]`                 | Runtime proof harness: nineteen fail-closed runtime claims against the production build in a pinned browser                              |
+| `deno task audit:deps`                                  | Policy-gated dependency audit (blocking + allowlist-aware)                                                                               |
+| `deno task audit:axp1-znq`                              | AXP1-ZnQ (Architect's eXecution Protocol 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER) |
+| `deno task lint:fix`                                    | ESLint auto-fix                                                                                                                          |
+| `deno task clean`                                       | Remove `.svelte-kit`, `build`, `dist`, `node_modules/.cache`                                                                             |
+| `deno task zylaxium-update-version <version>`           | Sync version across all canonical files                                                                                                  |
+| `deno task zylaxium-update-version --dry-run <version>` | Preview a version update without writing                                                                                                 |
 
 ## Project Layout
 
@@ -259,12 +259,12 @@ See [SECURITY.md](SECURITY.md) for the full policy and the reporting process.
 
 **Local-first, boring, and honest — the ledger never lies.**
 
-bmi stays out of your way while doing serious work underneath: one
+zylaxium stays out of your way while doing serious work underneath: one
 page, one form, one hardened data chain. Features don't balloon;
 every release makes it slightly more stable, slightly faster, and
 easier to maintain while dormant.
 
-### What bmi IS
+### What zylaxium IS
 
 - **Local-first** — your device is the database
 - **One validated data chain** — a single guard every record must pass
@@ -273,13 +273,13 @@ easier to maintain while dormant.
 
 ### never-be — the identity contract
 
-These lines are the boundaries bmi will never cross, no matter how
+These lines are the boundaries zylaxium will never cross, no matter how
 reasonable a feature request sounds. Every denial is grounded in an
 invariant the codebase already enforces, not in taste. Crossing a line
 is not a feature request; it is a different product.
 
 - **Never a daemon** — no background service, no always-running
-  process, no worker that outlives the tab; bmi exists while you use it
+  process, no worker that outlives the tab; zylaxium exists while you use it
   and stops when you stop.
 - **Never sound** — no audio feedback, no chimes, no notification
   noise; a silent tool by design.
@@ -288,7 +288,7 @@ is not a feature request; it is a different product.
 - **Never an account** — no login, no identity, no profile; the ledger
   is bound to your device and your passphrase, not to a server.
 - **Never a server** — no backend, no API, no cloud health database, no
-  silent sync; there is nothing bmi calls and nothing that calls bmi.
+  silent sync; there is nothing zylaxium calls and nothing that calls zylaxium.
 - **Never a data collector** — health values never leave the device; no
   telemetry on your metrics, nothing collected to sell or share — there
   is nothing collected.
@@ -305,7 +305,7 @@ is not a feature request; it is a different product.
 - **Never an unverifiable dependency** — registry-only ranges, an empty
   lifecycle-script trust list, digest-pinned scanners, no unpinned
   runtime fetch; a dependency whose bytes cannot be pinned is a
-  dependency bmi does not take (night-supply-1).
+  dependency zylaxium does not take (night-supply-1).
 
 The gates enforce the technical subset of this contract
 (audit:supply-chain, the offline-shell gate, the provenance chain); the
@@ -315,7 +315,7 @@ admits.
 
 ### Maintenance mode
 
-> **bmi is in dormant-maintenance mode.** Future releases prioritize
+> **zylaxium is in dormant-maintenance mode.** Future releases prioritize
 > stability, compatibility, security, and performance over feature
 > expansion. Release cadence follows need — the wake-up checklist in
 > [DORMANT.md](DORMANT.md) keeps long quiet periods safe.
@@ -466,7 +466,7 @@ The npm package is private (`private: true`): zylaxium ships as a
 Vercel-deployed web app and nothing is published to the npm registry.
 
 > [!IMPORTANT]
-> Always use `deno task bmi-update-version <version>` to update the
+> Always use `deno task zylaxium-update-version <version>` to update the
 > version. This keeps `package.json`, `README.md`, the dormant
 > maintenance capsule, and every product-family `Cargo.toml` (manifest
 > plus committed lock) synchronized. Never edit release version strings
@@ -494,7 +494,7 @@ _Support is completely optional, and the project will forever remain open-source
 - **Open Collective** ([opencollective.com/oxyzenQ](https://opencollective.com/oxyzenQ)) is the **only** public
   financial-support channel for this project.
 - **No public cryptocurrency address exists for this project.** Any crypto
-  address you may have seen published for bmi in the past — for donations or
+  address you may have seen published for this project in the past — for donations or
   license payments — is **retired and abandoned**: the wallets were removed
   and no longer have an owner. **Never send money of any amount, however
   small, to any previously published address** — funds sent there cannot be
