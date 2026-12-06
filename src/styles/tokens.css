@@ -171,9 +171,9 @@
 	/* Cyan-accent (0,240,255) */
 	--cyan2-40: rgba(0, 240, 255, 0.4);
 
-	/* Indigo (99,102,241) */
+	/* Indigo — family slot, no rungs (retired hue, converged on the brand purple) */
 
-	/* Violet (139,92,246) — primary purple glow */
+	/* Violet ladder — alpha steps of the brand purple (168,85,247), primary purple glow */
 	--violet-8: rgba(168, 85, 247, 0.08);
 	--violet-10: rgba(168, 85, 247, 0.1);
 	--violet-12: rgba(168, 85, 247, 0.12);
@@ -188,7 +188,7 @@
 	--violet-45: rgba(168, 85, 247, 0.45);
 	--violet-50: rgba(168, 85, 247, 0.5);
 
-	/* Plum (147,51,234) */
+	/* Plum ladder — alpha steps of the brand purple (168,85,247) */
 	--plum-0: rgba(168, 85, 247, 0);
 
 	/* Purple (168,85,247) */
@@ -196,11 +196,11 @@
 	--purple-40: rgba(168, 85, 247, 0.4);
 	--purple-80: rgba(168, 85, 247, 0.8);
 
-	/* Magenta (142,45,226) */
+	/* Magenta — family slot, no rungs (retired hue, converged on the brand purple) */
 
-	/* Orchid (147,112,219) */
+	/* Orchid — family slot, no rungs (retired hue, converged on the brand purple) */
 
-	/* Neon-purple (128,0,255) */
+	/* Neon-purple ladder — alpha steps of the brand purple (168,85,247) */
 	--neon-15: rgba(168, 85, 247, 0.15);
 
 	/* Ghost-blue (120,120,255) */
@@ -512,7 +512,7 @@
 	--green-300-solid: rgba(134, 239, 172, 1); /* #86efac — delta within range */
 	--green-500-solid: rgba(34, 197, 94, 1); /* #22c55e — debug log ok */
 	--cyan-500-solid: rgba(6, 182, 212, 1); /* #06b6d4 — debug log span */
-	--violet-300-solid: rgba(196, 181, 253, 1); /* #d8b4fe — debug badge/tab text */
+	--violet-300-solid: rgba(196, 181, 253, 1); /* #c4b5fd — debug badge/tab text */
 	--slate-300-solid: rgba(203, 213, 225, 1); /* #cbd5e1 — sparkline stat text */
 	--emerald-solid: rgba(16, 185, 129, 1); /* #10b981 — normal weight category */
 	--warn-amber: rgba(245, 158, 11, 1); /* #f59e0b — warning/overweight icon */
