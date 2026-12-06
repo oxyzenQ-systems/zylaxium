@@ -18,6 +18,8 @@ verbatim from git history at or before the consolidation commit.
 
 **Snapshot note (added 2026-12-01):** the consolidated audits cite the service worker as `src/service-worker.ts` with the line numbers of their audit dates. The SvelteKit 3 migration (night-stellar-dragon-2, landed 2026-11-29) split the module into the `src/service-worker/index.ts` project, so those path and line references no longer resolve; they are preserved here exactly as originally written. Cross-check every path and line against the current tree before relying on it.
 
+**Snapshot note (added 2026-12-06):** the sections below describe the signing lane as it was audited: a Proton-identity key verified through `RELEASE_GPG_PUBLIC_KEY`, artifact integrity carried by checksum sidecars and attestations alone. The LTS signing upgrade (night-cyber-blade-1, landed 2026-12-06) moved the identity to the dedicated oxyzenQ LTS key (master `42A3798A67CAA831A6B3A9269877FF11433117A3`, CI signing subkey `FE651912005874A7` pinned by full fingerprint) and split the workflow into validate-tag → build → sign → publish, with the isolated `sign` job behind the `release` environment as the only reader of `GPG_SUBKEY_SEC` / `GPG_SUBKEY_PW`, producing verified detached `.asc` signatures for both archives. The threat-model sentences below ("compromise the owner's Proton GPG key") read with the key name the date wrote; the surface itself is unchanged in shape and is now narrower. The current contract lives in `.github/workflows/release.yml` and `.github/RELEASE.md`.
+
 ---
 
 ## 1. Privacy claims versus source (2026-11-03)

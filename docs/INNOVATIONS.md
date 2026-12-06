@@ -1149,26 +1149,43 @@ documents that boundary explicitly. Wired as `audit:artifact` after
 the build step in the CI build lane and both full `build.sh` lanes.
 
 **35. The Signed Release Channel — the tag is the anchor
-(night-netrunner-Z1).** The release lane's honest hole: every checksum
+(night-netrunner-Z1, LTS-updated by the night-cyber-blade-1 signing
+split).** The release lane's honest hole: every checksum
 sidecar (SHA-512, BLAKE3, SHAKE256) is regenerable by whoever holds
 the bytes, so a MITM on the release page — or a hijacked session
 re-cutting archives and sidecars together — defeated the whole digest
-contract. Two bindings close it. First, the tag-signing contract: the
+contract. Three bindings close it. First, the tag-signing contract: the
 release workflow refuses to publish unless `git tag -v` shows a good
-signature from the release key pinned through the
+signature from the release identity pinned through the
 `RELEASE_GPG_PUBLIC_KEY` repository secret (a plain variable works
-too — the key is public material), so the artifact's
-internal D3 anchor and the channel that ships it verify under the
-same discipline (the owner signs tags with the Proton GPG identity;
-rotation is a settings change plus a workflow edit, both auditable).
-Second, the attestation lane: `actions/attest-build-provenance`
-(SHA-pinned like every `uses:` in this tree) binds both release
-archives to the repository and workflow run through the GitHub OIDC
-identity, recording the attestation in the public transparency log —
-verifiable offline with `gh attestation verify`, so forging the
-release page also means forging the transparency entry. The
-permissions block gains `id-token: write` and `attestations: write`
-for exactly this flow, nothing wider.
+too — the key is public material) AND at the pinned primary
+fingerprint `42A3798A67CAA831A6B3A9269877FF11433117A3`, so the
+artifact's internal D3 anchor and the channel that ships it verify
+under the same discipline (the oxyzenQ LTS key; the master is
+certification-only, so a secret swap under the same secret name is
+detected, not trusted; rotation is a settings change plus a workflow
+edit, both auditable). Second, the artifact-signing lane: the pipeline
+splits into validate-tag → build → sign → publish, and the sign job
+runs on its own ephemeral runner behind the protected `release`
+environment as the only reader of the `GPG_SUBKEY_SEC` /
+`GPG_SUBKEY_PW` secrets. It is not a blind signer — it re-validates
+the payload (tag-bound filenames, all three digest lanes) before any
+secret is imported, imports only the SIGN-CI subkey
+(`04A4E2E83F008DB5EDD3E3C8FE651912005874A7`, selected explicitly by
+full fingerprint) into a temporary GNUPGHOME wiped by an always-running
+cleanup step, asserts the imported shape (no usable primary secret,
+exactly one usable signing subkey), detach-signs both archives armored,
+and proves every signature against the public certificate before the
+bytes move on; the publish job then re-verifies the whole set on its
+own runner before anything uploads. Third, the attestation lane:
+`actions/attest-build-provenance` (SHA-pinned like every `uses:` in
+this tree) binds both release archives to the repository and workflow
+run through the GitHub OIDC identity, recording the attestation in the
+public transparency log — verifiable offline with `gh attestation
+verify`, so forging the release page also means forging the
+transparency entry. The publish job's permissions gain `contents:
+write`, `id-token: write` and `attestations: write`; every other job
+stays read-only, and no signing secret ever reaches them.
 
 **36. The For-All Proof Tier — the named laws become machine-checked
 theorems (night-netrunner-Z2).** Every test above the sampled tier is

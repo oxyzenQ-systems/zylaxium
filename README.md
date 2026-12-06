@@ -434,13 +434,19 @@ b3sum -c zylaxium-source-<TAG>.zip.b3sum
 python3 -c "import hashlib,sys; print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" zylaxium-source-<TAG>.zip
 ```
 
-The channel itself is bound twice (night-netrunner-Z1): the release
-workflow refuses to publish a tag that is not GPG-signed by the pinned
-release key (`git tag -v <TAG>` shows the good signature), and both
-archives carry a GitHub attestation recorded in the public
-transparency log:
+The channel itself is bound three ways: the release workflow refuses to
+publish a tag that is not GPG-signed by the pinned LTS release identity
+(`git tag -v <TAG>` shows the good signature, anchored at the master
+fingerprint `42A3798A67CAA831A6B3A9269877FF11433117A3`), every archive
+ships with a detached GPG signature made by the dedicated SIGN-CI
+signing subkey (`04A4E2E83F008DB5EDD3E3C8FE651912005874A7` — the
+signing job runs isolated, holds no build or publish rights, and never
+sees the build runner's material), and both archives carry a GitHub
+attestation recorded in the public transparency log:
 
 ```bash
+# verify the detached signature (after importing the LTS public key once)
+gpg --verify zylaxium-source-<TAG>.zip.asc zylaxium-source-<TAG>.zip
 # prove the archive was built by this repository's release workflow
 gh attestation verify zylaxium-build-<TAG>.zip --repo oxyzenQ/zylaxium
 ```

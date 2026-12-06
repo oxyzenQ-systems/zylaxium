@@ -4,7 +4,8 @@ skip = node_modules,reports,.svelte-kit,build,dist,deno.lock,package-lock.json,*
 # Indonesian locale false positives — valid Bahasa Indonesia words
 ignore-words-list =
   afterAll,
-  re-use
+  re-use,
+  fpr
 
 # Only check source files
 check-filenames = false

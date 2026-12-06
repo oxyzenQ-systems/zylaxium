@@ -41,7 +41,68 @@ git tag -s v<major>.<minor>.<patch> -m "v<major>.<minor>.<patch>"
 git push origin v<major>.<minor>.<patch>
 ```
 
-The workflow validates the tag format (`v<major>.<minor>.<patch>`, with an optional pre-release suffix like `-night.1`) and exact version match, verifies the tag's GPG signature against the pinned release key (`git tag -v`), builds a static archive, generates a commit-based changelog, records a GitHub attestation for both archives in the public transparency log, and publishes the GitHub Release with source + build artifacts.
+The workflow validates the tag format (`v<major>.<minor>.<patch>`, with an optional pre-release suffix like `-night.1`) and exact version match, verifies the tag's GPG signature against the pinned LTS release identity (`git tag -v` plus a primary-fingerprint pin), builds a static archive, generates a commit-based changelog, records a GitHub attestation for both archives in the public transparency log, and publishes the GitHub Release with source + build artifacts and their detached signatures.
+
+## The signing pipeline (BUILD to ISOLATED SIGNING to PUBLISH)
+
+The release lane splits into four jobs across three trust boundaries, so
+no single runner ever holds both the bytes and the signing material:
+
+1. `validate-tag` — the tag gate. Fails closed unless the tag carries a
+   good signature from the identity pinned at the master fingerprint
+   `42A3798A67CAA831A6B3A9269877FF11433117A3` (the oxyzenQ LTS key; the
+   master is certification-only, so tags are signed by one of its
+   signing subkeys). Read-only token.
+2. `build` — produces the two archives and their three-digest sidecar
+   set (SHA-512, BLAKE3, SHAKE256) and uploads them as the
+   `zylaxium-release-payload` artifact. It holds NO signing material and
+   a read-only token; a compromised build runner can produce bad bytes
+   but can never sign them as the owner.
+3. `sign` — the isolated signing job on its own ephemeral runner behind
+   the protected `release` GitHub environment. It is not a blind signer:
+   it re-validates the payload (tag-bound filenames, all three digest
+   lanes) BEFORE importing any secret, imports ONLY the SIGN-CI subkey
+   into a temporary `GNUPGHOME` (mktemp, 0700, wiped by an
+   always-running cleanup step), asserts the imported shape (no usable
+   primary secret, exactly one usable signing subkey, fingerprint equal
+   to `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`), detach-signs both
+   archives armored, and verifies every signature against the public
+   certificate (`Good signature` + the `VALIDSIG` status lines carrying
+   both the SIGN-CI fingerprint and the pinned primary). The only
+   readable secrets are `GPG_SUBKEY_SEC` and `GPG_SUBKEY_PW`, scoped to
+   this job.
+4. `publish` — holds the pipeline's only writable token
+   (`contents: write`, `id-token: write`, `attestations: write`) and
+   never touches signing secrets. It re-verifies the full release set
+   on its own runner (inventory, three digest lanes, both signatures),
+   attests the archives through the OIDC transparency log, and only
+   then uploads the draft release and un-drafts it.
+
+Residual risk, stated honestly: the digest sidecars are produced by the
+same build runner that produced the archives, so they prove
+byte-identity across the trust boundary, not code trustworthiness. The
+signed tag upstream is what binds the lane to the owner — the pipeline
+cannot even start without a tag signed by the pinned identity — and the
+attestation binds the published bytes to the repository and workflow
+run in the public transparency log.
+
+## Signing secrets (maintainer setup, manual on purpose)
+
+| Secret                   | Value                                                                                                                                                                                                                                      | Scope                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `GPG_SUBKEY_SEC`         | ASCII-armored export of the SIGN-CI subkey: `gpg --armor --export-secret-subkeys 04A4E2E83F008DB5EDD3E3C8FE651912005874A7!` (the `!` is mandatory — without it every usable subkey rides along and the shape assertion rejects the import) | the `release` environment, or repository-level |
+| `GPG_SUBKEY_PW`          | The SIGN-CI subkey passphrase                                                                                                                                                                                                              | the `release` environment, or repository-level |
+| `RELEASE_GPG_PUBLIC_KEY` | The armored PUBLIC key of the LTS identity (primary + subkeys) — public material; a plain repository variable works too                                                                                                                    | repository-wide                                |
+
+Store the two signing secrets as `release`-environment secrets when the
+environment supports it (Settings > Environments > release), so only the
+signing job can read them; repository secrets of the same names work as
+the fallback and environment secrets take precedence. The workflow
+never exposes them to the build or publish jobs, never logs them, and
+never writes them to an artifact, cache, or the workspace. The old
+names (`GPG_KEYSECRET`, `GPG_SIGNING_KEY`, `GPG_SIGNING_PASSPHRASE`)
+are retired — a stale secret under an old name is dead weight, the
+workflow cannot see it.
 
 ### 3.5 The release line and the tag order (the one-release-late gap)
 
@@ -93,13 +154,14 @@ git push origin main
 
 ## Artifacts
 
-| File                        | Contents                              |
-| --------------------------- | ------------------------------------- |
-| `zylaxium-source-{tag}.zip` | Full source, rebuild from scratch     |
-| `zylaxium-build-{tag}.zip`  | Pre-built static output, deploy ready |
-| `*.sha512sum`               | Integrity checksums (SHA-512)         |
-| `*.b3sum`                   | Integrity checksums (BLAKE3)          |
-| `*.shake256`                | Integrity checksums (SHAKE256)        |
+| File                        | Contents                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `zylaxium-source-{tag}.zip` | Full source, rebuild from scratch                                               |
+| `zylaxium-build-{tag}.zip`  | Pre-built static output, deploy ready                                           |
+| `*.sha512sum`               | Integrity checksums (SHA-512)                                                   |
+| `*.b3sum`                   | Integrity checksums (BLAKE3)                                                    |
+| `*.shake256`                | Integrity checksums (SHAKE256)                                                  |
+| `*.asc`                     | Detached ASCII-armored GPG signature of the archive, made by the SIGN-CI subkey |
 
 The source archive is a self-verifying tree: it ships the config
 dotfiles (`.prettierrc`, `.prettierignore`, `.gitignore`,
@@ -112,6 +174,26 @@ checkout, and a post-zip manifest gate reads the finished archive
 back and requires `package.json` and the verify-critical dotfiles at
 the archive root (the night-netrunner-1 fix for the v80.5.1 zip that
 failed `format:check` with 202 warnings as shipped).
+
+## Verify a release (the cryptographic lane)
+
+```bash
+# 1. the three digest lanes (transport integrity)
+sha512sum -c zylaxium-source-<TAG>.zip.sha512sum
+b3sum -c zylaxium-source-<TAG>.zip.b3sum
+
+# 2. the detached signature (authorship)
+gpg --import <the-armored-LTS-public-key>   # once, into your keyring
+gpg --verify zylaxium-source-<TAG>.zip.asc zylaxium-source-<TAG>.zip
+# expect: "Good signature" from the oxyzenQ identity. The signing key is
+# the SIGN-CI subkey with fingerprint
+# 04A4E2E83F008DB5EDD3E3C8FE651912005874A7, anchored to the LTS master
+# 42A3798A67CAA831A6B3A9269877FF11433117A3. A signature from any other
+# key is not a release of this repository.
+
+# 3. the channel binding (repository + workflow run, transparency log)
+gh attestation verify zylaxium-build-<TAG>.zip --repo oxyzenQ/zylaxium
+```
 
 ## Tag Format
 

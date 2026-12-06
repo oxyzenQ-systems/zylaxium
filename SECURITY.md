@@ -112,8 +112,13 @@ before reporting `status=verified`; the CI gates re-verify
 independently (the TypeScript gate, the Python RFC 8032 reference),
 the built artifact is scanned for plaintext leaks and D3 survival
 (`audit:artifact`), and the release channel refuses to publish a tag
-that is not GPG-signed by the pinned release key, with the archives
-additionally bound to the repository through GitHub attestations.
+that is not GPG-signed by the pinned LTS release identity, with the
+archives signed by a dedicated SIGN-CI subkey inside an isolated
+signing job (that job holds the only copies of `GPG_SUBKEY_SEC` /
+`GPG_SUBKEY_PW`, re-validates the payload before importing any secret,
+and re-verifies its own signatures before the bytes move on), and the
+archives additionally bound to the repository through GitHub
+attestations.
 This is provenance marking and tamper evidence, not DRM.
 
 ### Argon2id (Primary KDF)

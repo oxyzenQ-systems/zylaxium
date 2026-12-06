@@ -9,19 +9,47 @@ on:
     tags:
       - 'v*'
 
+# Least privilege: the workflow default is read-only. Only the publish
+# job widens its token, and no signing material ever reaches it. The
+# trigger is a protected-surface tag push only - never pull_request_target
+# - so forked or untrusted code can never walk this pipeline, and the
+# signing secrets can never be exposed to a PR context.
 permissions:
-  # night-netrunner-Z1 (C3): attestations need the OIDC identity. The
-  # contents: write grant stays (release creation); the attestation
-  # flow is the only additional capability this workflow gains.
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
+
+concurrency:
+  # One release lane per ref: a second run for the same tag queues
+  # instead of racing two draft releases against each other.
+  # cancel-in-progress stays false on purpose - a release is never
+  # cancelled, it is waited out.
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   NODE_VERSION: 26
   VERCEL_NODE_RUNTIME: nodejs26.x
+  # The LTS trust anchor (the oxyzenQ GPG identity): the master key is
+  # certification-only ([C]), so every live signature comes from a
+  # subkey and the identity is pinned at the primary fingerprint. Every
+  # verify step below fails closed unless the imported public key
+  # carries exactly this identity - a rotated or foreign key is a red
+  # lane, never a warning.
+  RELEASE_GPG_PRIMARY_FPR: 42A3798A67CAA831A6B3A9269877FF11433117A3
+  # The SIGN-CI subkey (Ed25519, [S], expires 2029-12-05) is the only
+  # signing secret the CI lane may use. The pin is the FULL fingerprint,
+  # and signing selects it explicitly with the "!"/--local-user form:
+  # no key discovery by awk, no "whatever imported" selection, no
+  # fallback to another subkey. Its private export and passphrase live
+  # in GPG_SUBKEY_SEC / GPG_SUBKEY_PW and are read by the signing job
+  # alone - never by build, never by publish, never at workflow level.
+  RELEASE_GPG_SIGNING_SUBKEY_FPR: 04A4E2E83F008DB5EDD3E3C8FE651912005874A7
 
 jobs:
+  # ─────────────────────────────────────────────────────────────────────
+  # Stage 1: the tag gate. A tag ref is attacker-influenced input; the
+  # release lane refuses to move until the tag carries a good signature
+  # from the pinned LTS identity and the tag name matches package.json.
+  # ─────────────────────────────────────────────────────────────────────
   validate-tag:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -81,24 +109,25 @@ jobs:
             exit 1
           fi
 
-      # night-netrunner-Z1 (C3): the tag-signing contract. The depth
-      # matrix inside the artifact names the owner's Ed25519 publisher
-      # key, but the release channel itself was only as trustworthy as
-      # the account pushing the tag: a MITM on the release page (or a
-      # hijacked session) could re-cut archives and re-cut sidecars,
-      # because every digest sidecar is regenerable by whoever holds
-      # the bytes. A GPG-signed tag is the unforgeable binding: the
+      # The tag-signing contract (night-netrunner-Z1, LTS-updated): the
+      # depth matrix inside the artifact names the publisher key, but the
+      # release channel itself was only as trustworthy as the account
+      # pushing the tag. A GPG-signed tag is the unforgeable binding: the
       # workflow refuses to publish when the tag ref does not carry a
-      # good signature from the pinned key, so the anchor the artifact
-      # claims and the channel that ships it verify under the same
-      # discipline. Verification needs the owner's public key, which
-      # is public material by definition - carried as a repository
-      # secret (the owner's placement; the secret namespace is also
-      # the natural home once the same key pair later signs artifacts)
-      # with the plain repository variable accepted as the fallback,
-      # so either tab works and rotation is a settings change plus a
-      # workflow edit, both auditable.
-      - name: Verify the tag is signed by the release key
+      # good signature from the pinned release identity, so the anchor
+      # the artifact claims and the channel that ships it verify under
+      # the same discipline. Since the LTS key rotation the pinned
+      # identity is the oxyzenQ master fingerprint above: the imported
+      # public key must carry exactly that primary fingerprint - a key
+      # swap under the same secret name is detected, not trusted.
+      # Verification needs the public key, which is public material by
+      # definition - carried as a repository secret (the owner's
+      # placement; the secret namespace is also the natural home once
+      # the same identity signs artifacts) with the plain repository
+      # variable accepted as the fallback, so either tab works and
+      # rotation is a settings change plus a workflow edit, both
+      # auditable.
+      - name: Verify the tag is signed by the pinned release identity
         shell: bash
         env:
           TAG: ${{ steps.tag.outputs.TAG_NAME }}
@@ -107,13 +136,23 @@ jobs:
           set -euo pipefail
           if [ -z "${RELEASE_GPG_PUBLIC_KEY}" ]; then
             echo "::error::RELEASE_GPG_PUBLIC_KEY is not set (repository secret or variable)."
-            echo "::error::Set it to the armored public key of the release signing identity."
+            echo "::error::Set it to the armored public key of the LTS release identity (the oxyzenQ master + subkeys)."
             echo "::error::Until then this workflow cannot prove tag provenance and must fail closed."
             exit 1
           fi
           echo "${RELEASE_GPG_PUBLIC_KEY}" | gpg --batch --import
-          KEY_FPR="$(gpg --list-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
-          echo "verifying ${TAG} against ${KEY_FPR}"
+          # The identity pin: the first fingerprint under the imported
+          # key is the primary. Anything but the pinned LTS master is a
+          # hard failure - the trust anchor never moves silently.
+          PRIMARY_FPR="$(gpg --list-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')"
+          if [ "$PRIMARY_FPR" != "${RELEASE_GPG_PRIMARY_FPR}" ]; then
+            echo "::error::imported release key carries primary fingerprint ${PRIMARY_FPR},"
+            echo "::error::but the workflow pins ${RELEASE_GPG_PRIMARY_FPR}."
+            echo "::error::Refusing to verify the tag against a foreign identity. Update RELEASE_GPG_PUBLIC_KEY"
+            echo "::error::to the LTS public key (or consciously move the pin in this workflow) - never both stale."
+            exit 1
+          fi
+          echo "verifying ${TAG} against primary ${PRIMARY_FPR}"
           # --verify on the tag ref: exits non-zero on a missing,
           # broken, or foreign signature. The good-signature grep is
           # the belt-and-braces form: gpg exit codes alone do not
@@ -127,20 +166,25 @@ jobs:
             echo "::error::no Good signature line for ${TAG} under the imported release key"
             exit 1
           fi
-          echo "tag ${TAG} carries a good signature from the pinned release key"
+          echo "tag ${TAG} carries a good signature from the pinned release identity"
 
-  release:
+  # ─────────────────────────────────────────────────────────────────────
+  # Stage 2: BUILD. Produces the two archives and their three-digest
+  # sidecar set, asserts the inventory, and hands the payload forward
+  # as a workflow artifact. The build runner holds NO signing material
+  # - not the subkey export, not the passphrase - and its token is
+  # read-only. A compromised build runner can produce bad bytes, but it
+  # can never sign them as the owner.
+  # ─────────────────────────────────────────────────────────────────────
+  build:
     needs: validate-tag
     runs-on: ubuntu-26.04
-    # Static build plus archive creation and release upload take ~5-8 min.
+    # Static build plus archive creation take ~5-8 min.
     timeout-minutes: 10
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
-        with:
-          fetch-depth: 0
-          fetch-tags: true
 
       - name: Get tag name
         id: tag
@@ -407,10 +451,9 @@ jobs:
 
       # night-netrunner-1: the asset inventory tripwire, the zelynic
       # shape - every archive must carry all three digest sidecars
-      # (sha512sum, b3sum, shake256) before the release is created.
-      # A missing sibling is a red pipeline with the precise file
-      # named, never a silently asset-less release (fail_on_unmatched
-      # below guards the upload; this guard names the gap earlier).
+      # (sha512sum, b3sum, shake256) before the payload leaves this
+      # runner. A missing sibling is a red pipeline with the precise
+      # file named, never a silently asset-less release.
       - name: Assert release asset inventory
         env:
           TAG: ${{ steps.tag.outputs.TAG_NAME }}
@@ -436,6 +479,418 @@ jobs:
           fi
           echo "asset inventory verified: 2 archives, 6 checksum sidecars"
 
+      # The hand-off to the trust boundary: one artifact, the exact
+      # eight files the pipeline owns. upload-artifact fetches are
+      # scoped to a single workflow run, so the signing job below can
+      # only ever read the payload THIS run produced - a stale or
+      # foreign artifact is unreachable by construction.
+      - name: Upload the release payload for the signing stage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, SHA pin
+        with:
+          name: zylaxium-release-payload
+          path: |
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
+            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
+            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
+          if-no-files-found: error
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────────────────
+  # Stage 3: ISOLATED SIGNING. A separate ephemeral runner behind the
+  # protected "release" environment. This is the only job in the
+  # pipeline that can read GPG_SUBKEY_SEC / GPG_SUBKEY_PW - never the
+  # build job, never the publish job, never at workflow level, so a PR
+  # context or a compromised build/publish runner can never touch the
+  # signing material. The job is not a blind signer: it re-verifies the
+  # payload against its own digest sidecars, binds the filenames to the
+  # triggering tag, imports ONLY the SIGN-CI subkey into a temporary
+  # GNUPGHOME (mktemp, 0700, wiped at the end), selects the key by the
+  # pinned full fingerprint, produces detached armored signatures, and
+  # proves every signature against the public certificate before the
+  # bytes may move on.
+  # Residual risk, stated honestly: the digest sidecars are produced by
+  # the same build runner that produced the archives, so they prove
+  # byte-identity across the trust boundary, not code trustworthiness.
+  # The tag gate upstream is what binds the lane to the owner: nobody
+  # can start this pipeline without a tag signed by the pinned identity.
+  # The GitHub attestation in the publish stage adds the OIDC/transparency
+  # log binding on top. The residual risk is therefore a compromised
+  # BUILD runner smuggling malicious bytes past a legitimate tag - the
+  # same residual every digest-and-sign release pipeline carries.
+  # ─────────────────────────────────────────────────────────────────────
+  sign:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    # The environment gates the secrets: configure it repo-side
+    # (Settings > Environments > release) with protection rules and,
+    # optionally, environment-scoped GPG_SUBKEY_SEC / GPG_SUBKEY_PW -
+    # repository secrets of the same names work too, and the
+    # environment secrets take precedence when both exist. Either
+    # placement keeps the two signing secrets unreadable everywhere
+    # but this job.
+    environment: release
+    permissions:
+      contents: read
+
+    steps:
+      - name: Download the release payload from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2, SHA pin
+        with:
+          name: zylaxium-release-payload
+          path: payload
+
+      # b3sum for the payload check below. The AXP1 mirror pick ran in
+      # the build job where the repo tree exists; this job installs the
+      # digest tool from the runner default lane - if it cannot, the
+      # job fails closed here, never silently.
+      - name: Install b3sum (the BLAKE3 digest tool)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q b3sum || cargo install b3sum --locked
+          b3sum --version
+
+      # The not-a-blind-signer gate: before any secret is imported, the
+      # job proves the payload is internally consistent and belongs to
+      # the tag that started this run. Filenames carry the tag; the
+      # sidecars carry the digests; both must agree, all three lanes.
+      - name: Validate the payload before any secret is imported
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          BROKEN=0
+          # Ref-to-payload binding: the artifacts must be named for
+          # THIS tag, not for some other release's bytes.
+          for kind in source build; do
+            for f in "payload/zylaxium-${kind}-${TAG}.zip" \
+                     "payload/zylaxium-${kind}-${TAG}.zip.sha512sum" \
+                     "payload/zylaxium-${kind}-${TAG}.zip.b3sum" \
+                     "payload/zylaxium-${kind}-${TAG}.zip.shake256"; do
+              if [ ! -f "${f}" ]; then
+                echo "::error::Missing ${f} (payload does not match tag ${TAG})"
+                BROKEN=1
+              fi
+            done
+          done
+          if [ -n "$(find payload -maxdepth 1 -type f ! -name "zylaxium-source-${TAG}.*" ! -name "zylaxium-build-${TAG}.*" -print -quit)" ]; then
+            echo "::error::Payload carries files outside the ${TAG} release set:"
+            find payload -maxdepth 1 -type f ! -name "zylaxium-source-${TAG}.*" ! -name "zylaxium-build-${TAG}.*" -print
+            BROKEN=1
+          fi
+          if [ "${BROKEN}" -ne 0 ]; then
+            exit 1
+          fi
+          cd payload
+          # The three digest lanes, exactly as build produced them.
+          sha512sum -c ./*.sha512sum
+          b3sum -c ./*.b3sum || {
+            echo "::error::BLAKE3 lane failed - b3sum missing or payload tampered" >&2
+            exit 1
+          }
+          for kind in source build; do
+            EXPECTED="$(cut -d' ' -f1 "zylaxium-${kind}-${TAG}.zip.shake256")"
+            ACTUAL="$(python3 -c "
+            import hashlib
+            data = open('zylaxium-${kind}-${TAG}.zip', 'rb').read()
+            print(hashlib.shake_256(data).hexdigest(64))
+            ")"
+            if [ "${EXPECTED}" != "${ACTUAL}" ]; then
+              echo "::error::SHAKE256 lane failed for zylaxium-${kind}-${TAG}.zip"
+              exit 1
+            fi
+          done
+          echo "payload validated: tag-bound filenames + three digest lanes over both archives"
+
+      # The secret import. Only the SIGN-CI subkey export enters this
+      # runner, and it lands in a temporary GNUPGHOME outside the
+      # workspace (mktemp, 0700) - never in the repo, never in an
+      # artifact, never in the workspace tree the uploads read from.
+      # The shape check is the acceptance proof: no usable primary
+      # secret (the master stays offline), exactly one usable signing
+      # subkey, and its fingerprint equals the pinned SIGN-CI value -
+      # the wrong export fails here, before anything is signed.
+      - name: Import the SIGN-CI subkey into a temporary GPG home
+        env:
+          GPG_SUBKEY_SEC: ${{ secrets.GPG_SUBKEY_SEC }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GPG_SUBKEY_SEC}" ]; then
+            echo "::error::GPG_SUBKEY_SEC is not set on the release environment."
+            echo "::error::Set it to the armored export of the SIGN-CI signing subkey"
+            echo "::error::(gpg --armor --export-secret-subkeys ${RELEASE_GPG_SIGNING_SUBKEY_FPR}!)."
+            echo "::error::Signing cannot run without it and the lane must fail closed."
+            exit 1
+          fi
+          SIGN_GNUPGHOME="$(mktemp -d)"
+          chmod 700 "${SIGN_GNUPGHOME}"
+          echo "SIGN_GNUPGHOME=${SIGN_GNUPGHOME}" >> "$GITHUB_ENV"
+          printf '%s' "${GPG_SUBKEY_SEC}" \
+            | GNUPGHOME="${SIGN_GNUPGHOME}" gpg --batch --import
+          # Shape assertions over the imported secret material.
+          # A subkey-only export shows the primary as a stub record
+          # with the "#" marker (no usable secret) and the carried
+          # subkey as a usable record. The "#" / presence marker is a
+          # standalone colon field on gpg 2.x - the record type stays
+          # "sec" even for the stub - so the scan walks every field of
+          # the record instead of trusting the record-type suffix. The
+          # fingerprint of a usable subkey is the "fpr:" colon record
+          # that follows its "ssb:" key record.
+          SEC_USABLE="$(GNUPGHOME="${SIGN_GNUPGHOME}" gpg --list-secret-keys --with-colons \
+            | awk -F: '/^sec/ { stub=0; for (i=2; i<=NF; i++) if ($i == "#") { stub=1 } if (!stub) print $5 }' \
+            | grep -c . || true)"
+          if [ "${SEC_USABLE}" -ne 0 ]; then
+            echo "::error::the import carries a usable PRIMARY secret (${SEC_USABLE} found)"
+            echo "::error::only the SIGN-CI subkey export belongs here - the master stays offline"
+            exit 1
+          fi
+          SSB_FPRS="$(GNUPGHOME="${SIGN_GNUPGHOME}" gpg --list-secret-keys --with-colons \
+            | awk -F: '/^ssb/ { stub=0; for (i=2; i<=NF; i++) if ($i == "#") { stub=1 } usable=(!stub); next } /^fpr/ { if (usable) { print $10 } usable=0 }')"
+          SSB_COUNT="$(printf '%s\n' "${SSB_FPRS}" | grep -c . || true)"
+          if [ "${SSB_COUNT}" -ne 1 ]; then
+            echo "::error::expected exactly 1 usable signing subkey, found ${SSB_COUNT}"
+            printf '%s\n' "${SSB_FPRS}" | sed 's/^/  /'
+            exit 1
+          fi
+          if [ "${SSB_FPRS}" != "${RELEASE_GPG_SIGNING_SUBKEY_FPR}" ]; then
+            echo "::error::imported signing subkey is ${SSB_FPRS},"
+            echo "::error::but this pipeline pins ${RELEASE_GPG_SIGNING_SUBKEY_FPR} (SIGN-CI)."
+            echo "::error::A foreign or stale subkey is never signed with - fail closed."
+            exit 1
+          fi
+          echo "SIGN-CI subkey imported: ${SSB_FPRS} (primary secret absent, shape verified)"
+
+      # Detached armored signatures over both archives. The passphrase
+      # stays step-scoped (the night-lts-9 lesson: it never transits
+      # GITHUB_ENV, so it cannot leak into later steps of this job),
+      # arrives via --passphrase-fd 0 - never a command line - and the
+      # signer is selected explicitly by the pinned fingerprint with
+      # the "!" suffix, which forces exactly that subkey.
+      - name: Detach-sign the release archives with SIGN-CI
+        env:
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
+          GNUPGHOME: ${{ env.SIGN_GNUPGHOME }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for kind in source build; do
+            ARCHIVE="payload/zylaxium-${kind}-${TAG}.zip"
+            echo "  signing ${ARCHIVE}"
+            printf '%s' "${GPG_SUBKEY_PW}" | gpg --batch --yes --detach-sign --armor \
+              --local-user "${RELEASE_GPG_SIGNING_SUBKEY_FPR}!" \
+              --pinentry-mode loopback \
+              --passphrase-fd 0 \
+              --output "${ARCHIVE}.asc" "${ARCHIVE}"
+          done
+          # Coverage tripwire: every archive gets exactly one signature.
+          ARCHIVES="$(find payload -name 'zylaxium-*.zip' | wc -l)"
+          SIGS="$(find payload -name 'zylaxium-*.zip.asc' | wc -l)"
+          if [ "${ARCHIVES}" -ne 2 ] || [ "${SIGS}" -ne 2 ]; then
+            echo "::error::signature coverage broken: ${ARCHIVES} archives, ${SIGS} signatures"
+            exit 1
+          fi
+          echo "detached signatures written: ${SIGS}"
+
+      # The postcondition proof, against the public certificate only:
+      # the public key imports into a SECOND temporary home, and every
+      # signature must show a Good signature line AND a VALIDSIG status
+      # carrying the SIGN-CI fingerprint (field 1) with the pinned
+      # primary identity (the VALIDSIG tail). A signature from any
+      # other key - or over any other bytes - is a red lane.
+      - name: Verify every signature against the public certificate
+        env:
+          RELEASE_GPG_PUBLIC_KEY: ${{ secrets.RELEASE_GPG_PUBLIC_KEY || vars.RELEASE_GPG_PUBLIC_KEY }}
+          VERIFY_HOME: ${{ env.SIGN_GNUPGHOME }}-verify
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_GPG_PUBLIC_KEY}" ]; then
+            echo "::error::RELEASE_GPG_PUBLIC_KEY is not set (repository secret or variable)."
+            echo "::error::The signing lane cannot prove its own signatures and must fail closed."
+            exit 1
+          fi
+          mkdir -p "${VERIFY_HOME}" && chmod 700 "${VERIFY_HOME}"
+          echo "${RELEASE_GPG_PUBLIC_KEY}" | GNUPGHOME="${VERIFY_HOME}" gpg --batch --import
+          PRIMARY_FPR="$(GNUPGHOME="${VERIFY_HOME}" gpg --list-keys --with-colons \
+            | awk -F: '/^fpr/{print $10; exit}')"
+          if [ "${PRIMARY_FPR}" != "${RELEASE_GPG_PRIMARY_FPR}" ]; then
+            echo "::error::verification key carries primary ${PRIMARY_FPR}, pinned is ${RELEASE_GPG_PRIMARY_FPR}"
+            exit 1
+          fi
+          for kind in source build; do
+            ARCHIVE="payload/zylaxium-${kind}-${TAG}.zip"
+            echo "  verifying ${ARCHIVE}.asc"
+            GNUPGHOME="${VERIFY_HOME}" gpg --batch --status-fd 1 \
+              --verify "${ARCHIVE}.asc" "${ARCHIVE}" > /tmp/verify-${kind}.log 2>&1 \
+              || {
+                cat /tmp/verify-${kind}.log >&2
+                echo "::error::signature verification failed for ${ARCHIVE}"
+                exit 1
+              }
+            grep -q "Good signature" /tmp/verify-${kind}.log \
+              || { echo "::error::no Good signature for ${ARCHIVE}"; exit 1; }
+            grep -q "\[GNUPG:\] VALIDSIG ${RELEASE_GPG_SIGNING_SUBKEY_FPR} " /tmp/verify-${kind}.log \
+              || { echo "::error::VALIDSIG does not carry the SIGN-CI fingerprint for ${ARCHIVE}"; exit 1; }
+            grep -q "\[GNUPG:\] VALIDSIG .* ${RELEASE_GPG_PRIMARY_FPR}" /tmp/verify-${kind}.log \
+              || { echo "::error::VALIDSIG does not anchor to the pinned primary for ${ARCHIVE}"; exit 1; }
+          done
+          echo "--- all signatures verified (SIGN-CI over the pinned primary identity) ---"
+
+      - name: Upload the detached signatures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, SHA pin
+        with:
+          name: zylaxium-release-signatures
+          path: |
+            payload/zylaxium-source-${{ github.ref_name }}.zip.asc
+            payload/zylaxium-build-${{ github.ref_name }}.zip.asc
+          if-no-files-found: error
+          retention-days: 7
+
+      # Cleanup is unconditional: the temporary GPG homes carry the
+      # imported signing material, so they die here whether the lane
+      # is green or red. The runner is ephemeral anyway - the wipe is
+      # the belt to the runner's braces.
+      - name: Wipe the temporary GPG homes
+        if: always()
+        run: |
+          rm -rf "${SIGN_GNUPGHOME:-/tmp/none}" "${SIGN_GNUPGHOME:-/tmp/none}-verify"
+          echo "temporary GPG homes wiped"
+
+  # ─────────────────────────────────────────────────────────────────────
+  # Stage 4: PUBLISH. Holds the only writable token of the pipeline,
+  # never touches a signing secret, and refuses to publish anything it
+  # has not itself re-verified: full inventory, three digest lanes, and
+  # every detached signature against the public certificate. Then the
+  # OIDC attestation binds the exact published bytes to the repository
+  # and workflow run in the public transparency log.
+  # ─────────────────────────────────────────────────────────────────────
+  publish:
+    # validate-tag is listed explicitly (not just transitively) because
+    # the prerelease flag rides on its output.
+    needs: [validate-tag, build, sign]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Download the release payload
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2, SHA pin
+        with:
+          name: zylaxium-release-payload
+          path: payload
+
+      # The signatures land in a sibling directory and are merged into
+      # the payload directory by an explicit move - no cross-artifact
+      # merge action input to depend on, one flat directory is what
+      # every later step and the release upload read.
+      - name: Download the detached signatures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2, SHA pin
+        with:
+          name: zylaxium-release-signatures
+          path: signatures
+
+      - name: Merge the signatures into the payload directory
+        run: |
+          set -euo pipefail
+          mv signatures/*.asc payload/
+          rmdir signatures
+          ls -la payload/
+
+      - name: Install b3sum (the BLAKE3 digest tool)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q b3sum || cargo install b3sum --locked
+          b3sum --version
+
+      # The publish-side fail-closed gate (the acceptance contract):
+      # nothing reaches the release page unless THIS job could prove
+      # the full inventory, all three digest lanes, and every detached
+      # signature - all over again, on its own runner, against the
+      # public certificate. The verification GNUPGHOME is temporary and
+      # wiped by the EXIT trap; it holds public material only.
+      - name: Re-verify the full release set before publishing
+        env:
+          RELEASE_GPG_PUBLIC_KEY: ${{ secrets.RELEASE_GPG_PUBLIC_KEY || vars.RELEASE_GPG_PUBLIC_KEY }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_GPG_PUBLIC_KEY}" ]; then
+            echo "::error::RELEASE_GPG_PUBLIC_KEY is not set (repository secret or variable)."
+            echo "::error::Publish cannot prove signatures and must fail closed."
+            exit 1
+          fi
+          BROKEN=0
+          for kind in source build; do
+            for f in "payload/zylaxium-${kind}-${TAG}.zip" \
+                     "payload/zylaxium-${kind}-${TAG}.zip.sha512sum" \
+                     "payload/zylaxium-${kind}-${TAG}.zip.b3sum" \
+                     "payload/zylaxium-${kind}-${TAG}.zip.shake256" \
+                     "payload/zylaxium-${kind}-${TAG}.zip.asc"; do
+              if [ ! -f "${f}" ]; then
+                echo "::error::Missing ${f}"
+                BROKEN=1
+              fi
+            done
+          done
+          if [ "${BROKEN}" -ne 0 ]; then
+            exit 1
+          fi
+          cd payload
+          sha512sum -c ./*.sha512sum
+          b3sum -c ./*.b3sum || {
+            echo "::error::BLAKE3 lane failed - b3sum missing or payload tampered" >&2
+            exit 1
+          }
+          for kind in source build; do
+            EXPECTED="$(cut -d' ' -f1 "zylaxium-${kind}-${TAG}.zip.shake256")"
+            ACTUAL="$(python3 -c "
+            import hashlib
+            data = open('zylaxium-${kind}-${TAG}.zip', 'rb').read()
+            print(hashlib.shake_256(data).hexdigest(64))
+            ")"
+            if [ "${EXPECTED}" != "${ACTUAL}" ]; then
+              echo "::error::SHAKE256 lane failed for zylaxium-${kind}-${TAG}.zip"
+              exit 1
+            fi
+          done
+          VERIFY_HOME="$(mktemp -d)"
+          chmod 700 "${VERIFY_HOME}"
+          cleanup() { rm -rf "${VERIFY_HOME}"; }
+          trap cleanup EXIT
+          echo "${RELEASE_GPG_PUBLIC_KEY}" | GNUPGHOME="${VERIFY_HOME}" gpg --batch --import
+          PRIMARY_FPR="$(GNUPGHOME="${VERIFY_HOME}" gpg --list-keys --with-colons \
+            | awk -F: '/^fpr/{print $10; exit}')"
+          if [ "${PRIMARY_FPR}" != "${RELEASE_GPG_PRIMARY_FPR}" ]; then
+            echo "::error::verification key carries primary ${PRIMARY_FPR}, pinned is ${RELEASE_GPG_PRIMARY_FPR}"
+            exit 1
+          fi
+          for kind in source build; do
+            ARCHIVE="zylaxium-${kind}-${TAG}.zip"
+            echo "  verifying ${ARCHIVE}.asc"
+            GNUPGHOME="${VERIFY_HOME}" gpg --batch --status-fd 1 \
+              --verify "${ARCHIVE}.asc" "${ARCHIVE}" > /tmp/publish-verify-${kind}.log 2>&1 \
+              || {
+                cat /tmp/publish-verify-${kind}.log >&2
+                echo "::error::signature verification failed for ${ARCHIVE}"
+                exit 1
+              }
+            grep -q "Good signature" /tmp/publish-verify-${kind}.log \
+              || { echo "::error::no Good signature for ${ARCHIVE}"; exit 1; }
+            grep -q "\[GNUPG:\] VALIDSIG ${RELEASE_GPG_SIGNING_SUBKEY_FPR} " /tmp/publish-verify-${kind}.log \
+              || { echo "::error::VALIDSIG does not carry the SIGN-CI fingerprint for ${ARCHIVE}"; exit 1; }
+            grep -q "\[GNUPG:\] VALIDSIG .* ${RELEASE_GPG_PRIMARY_FPR}" /tmp/publish-verify-${kind}.log \
+              || { echo "::error::VALIDSIG does not anchor to the pinned primary for ${ARCHIVE}"; exit 1; }
+          done
+          echo "publish gate green: 10-file inventory, three digest lanes, two verified signatures"
+
       # night-netrunner-Z1 (C3): the SLSA-shaped attestation lane.
       # Checksum sidecars prove transport integrity but are regenerable
       # by whoever holds the bytes; the GitHub attestation binds each
@@ -446,20 +901,22 @@ jobs:
       # (api.github.com/repos/oxyzenQ/zylaxium/attestations) and is
       # verifiable offline with gh attestation verify - the MITM on the
       # release page now has to also forge the transparency log entry.
+      # It runs here, on the exact bytes that just passed the publish
+      # gate, so the attested set IS the published set.
       - name: Attest the release archives
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2, SHA pin
         with:
           # The two archives are the release payload; the digest
           # sidecars are derived material covered transitively.
           subject-path: |
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip
-            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip
+            payload/zylaxium-source-${{ github.ref_name }}.zip
+            payload/zylaxium-build-${{ github.ref_name }}.zip
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5, SHA pin
         with:
-          tag_name: ${{ steps.tag.outputs.TAG_NAME }}
-          name: ${{ steps.tag.outputs.TAG_NAME }}
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
           # night-simple-1: the release page notes are GitHub's native
           # auto-generated notes - the same "What's Changed" list every
           # GitHub project renders, produced by the platform from the
@@ -469,14 +926,16 @@ jobs:
           # attestation contracts below are untouched.
           generate_release_notes: true
           files: |
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
-            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip
-            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
-            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
-            zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
+            payload/zylaxium-source-${{ github.ref_name }}.zip
+            payload/zylaxium-source-${{ github.ref_name }}.zip.sha512sum
+            payload/zylaxium-source-${{ github.ref_name }}.zip.b3sum
+            payload/zylaxium-source-${{ github.ref_name }}.zip.shake256
+            payload/zylaxium-source-${{ github.ref_name }}.zip.asc
+            payload/zylaxium-build-${{ github.ref_name }}.zip
+            payload/zylaxium-build-${{ github.ref_name }}.zip.sha512sum
+            payload/zylaxium-build-${{ github.ref_name }}.zip.b3sum
+            payload/zylaxium-build-${{ github.ref_name }}.zip.shake256
+            payload/zylaxium-build-${{ github.ref_name }}.zip.asc
           # An unmatched file name fails the release instead of logging
           # the "does not match any files" warning that would publish an
           # asset-less release silently.
@@ -507,7 +966,7 @@ jobs:
       - name: Publish Release (un-draft)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.tag.outputs.TAG_NAME }}
+          TAG: ${{ github.ref_name }}
           IS_PRERELEASE: ${{ needs.validate-tag.outputs.prerelease }}
         run: |
           set -euo pipefail
