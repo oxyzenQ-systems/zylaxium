@@ -17,8 +17,12 @@ const KNOWN_SEVERITIES = new Set(['critical', 'high', 'moderate', 'low']);
 // CI/GITHUB_ACTIONS=true, under which deno may style even piped output,
 // and log transport may re-encode the escapes. The parser must judge the
 // report text only, never the styling bytes around it; anything left
-// unparseable after the strip still fails closed below.
+// unparseable after the strip still fails closed below. Matching control
+// bytes is the entire purpose of these two patterns, so the
+// no-control-regex guard is waived here on purpose.
+// eslint-disable-next-line no-control-regex
 const ANSI_PATTERN = /\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07|\x1b/g;
+// eslint-disable-next-line no-control-regex
 const CONTROL_PATTERN = /[\x00-\x08\x0B-\x1F\x7F]/g;
 
 export function parseDenoAudit(rawOutput: string): Advisory[] {
