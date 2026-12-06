@@ -60,6 +60,12 @@
 	} from '#lib/stores/pwa-update.ts';
 	import { t as _t, localeVersion } from '#lib/i18n/index.ts';
 	import { warnDevOnce } from '#lib/utils/warn-dev.ts';
+	// night-res-1: preload the two variable fonts from the SSR head. Both
+	// faces cover the whole app, so the browser can start their download
+	// with the HTML instead of waiting for the CSS to be parsed (the old
+	// waterfall that fed the field CLS via a late font swap).
+	import interFontUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+	import monoFontUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 	let _rv = $derived($localeVersion);
 	function t(key: string): string {
 		void _rv;
@@ -287,6 +293,10 @@
 </script>
 
 <svelte:head>
+	<!-- Font preloads must repeat the crossorigin anonymous mode the CSS
+             fetch uses, or the browser downloads each face twice. -->
+	<link rel="preload" href={interFontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
+	<link rel="preload" href={monoFontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
 	{#if canonicalUrl}
 		<link rel="canonical" href={canonicalUrl} />
 		<meta property="og:url" content={canonicalUrl} />
