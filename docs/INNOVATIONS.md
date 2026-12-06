@@ -192,10 +192,13 @@ centuries down to seconds, with 365.25-day years and 30.44-day months
 **11. The Throttled Update Check — the privacy posture applied to
 itself.** `src/lib/stores/pwa-update.ts` (`AUTO_UPDATE_CHECK_INTERVAL_MS`
 = 12 hours) and `src/routes/+layout.svelte`: the automatic update
-check (two unauthenticated GitHub GETs, no payload, no health data)
-runs at most once every 12 hours per device via
-`shouldRunAutoUpdateCheck` and the `bmi.updateCheckAt` key in
-localStorage. A failed or offline attempt is not recorded, so the next
+check (one same-origin GET to the edge-cached `/api/upstream-check`
+endpoint, no payload, no health data - the two GitHub upstream reads
+happen server-side since night-res-1, so the page never contacts
+raw.githubusercontent.com or the per-IP rate-limited api.github.com
+that used to answer 403 on shared egress) runs at most once every 12
+hours per device via `shouldRunAutoUpdateCheck` and the
+`bmi.updateCheckAt` key in localStorage. A failed or offline attempt is not recorded, so the next
 load retries instead of blinding the check; manual checks in About and
 service-worker confirmations never throttle. Commit comparison is
 exact normalized equality only — `commitsMatch()` refuses prefix
