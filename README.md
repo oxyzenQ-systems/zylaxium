@@ -39,7 +39,7 @@
 > doc, open a PR — the docs themselves say the source is the truth.
 
 <p align="center">
-  <a href="https://opencollective.com/oxyzenQ">
+  <a href="https://opencollective.com/oxyzenQ-systems">
     <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
 </p>
@@ -485,13 +485,13 @@ zylaxium is built and maintained independently by
 your own application, or saved you development time, consider
 supporting future maintenance:
 
-[![Support zylaxium on Open Collective](https://img.shields.io/badge/Open%20Collective-donate-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827)](https://opencollective.com/oxyzenQ)
+[![Support zylaxium on Open Collective](https://img.shields.io/badge/Open%20Collective-donate-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827)](https://opencollective.com/oxyzenQ-systems)
 
 _Support is completely optional, and the project will forever remain open-source._
 
 ### Public funding policy (final)
 
-- **Open Collective** ([opencollective.com/oxyzenQ](https://opencollective.com/oxyzenQ)) is the **only** public
+- **Open Collective** ([opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems)) is the **only** public
   financial-support channel for this project.
 - **No public cryptocurrency address exists for this project.** Any crypto
   address you may have seen published for this project in the past — for donations or

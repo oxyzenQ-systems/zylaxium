@@ -119,7 +119,7 @@ the gatekeeper — with these differences in legal scope:
 ## Payment
 
 - **Card payments:** the owner's Open Collective page —
-  [opencollective.com/oxyzenQ](https://opencollective.com/oxyzenQ) — for Professional and
+  [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems) — for Professional and
   Business tiers.
 - **Enterprise Internal and White-Label / OEM:** invoiced under a signed
   agreement (bank transfer). Contact channels live in
