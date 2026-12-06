@@ -21,7 +21,7 @@ Identity: **AXP1-ZnQ** stands for **Architect's eXecution Protocol 1**
   sentinel; night-learning-into-darkness-1 adds the protocol's second
   half, the address catalog, documented here). The protocol now runs two
   halves on the same Sunday 10:00 WIB anchor: the defense verdict
-  (`.github/workflows/axp1-znq.yml`, `bun run audit:axp1-znq`) that
+  (`.github/workflows/axp1-znq.yml`, `deno task audit:axp1-znq`) that
   classifies dangerous advisories by remediability, and the address
   catalog this page describes.
 

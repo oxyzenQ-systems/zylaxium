@@ -1,61 +1,145 @@
 {
-	"$comment": "Accept-list for dependency advisories that cannot be fixed within the currently pinned major versions. Every entry needs a GHSA id, the package name, the severity it was accepted at, a concrete reason, and an expiry date (UTC). Expired, stale, or severity-mismatched entries fail scripts/audit-deps.ts and force a re-review.",
+	"$comment": "Temporary, reviewed exceptions for advisories with no compatible fix inside pinned dependency ranges. Each entry requires an exact GHSA, package, severity, reason, and UTC expiry. Remove stale entries and re-review every expiry.",
 	"entries": [
 		{
-			"id": "GHSA-3g3m-2fjr-6pw4",
-			"package": "glob",
-			"severity": "moderate",
-			"reason": "No fixed glob 13.x release exists and @vercel/nft 1.5.0 pins glob ^13.0.0. Build-time file tracing for the Vercel adapter only; never shipped to the runtime bundle.",
-			"expires": "2027-05-01"
-		},
-		{
-			"id": "GHSA-g3hv-75wg-m249",
-			"package": "minimatch",
-			"severity": "moderate",
-			"reason": "Fix requires minimatch >=11.0.1 but all dependents (eslint, typescript-eslint, glob 13) pin ^10.x. Dev/build-time tooling only.",
-			"expires": "2027-05-01"
-		},
-		{
-			"id": "GHSA-fc5q-39xc-vjpf",
-			"package": "picomatch",
+			"id": "GHSA-wpwg-r92p-fjjh",
+			"package": "tar",
 			"severity": "high",
-			"reason": "No fixed picomatch 4.x release exists yet (the latest published 4.0.7 is still inside the vulnerable range <=4.0.7) and both dependents (@rollup/pluginutils, @vercel/nft) pin ^4.0.2. Build-time tooling only - vite/rollup plugin matching and the Vercel adapter's file tracing - never shipped to the runtime bundle, and the ReDoS vector requires a hostile extglob pattern reaching picomatch at build time. Bump an override to the first fixed release when it lands.",
-			"expires": "2027-05-01"
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
 		},
 		{
-			"id": "GHSA-pfhg-q3qv-9q6r",
-			"package": "@sveltejs/kit",
-			"severity": "low",
-			"reason": "All SvelteKit 2.x releases are in the vulnerable range; the fix is the 3.0.0 major upgrade, which is an owner decision, not a maintenance bump.",
-			"expires": "2027-05-01"
-		},
-		{
-			"id": "GHSA-27mw-82g8-phjj",
-			"package": "@sveltejs/kit",
-			"severity": "low",
-			"reason": "All SvelteKit 2.x releases are in the vulnerable range; the fix is the 3.0.0 major upgrade, which is an owner decision, not a maintenance bump.",
-			"expires": "2027-05-01"
-		},
-		{
-			"id": "GHSA-gcqx-w48m-w2h4",
-			"package": "deepmerge",
-			"severity": "low",
-			"reason": "No fixed deepmerge release exists yet (all published versions <= 4.3.1 are in the vulnerable range). Transitive dev-time dependency.",
-			"expires": "2027-05-01"
-		},
-		{
-			"id": "GHSA-3r8g-jcqq-3p5j",
-			"package": "@sveltejs/kit",
+			"id": "GHSA-qv2w-fc3h-pm27",
+			"package": "tar",
 			"severity": "high",
-			"reason": "Patched only in 3.1.1; no fixed 2.x release exists (the vulnerable range spans every 2.x from 2.42.0 through 3.1.0). Affects only the experimental remote functions form-parsing path, and this app does not enable remote functions. The fix is the 3.0/3.1 major upgrade, which is an owner decision, not a maintenance bump.",
-			"expires": "2027-05-01"
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
 		},
 		{
-			"id": "GHSA-6cf5-gc4q-fm3x",
-			"package": "@sveltejs/kit",
+			"id": "GHSA-mpg7-vg3p-wc3m",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-mhqm-9wj8-w7r4",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-hqgx-p3r3-2cfg",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-gvrf-jx37-rjv5",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-ffhw-4r4q-5cwv",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-xm6h-2993-3ch9",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-9hmx-4f52-v64x",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-9239-v992-p74f",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-7c32-79xj-j3jp",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-rgjp-p5j7-w36x",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-25mm-r35j-6hgm",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-6wwr-g865-f46r",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-98v3-7xjr-fg83",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-72fp-85cc-g945",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-jmj2-9c5q-vw73",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-4pf9-5fpx-xmr6",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-3wwj-8j6r-q339",
+			"package": "tar",
+			"severity": "high",
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
+		},
+		{
+			"id": "GHSA-p96f-8xj2-g85p",
+			"package": "tar",
 			"severity": "moderate",
-			"reason": "Patched only in 3.1.1; no fixed 2.x release exists (the vulnerable range spans every 2.x from 2.60.1 through 3.1.0). Affects only the experimental remote functions flag with non-exported query.batch functions, which this app does not use. The fix is the 3.0/3.1 major upgrade, which is an owner decision, not a maintenance bump.",
-			"expires": "2027-05-01"
+			"reason": "No fixed tar 7.x release exists; these advisories are fixed only in tar 8.x, with GHSA-7c32-79xj-j3jp requiring tar 8.0.2 or later. This major upgrade needs compatibility review. The package is pulled in by @mapbox/node-pre-gyp through @vercel/nft 1.11.20 for Vercel build-time file tracing; the app does not import tar, and Deno installs dependencies without running npm lifecycle scripts. Reassess the tar 8 upgrade and remove this exception by the expiry date.",
+			"expires": "2027-01-15"
 		}
 	]
 }

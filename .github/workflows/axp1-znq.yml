@@ -69,32 +69,20 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Resolve Bun version
-        id: bun-version
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(node -p "require('./package.json').packageManager?.match(/^bun@(.+)$/)?.[1] || ''")"
-          if [ -z "$version" ]; then
-            echo "package.json packageManager must be bun@<version>" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0, SHA pin
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5, SHA pin
         with:
-          bun-version: ${{ steps.bun-version.outputs.version }}
+          cache: true
 
       - name: AXP1-ZnQ self-test (frozen clock, no network)
         # The engine proves its verdict contract on the fixtures before
         # the network gets a vote: a bot that cannot prove itself has no
         # business waking the owner.
-        run: bun run audit:axp1-znq --selftest
+        run: deno task audit:axp1-znq --selftest
 
       - name: AXP1-ZnQ remediation verdict
-        # No bun install on purpose: the engine audits the lockfile and
-        # replays the remediation (bun update --lockfile-only) inside an
+        # No deno install on purpose: the engine audits the lockfile and
+        # replays the remediation (deno install --lockfile-only --package-json) inside an
         # isolated scratch tree - neither needs node_modules, verified
         # empirically on night-solid-defense-1.
-        run: bun run audit:axp1-znq
+        run: deno task audit:axp1-znq

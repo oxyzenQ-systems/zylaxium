@@ -7,7 +7,7 @@
 #
 # One-command bring-up, the zelynic setup.sh discipline: three phases,
 # each must pass, idempotent on re-run.
-#   phase 1/3  toolchain - bun present, matching the packageManager pin
+#   phase 1/3  toolchain - Deno present, matching the .tool-versions pin
 #   phase 2/3  dependencies - frozen-lockfile install (what CI enforces)
 #   phase 3/3  commit gate wiring - core.hooksPath=.githooks
 # It ends with the doctor verdict and the menu.
@@ -30,31 +30,21 @@ echo ""
 # ── phase 1/3: toolchain ────────────────────────────────────────────────────
 
 echo "phase 1/3: toolchain"
-BUN_BIN=""
-if command -v bun >/dev/null 2>&1; then
-	BUN_BIN="bun"
-elif [ -x "$HOME/.bun/bin/bun" ]; then
-	BUN_BIN="$HOME/.bun/bin/bun"
-	export PATH="$HOME/.bun/bin:$PATH"
+command -v deno >/dev/null 2>&1 || die "Deno not found. Install the version pinned in .tool-versions."
+DENO_VERSION="$(deno --version | awk 'NR == 1 { print $2 }')"
+PINNED_DENO="$(awk '$1 == "deno" { print $2 }' .tool-versions)"
+if [ "$PINNED_DENO" = "$DENO_VERSION" ]; then
+	ok "Deno ${DENO_VERSION} matches the .tool-versions pin"
 else
-	die "bun not found. Install it (https://bun.sh) - the project pins the version in package.json#packageManager."
-fi
-
-BUN_VERSION="$("$BUN_BIN" --version)"
-PINNED_BUN="$(sed -n 's/.*"packageManager": *"bun@\([^"]*\)".*/\1/p' package.json | head -1)"
-if [ "${PINNED_BUN:-}" = "$BUN_VERSION" ]; then
-	ok "bun ${BUN_VERSION} matches the packageManager pin"
-else
-	warn "bun ${BUN_VERSION} != the packageManager pin ${PINNED_BUN:-<none>}"
-	warn "CI installs the pinned version; align locally with: bun upgrade ${PINNED_BUN}"
+	die "Deno ${DENO_VERSION} does not match .tool-versions pin ${PINNED_DENO:-<none>}"
 fi
 echo ""
 
 # ── phase 2/3: dependencies ─────────────────────────────────────────────────
 
 echo "phase 2/3: dependencies (frozen lockfile)"
-if "$BUN_BIN" install --frozen-lockfile; then
-	ok "bun install --frozen-lockfile"
+if deno install --frozen; then
+	ok "deno install --frozen"
 else
 	die "the frozen install failed - the lockfile and the registry disagree. Read the error above; fix and re-run ./scripts/setup.sh (idempotent)."
 fi

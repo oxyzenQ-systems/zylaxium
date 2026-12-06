@@ -120,8 +120,7 @@ and [docs/AUDIT-ENG-2026-11.md](docs/AUDIT-ENG-2026-11.md):
 
 ### Requirements
 
-- [Bun](https://bun.sh) — the exact version is pinned in `packageManager`
-  (`package.json`); CI resolves it from there, fail-closed
+- [Deno](https://deno.com) 2.9.8 — exact version pinned in `.tool-versions`
 - Node.js 22–26 (the tooling `engines` range) for editor integrations
 
 ### Run locally
@@ -132,46 +131,50 @@ git clone https://github.com/oxyzenQ/bmi.git
 cd bmi
 
 # Install dependencies (frozen lockfile is what CI enforces)
-bun install
+deno install --frozen
 
 # Start the development server (with HMR)
-bun run dev
+deno task dev
 ```
 
 Open the local URL printed in your terminal (usually `http://localhost:5173`).
 
+Vercel's build image does not list Deno as a supported package manager, so
+deployment uses the Node-compatible npm install path in `vercel.json`.
+Local development and CI use Deno and the committed `deno.lock`.
+
 ### Production build
 
 ```bash
-bun run build     # outputs the adapter-vercel build
-bun run preview   # serve the production build locally
+deno task build     # outputs the adapter-vercel build
+deno task preview   # serve the production build locally
 ```
 
 ## Core Scripts
 
-| Command                                          | Description                                                                                                                              |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run dev`                                    | Start local dev server with HMR                                                                                                          |
-| `bun run check`                                  | Svelte and TypeScript diagnostics (warnings fail the gate)                                                                               |
-| `bun run lint`                                   | ESLint with Svelte plugin (warnings fail the gate)                                                                                       |
-| `bun run test`                                   | Vitest in watch mode                                                                                                                     |
-| `bun run test:run`                               | Single test run                                                                                                                          |
-| `bun run test:ci`                                | CI-friendly test run (forked, 2 workers)                                                                                                 |
-| `bun run test:fast`                              | Fast test run (excludes crypto/history-io)                                                                                               |
-| `bun run test:crypto`                            | Run only crypto + history-io test suites                                                                                                 |
-| `bun run build`                                  | Production build                                                                                                                         |
-| `bun run preview`                                | Serve the production build locally                                                                                                       |
-| `bun run format`                                 | Prettier auto-format                                                                                                                     |
-| `bun run format:check`                           | Prettier check (no write)                                                                                                                |
-| `bun run verify`                                 | Full local gate: format + 4 audits + check + lint + test:run + build                                                                     |
-| `./scripts/build.sh check-all`                   | Wholesale gate: format + 11 audits + type-check + lint + test:ci + build (the full `scripts/build.sh` chain)                             |
-| `./scripts/proof/run-proof.sh [report]`          | Runtime proof harness: nineteen fail-closed runtime claims against the production build in a pinned browser                              |
-| `bun run audit:deps`                             | Policy-gated dependency audit (blocking + allowlist-aware)                                                                               |
-| `bun run audit:axp1-znq`                         | AXP1-ZnQ (Architect's eXecution Protocol 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER) |
-| `bun run lint:fix`                               | ESLint auto-fix                                                                                                                          |
-| `bun run clean`                                  | Remove `.svelte-kit`, `build`, `dist`, `node_modules/.cache`                                                                             |
-| `bun run bmi-update-version <version>`           | Sync version across all canonical files                                                                                                  |
-| `bun run bmi-update-version --dry-run <version>` | Preview a version update without writing                                                                                                 |
+| Command                                            | Description                                                                                                                              |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `deno task dev`                                    | Start local dev server with HMR                                                                                                          |
+| `deno task check`                                  | Svelte and TypeScript diagnostics (warnings fail the gate)                                                                               |
+| `deno task lint`                                   | ESLint with Svelte plugin (warnings fail the gate)                                                                                       |
+| `deno task test`                                   | Vitest in watch mode                                                                                                                     |
+| `deno task test:run`                               | Single test run                                                                                                                          |
+| `deno task test:ci`                                | CI-friendly test run (forked, 2 workers)                                                                                                 |
+| `deno task test:fast`                              | Fast test run (excludes crypto/history-io)                                                                                               |
+| `deno task test:crypto`                            | Run only crypto + history-io test suites                                                                                                 |
+| `deno task build`                                  | Production build                                                                                                                         |
+| `deno task preview`                                | Serve the production build locally                                                                                                       |
+| `deno task format`                                 | Prettier auto-format                                                                                                                     |
+| `deno task format:check`                           | Prettier check (no write)                                                                                                                |
+| `deno task verify`                                 | Full local gate: format + 4 audits + check + lint + test:run + build                                                                     |
+| `./scripts/build.sh check-all`                     | Wholesale gate: format + 11 audits + type-check + lint + test:ci + build (the full `scripts/build.sh` chain)                             |
+| `./scripts/proof/run-proof.sh [report]`            | Runtime proof harness: nineteen fail-closed runtime claims against the production build in a pinned browser                              |
+| `deno task audit:deps`                             | Policy-gated dependency audit (blocking + allowlist-aware)                                                                               |
+| `deno task audit:axp1-znq`                         | AXP1-ZnQ (Architect's eXecution Protocol 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER) |
+| `deno task lint:fix`                               | ESLint auto-fix                                                                                                                          |
+| `deno task clean`                                  | Remove `.svelte-kit`, `build`, `dist`, `node_modules/.cache`                                                                             |
+| `deno task bmi-update-version <version>`           | Sync version across all canonical files                                                                                                  |
+| `deno task bmi-update-version --dry-run <version>` | Preview a version update without writing                                                                                                 |
 
 ## Project Layout
 
@@ -319,9 +322,9 @@ admits.
 
 ## Branches
 
-| Branch | Purpose                           | Status              |
-| ------ | --------------------------------- | ------------------- |
-| `main` | BMI Stellar PWA (SvelteKit + Bun) | Dormant maintenance |
+| Branch | Purpose                                    | Status              |
+| ------ | ------------------------------------------ | ------------------- |
+| `main` | BMI Stellar PWA (SvelteKit + Deno tooling) | Dormant maintenance |
 
 ## Contributing
 
@@ -333,7 +336,7 @@ PRs and issues are welcome. The bar is the gatekeeper:
 
 This mirrors the GitHub Actions `ci.yml` workflow end-to-end and adds
 two audits on top (format + 11 audits + type-check + lint + test:ci +
-build). `bun run verify` is the lighter local variant (four of the
+build). `deno task verify` is the lighter local variant (four of the
 eleven audits, with `test:run` instead of `test:ci`). Development standards live in
 [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), release operations
 in [.github/RELEASE.md](.github/RELEASE.md). Contributions land with
@@ -350,7 +353,7 @@ seriously. Found something? **Report it privately** via
 ### AXP1-ZnQ (Architect's eXecution Protocol 1), the supply-chain defense bot
 
 Every Sunday at 10:00 WIB the weekly dependency maintenance refreshes
-`bun.lock`, and right after it AXP1-ZnQ (`.github/workflows/axp1-znq.yml`)
+`deno.lock`, and right after it AXP1-ZnQ (`.github/workflows/axp1-znq.yml`)
 audits the refreshed tree and classifies every dangerous advisory by
 remediability, not just severity: an advisory a compatible refresh clears
 is an UPDATE-SOON warning the maintenance lane fixes; an advisory no
@@ -360,7 +363,7 @@ arrayref regression class) fails the same way. The engine replays the
 exact remediation in an isolated scratch tree instead of guessing from
 semver ranges, writes the verdict and per-advisory pointers into the run
 summary, and proves its contract on fixtures before the network gets a
-vote: `bun run audit:axp1-znq --selftest`.
+vote: `deno task audit:axp1-znq --selftest`.
 
 The protocol's second half is the address catalog (night-learning-
 into-darkness-1): the `repos-for-ci/` pool of tested mirror addresses
@@ -400,9 +403,9 @@ every commit via the CI workflow, and locally via the gatekeeper:
 | Lane              | What it proves                                                                                                      | One command                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | Full gate         | Format + 11 audits + type-check + lint + the full test battery + production build, a superset of the `ci.yml` chain | `./scripts/build.sh check-all` |
-| Crypto lane       | AES-256-GCM, Argon2id, PBKDF2 legacy imports, history integrity vectors (Node env for native WebCrypto)             | `bun run test:crypto`          |
-| Fast lane         | The full suite minus the slow crypto/history-io files                                                               | `bun run test:fast`            |
-| Dependency policy | `bun audit` against the fail-closed allowlist (expired entries fail the gate)                                       | `bun run audit:deps`           |
+| Crypto lane       | AES-256-GCM, Argon2id, PBKDF2 legacy imports, history integrity vectors (Node env for native WebCrypto)             | `deno task test:crypto`        |
+| Fast lane         | The full suite minus the slow crypto/history-io files                                                               | `deno task test:fast`          |
+| Dependency policy | `deno audit` against the fail-closed allowlist (expired entries fail the gate)                                      | `deno task audit:deps`         |
 
 Honest context: the suites are static + jsdom-based; the
 crypto/history-io suites run in the Node environment because jsdom's
@@ -453,7 +456,7 @@ engine crate and any future family crate, wherever it sits in the
 tree) via `scripts/dev/version-to.sh`, the zelynic dev-lane entry
 (direct `./` execution, `patch|minor|major` bump words, `--dry-run`,
 `--commit`). The family is the package name and its hyphenated
-descendants; discovery is dynamic, and `bun run audit:version-sync`
+descendants; discovery is dynamic, and `deno task audit:version-sync`
 polices the parity on every commit, so no version surface can go
 stale.
 
@@ -463,7 +466,7 @@ The npm package is private (`private: true`): BMI Stellar ships as a
 Vercel-deployed web app and nothing is published to the npm registry.
 
 > [!IMPORTANT]
-> Always use `bun run bmi-update-version <version>` to update the
+> Always use `deno task bmi-update-version <version>` to update the
 > version. This keeps `package.json`, `README.md`, the dormant
 > maintenance capsule, and every product-family `Cargo.toml` (manifest
 > plus committed lock) synchronized. Never edit release version strings

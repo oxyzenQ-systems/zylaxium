@@ -1,4 +1,4 @@
-# Node/Bun
+# Node-compatible modules installed by Deno or the deployment platform
 node_modules/
 *.log
 

@@ -8,7 +8,7 @@ on:
   schedule:
     # Weekly at 03:30 UTC every Sunday (10:30 WIB), 30 minutes AFTER the
     # shared Sunday 10:00 WIB guardian anchor (maintenance.yml at 03:00
-    # UTC): the weekly deps refresh validates and commits its bun.lock
+    # UTC): the weekly deps refresh validates and commits its deno.lock
     # roughly 03:05-03:10 UTC, so an audit firing at the anchor would
     # check out the PRE-refresh lockfile and could red on an advisory
     # the refresh had already fixed. 03:30 audits the refreshed tree.
@@ -45,40 +45,28 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Resolve Bun version
-        id: bun-version
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(node -p "require('./package.json').packageManager?.match(/^bun@(.+)$/)?.[1] || ''")"
-          if [ -z "$version" ]; then
-            echo "package.json packageManager must be bun@<version>" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0, SHA pin
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5, SHA pin
         with:
-          bun-version: ${{ steps.bun-version.outputs.version }}
+          cache: true
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: deno install --frozen
 
       - name: Dependency audit
-        run: bun run audit:deps
+        run: deno task audit:deps
 
       - name: Supply-chain policy audit
-        run: bun run audit:supply-chain
+        run: deno task audit:supply-chain
 
       - name: LOC policy audit
-        run: bun run audit:loc
+        run: deno task audit:loc
 
       - name: Header policy audit
-        run: bun run audit:headers
+        run: deno task audit:headers
 
       - name: PWA offline-shell audit
-        run: bun run audit:pwa-offline
+        run: deno task audit:pwa-offline
 
   rust-engine-audit:
     name: Rust Engine Advisory Audit

@@ -13,7 +13,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
  *
  * CRITICAL: createRequire MUST be scoped to the project root (process.cwd()),
  * NOT import.meta.url. Vitest bundles this config to node_modules/.vite-temp/
- * and bun's require won't walk up from there to find packages in the
+ * and Node's require won't walk up from there to find packages in the
  * parent node_modules directory.
  */
 function pinCryptoDeps(): Plugin {

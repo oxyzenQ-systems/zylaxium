@@ -12,7 +12,7 @@
  * the declared sizes — a declared size that lies fails the claim.
  */
 
-import type { CdpPage } from './cdp-client';
+import type { CdpPage } from './cdp-client.ts';
 
 /** The install-flow verdict the claim asserts on. */
 type InstallProbeVerdict = {

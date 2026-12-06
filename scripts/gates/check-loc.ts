@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 import { readFile } from 'node:fs/promises';
-import { collectCoreFiles } from '../lib/audit-core-files';
+import { collectCoreFiles } from '../lib/audit-core-files.ts';
 
 // The zelynic-aligned LOC law (RULES.md "Line Count Discipline"), three
 // tiers enforced in one walk:

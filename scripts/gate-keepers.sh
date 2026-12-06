@@ -179,16 +179,14 @@ fi
 # ── [9] version surfaces ────────────────────────────────────────────────────
 
 header "[9] Version Surfaces"
-if command -v bun >/dev/null 2>&1 || [ -x "$HOME/.bun/bin/bun" ]; then
-        BUN_BIN="bun"
-        [ -x "$HOME/.bun/bin/bun" ] && [ -z "$(command -v bun 2>/dev/null || true)" ] && export PATH="$HOME/.bun/bin:$PATH" && BUN_BIN="$HOME/.bun/bin/bun"
-        if $BUN_BIN run audit:version-sync >/dev/null 2>&1; then
+if command -v deno >/dev/null 2>&1; then
+        if deno task audit:version-sync >/dev/null 2>&1; then
                 pass "version surfaces in sync (package.json, DORMANT.md, README.md)"
         else
-                fail "version surfaces" "disagreement above (bun run audit:version-sync)"
+                fail "version surfaces" "disagreement above (deno task audit:version-sync)"
         fi
 else
-        skip "version surfaces" "bun not installed - install it so this section stops skipping"
+        skip "version surfaces" "Deno not installed - install it so this section stops skipping"
 fi
 
 # ── [10] emoji sweep (repo-wide) ────────────────────────────────────────────

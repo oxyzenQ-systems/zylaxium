@@ -4,7 +4,7 @@
 //
 // Policy-gated dependency audit for CI and local runs.
 //
-// Replaces the raw `bun audit` gate, which failed whenever ANY advisory was
+// Applies policy to the structured advisory report emitted by `deno audit`.
 // published against a pinned transitive dependency, even when no fixed
 // release existed within the pinned major. That turned main permanently red
 // during dormant periods (the September-November 2026 incidents).
@@ -24,15 +24,7 @@
 //   (UPDATE-SOON) or unfixable inside the pinned ranges (CALL-OWNER).
 
 import { readFileSync } from 'node:fs';
-
-interface Advisory {
-	name: string;
-	severity: string;
-	ghsa: string;
-	title: string;
-	url: string;
-	vulnerableVersions: string;
-}
+import { runDenoAudit, type Advisory } from '../lib/deno-audit.ts';
 
 interface AllowlistEntry {
 	id: string;
@@ -44,40 +36,10 @@ interface AllowlistEntry {
 
 const ALLOWLIST_PATH = 'scripts/audit-allowlist.json';
 const BLOCKING_SEVERITIES = new Set(['critical', 'high', 'moderate']);
-const KNOWN_SEVERITIES = new Set(['critical', 'high', 'moderate', 'low']);
 
 function loadAllowlist(): AllowlistEntry[] {
 	const raw = JSON.parse(readFileSync(ALLOWLIST_PATH, 'utf8')) as { entries?: AllowlistEntry[] };
 	return Array.isArray(raw.entries) ? raw.entries : [];
-}
-
-function parseAdvisories(output: string): Advisory[] {
-	const start = output.indexOf('{');
-	if (start < 0) {
-		throw new Error('bun audit produced no JSON object');
-	}
-	const data = JSON.parse(output.slice(start)) as Record<string, unknown>;
-	const advisories: Advisory[] = [];
-	for (const [pkg, value] of Object.entries(data)) {
-		const list = Array.isArray(value) ? value : [value];
-		for (const item of list) {
-			const a = item as Record<string, unknown>;
-			const url = typeof a.url === 'string' ? a.url : '';
-			const severity = typeof a.severity === 'string' ? a.severity : 'unknown';
-			if (!KNOWN_SEVERITIES.has(severity)) {
-				throw new Error(`unknown severity "${severity}" for ${pkg}; failing closed`);
-			}
-			advisories.push({
-				name: pkg,
-				severity,
-				ghsa: url.split('/').pop() ?? '',
-				title: typeof a.title === 'string' ? a.title : '',
-				url,
-				vulnerableVersions: typeof a.vulnerable_versions === 'string' ? a.vulnerable_versions : ''
-			});
-		}
-	}
-	return advisories;
 }
 
 function isExpired(expires: string, now: Date): boolean {
@@ -89,17 +51,23 @@ const now = new Date();
 const allowlist = loadAllowlist();
 const byId = new Map(allowlist.map((e) => [e.id, e]));
 
-console.log(`Dependency audit policy (bun audit, ${now.toISOString().slice(0, 10)})`);
+console.log(`Dependency audit policy (deno audit, ${now.toISOString().slice(0, 10)})`);
 
-const proc = Bun.spawnSync(['bun', 'audit', '--json'], {
-	stdout: 'pipe',
-	stderr: 'pipe'
-});
-const advisories = parseAdvisories(new TextDecoder().decode(proc.stdout));
+let advisories: Awaited<ReturnType<typeof runDenoAudit>>;
+try {
+	advisories = await runDenoAudit();
+} catch (error) {
+	console.error(
+		`Dependency audit could not verify the lockfile: ${error instanceof Error ? error.message : String(error)}`
+	);
+	process.exit(1);
+}
 
 const blocked: Advisory[] = [];
 const allowed: Array<{ advisory: Advisory; entry: AllowlistEntry }> = [];
 const warnings: Advisory[] = [];
+const observedIds = new Set(advisories.map((advisory) => advisory.ghsa));
+const staleEntries = allowlist.filter((entry) => !observedIds.has(entry.id));
 
 for (const advisory of advisories) {
 	const entry = byId.get(advisory.ghsa);
@@ -160,7 +128,15 @@ if (blocked.length > 0) {
 	console.error(
 		'\nRemediation: bump the relevant override in package.json (see DORMANT.md), or, if no fixed release exists within the pinned major, add a temporary allowlist entry with a reason and expiry in scripts/audit-allowlist.json.'
 	);
-	process.exit(1);
 }
+
+if (staleEntries.length > 0) {
+	console.error('\nSTALE allowlist entries — no matching advisory is present:');
+	for (const entry of staleEntries) {
+		console.error(`  ${entry.package} ${entry.id}: remove or re-review the exception.`);
+	}
+}
+
+if (blocked.length > 0 || staleEntries.length > 0) process.exit(1);
 
 console.log('\nDependency audit policy passed.');

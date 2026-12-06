@@ -29,7 +29,7 @@ EXTENSIONS=(png jpg jpeg webp gif svg avif ico)
 
 if ! command -v b3sum >/dev/null 2>&1; then
         # Resolve the common user-local install location before giving
-        # up (the same fallback shape build.sh uses for bun), so a
+        # up (the same fallback shape build.sh uses for Deno), so a
         # developer-local b3sum counts even when it is not on PATH.
         if [ -x "$HOME/.local/bin/b3sum" ]; then
                 PATH="$HOME/.local/bin:$PATH"

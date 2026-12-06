@@ -8,7 +8,7 @@
  * output) alternately with the pure-JS engine and the Rust wasm engine,
  * then reports the per-engine mean and the speedup. Interleaved order
  * so thermal drift, allocator state, and JIT warmup hit both engines
- * the same way. Run: bun run scripts/dev/kdf-bench.ts
+ * the same way. Run: deno task scripts/dev/kdf-bench.ts
  */
 
 import { argon2id } from '@noble/hashes/argon2.js';

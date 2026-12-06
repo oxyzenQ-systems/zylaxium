@@ -55,33 +55,13 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Resolve Bun version
-        id: bun-version
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(node -p "require('./package.json').packageManager?.match(/^bun@(.+)$/)?.[1] || ''")"
-          if [ -z "$version" ]; then
-            echo "package.json packageManager must be bun@<version>" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0, SHA pin
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5, SHA pin
         with:
-          bun-version: ${{ steps.bun-version.outputs.version }}
-
-      - name: Cache Bun dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0, SHA pin
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
+          cache: true
 
       - name: Install current dependencies
-        run: bun install --frozen-lockfile
+        run: deno install --frozen
 
       - name: Audit current dependency tree (informational, non-blocking)
         # Non-blocking on purpose: this audit runs BEFORE the update step.
@@ -91,15 +71,15 @@ jobs:
         # non-blocking. The authoritative quality gate is the
         # "Run quality checks" step which runs type-check + tests on the
         # updated lockfile before commit.
-        run: bun run audit:deps || true
+        run: deno task audit:deps || true
 
       - name: Update all dependencies
         run: |
           echo "Updating dependencies..."
-          bun update --lockfile-only
+          deno update --compatible --lockfile-only
           git restore --worktree --staged -- package.json
           echo "Checking for security vulnerabilities..."
-          bun audit || true
+          deno audit || true
 
       # AXP1-ZnQ (Architect's eXecution Protocol 1), the address refresh
       # (night-learning-into-darkness-1): the whole repos-for-ci catalog
@@ -125,10 +105,10 @@ jobs:
         run: |
           set -euo pipefail
           # The decision mirrors the commit lane's staging law: the ship
-          # job stages bun.lock and repos-for-ci/*.txt explicitly, so
+          # job stages deno.lock and repos-for-ci/*.txt explicitly, so
           # untracked files can never ride the commit. -uno decides on
           # committable (tracked) changes only - a stray untracked file
-          # from the bun tooling must not burn the quality checks, the
+          # from the Deno tooling must not burn the quality checks, the
           # build, and the artifact upload on an already-current week
           # (caught live by the 2026-11-30 dispatched run: porcelain
           # non-empty, diff list empty).
@@ -139,8 +119,8 @@ jobs:
           fi
 
           git diff --name-only | tee /tmp/changed-files.txt
-          if grep -vE '^(bun\.lock|repos-for-ci/)' /tmp/changed-files.txt; then
-            echo "::error::Auto-update may only modify bun.lock and repos-for-ci/"
+          if grep -vE '^(deno\.lock|repos-for-ci/)' /tmp/changed-files.txt; then
+            echo "::error::Auto-update may only modify deno.lock and repos-for-ci/"
             exit 1
           fi
 
@@ -150,21 +130,21 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         run: |
           echo "Running type checking..."
-          bun run format:check
-          bun run audit:loc
-          bun run audit:headers
-          bun run audit:pwa-offline
-          bun run type-check
+          deno task format:check
+          deno task audit:loc
+          deno task audit:headers
+          deno task audit:pwa-offline
+          deno task type-check
 
           echo "Running linter..."
-          bun run lint
+          deno task lint
 
           echo "Running tests..."
-          bun run test:ci
+          deno task test:ci
 
       - name: Build project
         if: steps.changes.outputs.changed == 'true'
-        run: bun run build
+        run: deno task build
 
       - name: Upload validated maintenance tree
         if: steps.changes.outputs.changed == 'true'
@@ -172,7 +152,7 @@ jobs:
         with:
           name: validated-maintenance-tree
           path: |
-            bun.lock
+            deno.lock
             repos-for-ci
             .axp1
           if-no-files-found: error
@@ -214,7 +194,7 @@ jobs:
           MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
         run: |
           set -euo pipefail
-          cp .auto-update/bun.lock bun.lock
+          cp .auto-update/deno.lock deno.lock
           # The AXP1-ZnQ (Architect's eXecution Protocol 1) catalog
           # lands beside the lockfile: the one weekly commit carries
           # deps AND addresses, the owner's single-commit contract.
@@ -253,14 +233,14 @@ jobs:
           echo "preflight: the ship credential answers (HTTP ${code})"
 
           git diff --name-only | tee /tmp/changed-files.txt
-          if grep -vE '^(bun\.lock|repos-for-ci/)' /tmp/changed-files.txt; then
-            echo "::error::Commit job may only modify bun.lock and repos-for-ci/"
+          if grep -vE '^(deno\.lock|repos-for-ci/)' /tmp/changed-files.txt; then
+            echo "::error::Commit job may only modify deno.lock and repos-for-ci/"
             exit 1
           fi
 
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bun.lock
+          git add deno.lock
           git add repos-for-ci/*.txt
           # The commit title names what actually moved (the lockfile
           # lane, or an address-catalog-only week), and the refresher's
@@ -273,7 +253,7 @@ jobs:
           note_file=".auto-update/.axp1/axp1-address-note.txt"
           title="chore(deps): maintenance deps weekly"
           body="Automated weekly lockfile refresh."
-          if ! grep -q '^bun\.lock$' /tmp/changed-files.txt; then
+          if ! grep -q '^deno\.lock$' /tmp/changed-files.txt; then
             title="chore(deps): maintenance address catalog weekly"
             body="Automated weekly AXP1-ZnQ (Architect's eXecution Protocol 1) address refresh."
           fi

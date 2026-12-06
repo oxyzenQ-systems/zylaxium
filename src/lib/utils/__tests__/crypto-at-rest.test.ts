@@ -3,8 +3,8 @@
 
 // @vitest-environment node
 //
-// Node environment: jsdom's crypto.subtle is non-functional on the Bun
-// CI runners - native subtle is needed here. The at-rest ledger seal
+// Node environment: jsdom's crypto.subtle is non-functional, so this
+// suite needs Node's native subtle. The at-rest ledger seal
 // battery (night-frontier-Z1): round-trips, session lifecycle, salt
 // persistence, storage integration, unlock hooks, backup/restore,
 // zero-change canaries. Every test waits for terminal state via

@@ -35,7 +35,7 @@
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, relative, sep } from 'node:path';
-import { readProjectLicense } from '../lib/audit-core-files';
+import { readProjectLicense } from '../lib/audit-core-files.ts';
 
 const HEADER_EXTENSIONS = new Set([
 	'.ts',

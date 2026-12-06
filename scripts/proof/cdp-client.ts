@@ -3,7 +3,7 @@
 
 /**
  * Zero-dependency Chrome DevTools Protocol client for the runtime proof
- * harness. Bun's native WebSocket speaks CDP directly, so the proof lane
+ * harness. Deno's native WebSocket speaks CDP directly, so the proof lane
  * needs no browser automation dependency in the tree.
  *
  * Scope: one browser process, one page target. The page keeps a single
@@ -189,13 +189,13 @@ export function launchChrome(
 	binaryPath: string,
 	userDataDir: string,
 	port: number
-): ReturnType<typeof Bun.spawn> {
+): Deno.ChildProcess {
 	// CI runners and containers typically forbid unprivileged user
 	// namespaces and ship a small /dev/shm, so the sandbox flags are part
 	// of the contract, not a workaround: without them the process dies
 	// before the debugging endpoint exists.
-	return Bun.spawn(
-		[
+	return new Deno.Command(binaryPath, {
+		args: [
 			binaryPath,
 			'--headless',
 			`--remote-debugging-port=${String(port)}`,
@@ -207,11 +207,9 @@ export function launchChrome(
 			'--window-size=1280,900',
 			'about:blank'
 		],
-		{
-			stdout: 'ignore',
-			stderr: 'pipe'
-		}
-	);
+		stdout: 'null',
+		stderr: 'piped'
+	}).spawn();
 }
 
 /** Poll the debugging endpoint until the browser answers. */

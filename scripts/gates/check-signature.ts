@@ -43,7 +43,7 @@ import {
 	provenanceView,
 	signablePayload,
 	unmaskLayer
-} from '../../src/lib/utils/signature';
+} from '../../src/lib/utils/signature.ts';
 
 // D2 digest pins recorded here by the generator run. The gate is the
 // second truth anchor: regenerating the module constants coherently

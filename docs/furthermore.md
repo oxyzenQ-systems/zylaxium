@@ -498,10 +498,10 @@ GitHub workflows are located in `.github/workflows/`.
 
 ```bash
 # Preview changes before applying
-bun run bmi-update-version --dry-run <version>
+deno task bmi-update-version --dry-run <version>
 
 # Apply version update (syncs package.json, README.md, and DORMANT.md)
-bun run bmi-update-version <version>
+deno task bmi-update-version <version>
 
 # Verify integrity before tagging
 ./scripts/build.sh check-all
@@ -514,9 +514,9 @@ Release tags must adhere to the format: `v<major>.<minor>.<patch>` (for example,
 - **Backdrop Filters:** Older browsers lacking `backdrop-filter` support fallback to opaque surfaces via `responsive-backdrop.css` feature detection.
 - **Mobile Performance:** Touch devices utilize simpler, dark transparent surfaces in heavy scroll areas to reduce paint/compositor work. The `responsive-mobile-perf.css` layer disables or softens expensive effects such as `backdrop-filter`, heavy glows, and hover-only transitions on `(hover: none) and (pointer: coarse)` devices.
 - **Accessibility:** Users with `prefers-reduced-motion` enabled will experience disabled animations. Visual styling is preserved — only motion is suppressed.
-- **Build Environment:** The project pins Bun `1.3.11` (via `package.json#packageManager`) and Node `24.x` (via `.tool-versions`) for local development. CI and release workflows build on Node 26 (`NODE_VERSION=26`, Vercel runtime `nodejs26.x`); the `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true` flag only pins the runtime of the JavaScript-based Actions themselves, not the build. The `engines` field in `package.json` declares `node >=22 <27`.
+- **Build Environment:** This 2026-11 snapshot records the previous runtime and Node `24.x`; the current toolchain pins Deno `2.9.8` and Node `26.x` in `.tool-versions`. CI and release workflows build on Node 26 (`NODE_VERSION=26`, Vercel runtime `nodejs26.x`); the `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true` flag only pins the runtime of JavaScript-based Actions, not the build. The `engines` field declares `node >=22 <27`.
 - **Security Finality:** Encrypted backups fundamentally cannot be recovered without the user's passphrase. This is by design — there is no backdoor.
-- **Dormant Maintenance:** The project follows a low-touch maintenance cadence (see [`DORMANT.md`](../DORMANT.md)). When waking it up after a quiet period, expect `bun run audit:deps` to flag advisories published against pinned transitive deps in the interim — bump `overrides` in `package.json` (never weaken crypto deps), or add a temporary reason-and-expiry entry to `scripts/audit-allowlist.json` when no fixed release exists within the pinned major, and re-run `./scripts/build.sh check-all`.
+- **Dormant Maintenance:** The project follows a low-touch maintenance cadence (see [`DORMANT.md`](../DORMANT.md)). When waking it up after a quiet period, expect `deno task audit:deps` to flag advisories published against pinned transitive deps in the interim — bump `overrides` in `package.json` (never weaken crypto deps), or add a temporary reason-and-expiry entry to `scripts/audit-allowlist.json` when no fixed release exists within the pinned major, and re-run `./scripts/build.sh check-all`.
 
 <!-- BMI-DISCLAIMER -->
 <!--

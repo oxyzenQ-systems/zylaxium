@@ -16,8 +16,8 @@ import { extractChangelogHistory } from './src/lib/utils/changelog.ts';
  * fails in some Vite versions during production builds.
  *
  * CRITICAL: createRequire MUST be scoped to the project root (process.cwd()),
- * NOT import.meta.url. Vite may bundle/relocate the config, and bun's
- * require won't walk up from a temp directory to find packages.
+ * NOT import.meta.url. Vite may bundle/relocate the config, and createRequire won't walk up
+ * from a temp directory to find project packages.
  */
 function pinCryptoDeps(): Plugin {
 	const projectRoot = process.cwd();

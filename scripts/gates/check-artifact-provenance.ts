@@ -30,8 +30,8 @@
  *    PWA manifest's signature field equals the masked authors hex,
  *    exactly as in the source tree.
  *
- * Fail closed on any violation. Run it after `bun run build` (the
- * build lane runs it; locally: bun run build && bun run
+ * Fail closed on any violation. Run it after `deno task build` (the
+ * build lane runs it; locally: deno task build && deno task
  * audit:artifact).
  */
 
@@ -47,7 +47,7 @@ import {
 	OWNER_PUBLIC_KEY,
 	OWNER_SIGNATURE,
 	unmaskLayer
-} from '../../src/lib/utils/signature';
+} from '../../src/lib/utils/signature.ts';
 
 // The built payload roots, adapter order (build.sh and release.yml
 // accept the same two). One of them must exist; both are scanned
@@ -115,7 +115,7 @@ const roots = ROOTS.filter((r) => {
 });
 if (roots.length === 0) {
 	console.error(
-		'FAIL: no built payload found (build/ or .vercel/output/static) - run bun run build first'
+		'FAIL: no built payload found (build/ or .vercel/output/static) - run deno task build first'
 	);
 	process.exit(1);
 }

@@ -9,8 +9,8 @@
  * visible in the diff, not as silently raised watermarks.
  */
 
-import type { CdpPage } from './cdp-client';
-import { FILL_AND_CALC, SEAL_CUSTODY_AUDIT } from './page-sources';
+import type { CdpPage } from './cdp-client.ts';
+import { FILL_AND_CALC, SEAL_CUSTODY_AUDIT } from './page-sources.ts';
 
 /** The P16 verdict (night-frontier-Z8): the wasm seat presence plus the envelope law. */
 export type SealCustodyVerdict = {

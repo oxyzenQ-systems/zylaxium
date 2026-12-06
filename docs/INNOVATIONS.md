@@ -382,8 +382,8 @@ the heal command when a pin is behind. The server-side weekly lane is
 retired together with its standing Workflows-write PAT; the heal is
 on demand (`scripts/ci/actions-version-sweep.sh --dry-run` to read,
 `--apply` to move), and the healed pins commit like any other change.
-`maintenance.yml` refreshes the lockfile only (`bun update
---lockfile-only`) and pushes the result through the full quality gate —
+`maintenance.yml` refreshes the Deno lockfile only (`deno update
+--compatible --lockfile-only`) and pushes the result through the full quality gate —
 dependency drift can never bypass the gates. The runtime-probe lane
 is retired; proactive future-Node-major watching is accepted as the
 price of carrying no standing push credential.
@@ -450,7 +450,7 @@ signature row and a live `Depth-matrix:` row beside the license,
 (rendered plain by every browser), the PWA and package manifests
 record the masked authors words as a machine-readable hex field, the
 offline shell footer signs itself from the materialized constant, and
-`scripts/build.sh -V` runs the real decoder through bun — one
+`scripts/build.sh -V` runs the real decoder through Deno — one
 implementation, no shell mirror to drift. Enforcement is fail-closed
 and value-blind: `scripts/gates/check-signature.ts` verifies the
 runtime fold, recomputes unmask+fold independently, pins both D2
@@ -564,7 +564,7 @@ every passphrase-proven registration and wipes at every lock.
 truth was runtime behavior: the README said real-device behavior is
 covered by the PWA audit and the runtime probe, "not by a device farm".
 `scripts/proof/` closes it. A zero-dependency CDP client
-(`cdp-client.ts`, Bun's native WebSocket — no automation dependency in
+(`cdp-client.ts`, Deno's native WebSocket — no automation dependency in
 the tree) drives the production build served by `vite preview` inside a
 pinned, SHA-verified `chrome-headless-shell`
 (`download-chrome.sh` records the ZIP digest at adoption time and
@@ -1211,7 +1211,7 @@ where the comparators send them, stated in the same breath as the
 upstream guard chains that keep them out. Honest limits: the domains
 are the stated finite ones, and the tier quantifies literally rather
 than symbolically — which is exactly what makes each verdict cheap
-enough to stand on every push. Run: `bun run test:proofs`.
+enough to stand on every push. Run: `deno task test:proofs`.
 
 The tier stops here, on purpose, and the boundary is part of the
 claim. The one protocol with real asynchronous interleaving — the
@@ -1389,8 +1389,10 @@ flaky runner must not delete the owner's catalog). Both apt lanes
 resolver before `apt-get update`; the digest-pinned GitHub release
 downloads stay on their committed digests by the supply-chain law (one
 trusted host with pinned digests beats an untrusted mirror). The
-maintenance diff law widened to `bun.lock` + `repos-for-ci/`, the
-commit carries both with an honest per-week title, and the
+earlier maintenance diff law covered the package lockfile and
+`repos-for-ci/`; after the migration the active law is `deno.lock` +
+`repos-for-ci/`. The commit carries both with an honest
+per-week title, and the
 `scripts/dev/axp1znq_edge_proof.py` harness proves the stale-refusal,
 pick-despite-age, all-dead-exit-1 and fresh-survivor laws on a
 loopback InRelease. Proven live end to end: a dispatched maintenance

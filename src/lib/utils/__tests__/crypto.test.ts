@@ -4,7 +4,7 @@
 // @vitest-environment node
 //
 // This test file requires the node environment for native crypto.subtle.
-// jsdom's crypto.subtle is non-functional in Bun 1.3.11 CI runners.
+// jsdom does not expose the native implementation this suite needs.
 
 /**
  * Phase 3 — Regression Fortress: crypto.ts tests

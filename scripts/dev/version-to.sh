@@ -82,7 +82,7 @@
 # an unchanged tree and stages only the four surfaces, so a version
 # commit can never smuggle unrelated work in.
 #
-# Self-contained bash (no bun, no node): the dev lane runs everywhere
+# Self-contained bash (no Deno or Node): the dev lane runs everywhere
 # git runs, the zelynic dev/ convention.
 
 set -euo pipefail
@@ -900,7 +900,7 @@ elif command -v prettier >/dev/null 2>&1; then
         PRETTIER_BIN="prettier"
 fi
 if [ -z "${PRETTIER_BIN}" ]; then
-        warn "prettier unavailable - run 'bun run format' before committing"
+        warn "prettier unavailable - run 'deno task format' before committing"
 elif "${PRETTIER_BIN}" --write CHANGELOG.md >/dev/null 2>&1; then
         if "${PRETTIER_BIN}" --check CHANGELOG.md >/dev/null 2>&1; then
                 ok "CHANGELOG.md - prettier clean (bump output normalized in place)"
@@ -908,7 +908,7 @@ elif "${PRETTIER_BIN}" --write CHANGELOG.md >/dev/null 2>&1; then
                 die "CHANGELOG.md - still not prettier clean after --write; fix by hand before committing"
         fi
 else
-        die "CHANGELOG.md - prettier --write failed; run 'bun run format' before committing"
+        die "CHANGELOG.md - prettier --write failed; run 'deno task format' before committing"
 fi
 
 printf 'next: git add package.json README.md DORMANT.md CHANGELOG.md + the family Cargo.toml surfaces && git commit\n'

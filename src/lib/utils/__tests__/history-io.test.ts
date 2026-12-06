@@ -5,8 +5,8 @@
 // This test file uses the node environment instead of jsdom because:
 //   - jsdom 27+ provides window.crypto but its crypto.subtle is NON-FUNCTIONAL
 //   - All polyfill strategies (node:crypto, vi.stubGlobal, etc.) fail in CI
-//     because the subtle object from bun 1.3.11's require('node:crypto') doesn't
-//     work correctly when accessed through jsdom's window object
+//     because jsdom's window.crypto.subtle does not expose the native
+//     implementation this suite needs
 //   - node environment provides native crypto.subtle that actually works
 //   - This test file doesn't need DOM — it mocks localStorage/indexedDB
 //

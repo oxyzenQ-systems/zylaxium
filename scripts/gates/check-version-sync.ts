@@ -27,7 +27,7 @@
  * on).
  */
 
-import { auditVersionSurfaces } from '../../src/lib/utils/version-family';
+import { auditVersionSurfaces } from '../../src/lib/utils/version-family.ts';
 
 const audit = await auditVersionSurfaces(process.cwd());
 

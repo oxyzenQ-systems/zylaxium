@@ -11,7 +11,7 @@
  * engine (ledger-chain.ts), then reports the per-path mean and the
  * speedup. Interleaved order so JIT warmup and GC hit both paths the
  * same way. Byte-identity is gated BEFORE timing: benching two paths
- * that disagree would be theater. Run: bun run scripts/dev/chain-bench.ts
+ * that disagree would be theater. Run: deno task scripts/dev/chain-bench.ts
  */
 
 import { hmac } from '@noble/hashes/hmac.js';

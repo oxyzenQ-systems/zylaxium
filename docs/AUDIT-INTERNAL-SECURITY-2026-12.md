@@ -28,7 +28,7 @@ the owner's hosted demo. Every finding below carries a file-level anchor so the
 verdict can be re-derived without trusting this document.
 
 What this audit is not: it does not re-derive git history deeper than the audited
-commit, it does not re-audit the ~420 resolved packages in `bun.lock` against live
+commit, it does not re-audit the ~420 resolved packages in `deno.lock` against live
 advisory databases (that lane is automated every Sunday by
 `.github/workflows/security-audit.yml` plus the AXP1-ZnQ verdict workflow), and it
 cannot speak for the future behavior of the two third-party hosts the app contacts
@@ -140,10 +140,10 @@ microphone=(), payment=(), usb=()` (`src/hooks.server.ts:127`). No
   published packages (fontsource fonts, `@noble/hashes`, `@vercel/analytics`,
   `@vercel/speed-insights`, `@zxcvbn-ts/*`, `lucide-svelte`); **no** `preinstall`
   / `postinstall` / install-time network scripts (the only lifecycle script is
-  `prepare: svelte-kit sync`); no `trustedDependencies` for bun to run arbitrary
-  build scripts. The committed gate `scripts/gates/check-supply-chain.ts` enforces
+  `prepare: svelte-kit sync`); Deno installation does not run npm lifecycle scripts; the repo never grants
+  `--allow-scripts` to dependency packages. The committed gate `scripts/gates/check-supply-chain.ts` enforces
   exactly this posture on every CI run: no `latest`/`*`/git/file sources, no
-  unpinned `bunx`/`npx`, no `curl | sh`, every `bun.lock` entry integrity-checked.
+  unpinned `npx` or remote `deno run`, no `curl | sh`, all `deno.lock` npm entries integrity-checked.
 - **CI workflows**: every action is SHA-pinned with a version comment; no
   `pull_request_target` checkout of untrusted heads; tokens used are
   `GITHUB_TOKEN`/`MAINTENANCE_PAT` for repo writes only; external downloads are
@@ -192,7 +192,7 @@ grep -rn "enableEncryption\|unlockAtRestSessionIfVerified" src/lib/utils/crypto.
 grep -rnoE "ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9]{20,}" . --exclude-dir=.git
 
 # 5. The repo's own enforcement lanes
-bun run audit:supply-chain && bun run audit:deps
+deno task audit:supply-chain && deno task audit:deps
 ./scripts/ci/wasm-provenance.sh verify   # byte-identity of the embedded engine
 ```
 

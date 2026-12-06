@@ -151,25 +151,13 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Resolve Bun version
-        id: bun-version
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(node -p "require('./package.json').packageManager?.match(/^bun@(.+)$/)?.[1] || ''")"
-          if [ -z "$version" ]; then
-            echo "package.json packageManager must be bun@<version>" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0, SHA pin
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5, SHA pin
         with:
-          bun-version: ${{ steps.bun-version.outputs.version }}
+          cache: true
 
       - name: Install dependencies (frozen)
-        run: bun install --frozen-lockfile
+        run: deno install --frozen
 
       - name: AXP1-ZnQ apt mirror pick (repos-for-ci)
         run: |
@@ -236,7 +224,7 @@ jobs:
           }
           trap cleanup EXIT
           printf 'export const prerender = true;\n' > src/routes/+layout.ts
-          bun run build
+          deno task build
 
       # Both archive steps follow one contract: the archive must contain
       # what its name promises, verified by reading the finished zip
@@ -267,7 +255,7 @@ jobs:
           # alone reported 202 style warnings on the zip as shipped),
           # then the law and license documents the gates grep
           # (BRANDING.md for audit:branding, .codespellrc and .yamllint
-          # for the gate-keepers lane, .npmrc for bun install itself).
+          # for the gate-keepers lane, .npmrc for npm install on Vercel).
           # The list is explicit on purpose: an accidental extra file
           # in the repo root must not leak into the release, and a
           # forgotten must-have fails the manifest gate below instead
@@ -284,7 +272,7 @@ jobs:
           done
           cp -r .githooks "$STAGE/"
           cp package.json "$STAGE/"
-          cp bun.lock "$STAGE/" 2>/dev/null || true
+          cp deno.lock "$STAGE/" 2>/dev/null || true
           cp svelte.config.js "$STAGE/" 2>/dev/null || true
           cp vite.config.ts "$STAGE/" 2>/dev/null || true
           cp tsconfig.json "$STAGE/" 2>/dev/null || true

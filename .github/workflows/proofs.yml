@@ -45,36 +45,16 @@ jobs:
         with:
           node-version: 26
 
-      - name: Resolve Bun version
-        id: bun-version
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(node -p "require('./package.json').packageManager?.match(/^bun@(.+)$/)?.[1] || ''")"
-          if [ -z "$version" ]; then
-            echo "package.json packageManager must be bun@<version>" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0, SHA pin
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5, SHA pin
         with:
-          bun-version: ${{ steps.bun-version.outputs.version }}
-
-      - name: Cache Bun dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0, SHA pin
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
+          cache: true
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: deno install --frozen
 
       - name: Theorem verdict - ${{ matrix.harness }}
-        run: bun run test:proofs -- proofs/${{ matrix.harness }}.test.ts
+        run: deno task test:proofs -- proofs/${{ matrix.harness }}.test.ts
 
   census-guard:
     name: Census guard (the absence seat)
@@ -93,22 +73,10 @@ jobs:
         with:
           node-version: 26
 
-      - name: Resolve Bun version
-        id: bun-version
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(node -p "require('./package.json').packageManager?.match(/^bun@(.+)$/)?.[1] || ''")"
-          if [ -z "$version" ]; then
-            echo "package.json packageManager must be bun@<version>" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0, SHA pin
+      - name: Setup Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5, SHA pin
         with:
-          bun-version: ${{ steps.bun-version.outputs.version }}
+          cache: true
 
       - name: Re-read the tier table out of the tree
-        run: bun run audit:proof-manifest
+        run: deno task audit:proof-manifest

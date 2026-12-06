@@ -16,4 +16,4 @@ if [ -n "${1:-}" ]; then
   REPORT_ARGS=(--report "$1")
 fi
 
-exec bun run scripts/proof/run-proof.ts "${REPORT_ARGS[@]}"
+exec deno task scripts/proof/run-proof.ts "${REPORT_ARGS[@]}"

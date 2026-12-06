@@ -13,8 +13,8 @@
 // only wakes up for the second kind.
 //
 // The classification is ground truth, not semver guessing. The engine
-// replays the exact remediation the maintenance lane runs (a maximal
-// `bun update --lockfile-only` inside an isolated scratch tree), then
+// replays the exact remediation the maintenance lane runs
+// (`deno update --compatible --lockfile-only` inside an isolated scratch tree), then
 // re-audits the refreshed scratch lock against the same advisory DB:
 //
 //   accepted    - covered by an unexpired, matching allowlist entry
@@ -39,7 +39,7 @@
 // (exit 1, hard). Anything the engine cannot verify fails closed: a
 // failed remediation replay or an unreadable audit is a CALL-OWNER tree.
 //
-// `bun run audit:axp1-znq --selftest` replays every class from
+// `deno task audit:axp1-znq --selftest` replays every class from
 // scripts/gates/fixtures/axp1-znq/scenarios.json with a frozen clock and
 // asserts the verdict plus exit code - no network. The engine proves
 // itself before the network gets a vote.
@@ -47,15 +47,7 @@
 import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-interface Advisory {
-	name: string;
-	severity: string;
-	ghsa: string;
-	title: string;
-	url: string;
-	vulnerableVersions: string;
-}
+import { runDenoAudit, type Advisory } from '../lib/deno-audit.ts';
 
 interface AllowlistEntry {
 	id: string;
@@ -108,7 +100,6 @@ const KNOWN_SEVERITIES = new Set(['critical', 'high', 'moderate', 'low']);
 // forever. Real runs use the wall clock.
 const SELFTEST_FROZEN_NOW = '2026-06-01T00:00:00Z';
 const UPDATE_TIMEOUT_MS = 180_000;
-const AUDIT_TIMEOUT_MS = 120_000;
 
 const ESCALATION_CLASSES: ReadonlySet<AdvisoryClass> = new Set([
 	'persistent',
@@ -151,67 +142,6 @@ function isExpired(expires: string, now: Date): boolean {
 	return new Date(`${expires}T00:00:00Z`).getTime() <= now.getTime();
 }
 
-// Mirrors scripts/gates/audit-deps.ts: bun audit --json emits one object
-// keyed by package name, each value an advisory record or an array of
-// them. Verified empirically: a clean tree prints `{}` and exits 0; a
-// tree with advisories prints the object and exits 1.
-function parseBunAudit(output: string): Advisory[] {
-	const start = output.indexOf('{');
-	if (start < 0) {
-		throw new Error('bun audit produced no JSON object');
-	}
-	const data = JSON.parse(output.slice(start)) as Record<string, unknown>;
-	const advisories: Advisory[] = [];
-	for (const [pkg, value] of Object.entries(data)) {
-		const list = Array.isArray(value) ? value : [value];
-		for (const item of list) {
-			const a = item as Record<string, unknown>;
-			const url = typeof a.url === 'string' ? a.url : '';
-			advisories.push({
-				name: pkg,
-				severity: typeof a.severity === 'string' ? a.severity : 'unknown',
-				ghsa: url.split('/').pop() ?? '',
-				title: typeof a.title === 'string' ? a.title : '',
-				url,
-				vulnerableVersions: typeof a.vulnerable_versions === 'string' ? a.vulnerable_versions : ''
-			});
-		}
-	}
-	return advisories;
-}
-
-function firstLine(text: string): string {
-	return (
-		text
-			.split('\n')
-			.find((line) => line.trim().length > 0)
-			?.trim() ?? ''
-	);
-}
-
-function runBunAudit(cwd: string): Advisory[] {
-	const proc = Bun.spawnSync(['bun', 'audit', '--json'], {
-		cwd,
-		stdout: 'pipe',
-		stderr: 'pipe',
-		timeout: AUDIT_TIMEOUT_MS
-	});
-	const output = new TextDecoder().decode(proc.stdout);
-	const start = output.indexOf('{');
-	if (start < 0) {
-		// Exit 0 with no JSON means a clean audit said so in prose; exit
-		// non-zero with no JSON means the audit itself broke - that is
-		// unverifiable, and unverifiable fails closed one level up.
-		if (proc.exitCode !== 0) {
-			throw new Error(
-				`bun audit broke (exit ${proc.exitCode}): ${firstLine(new TextDecoder().decode(proc.stderr))}`
-			);
-		}
-		return [];
-	}
-	return parseBunAudit(output.slice(start));
-}
-
 function classifyAdvisories(
 	advisories: Advisory[],
 	allowlist: AllowlistEntry[],
@@ -230,6 +160,13 @@ function classifyAdvisories(
 					advisory,
 					class: 'escalated-allowlist',
 					detail: `allowlist entry ${entry.id} declares ${entry.package}/${entry.severity} but the advisory is ${advisory.name}/${advisory.severity} - re-review`
+				});
+			} else if (!baselineKeys.has(key)) {
+				classified.push({
+					advisory,
+					class: 'regression',
+					detail:
+						'the advisory was absent from the baseline but appeared after refresh; an existing allowlist entry cannot silence a refresh regression'
 				});
 			} else if (isExpired(entry.expires, now)) {
 				classified.push({
@@ -282,6 +219,23 @@ function classifyAdvisories(
 				class: 'persistent',
 				detail:
 					'no fixed release inside the pinned ranges - the automated lane cannot fix it, an owner decision is required'
+			});
+		}
+	}
+	for (const entry of allowlist) {
+		const key = `${entry.id}|${entry.package}`;
+		if (!baselineKeys.has(key) && !survivingKeys.has(key)) {
+			classified.push({
+				advisory: {
+					name: entry.package,
+					severity: entry.severity,
+					ghsa: entry.id,
+					title: 'Allowlist entry has no matching current advisory',
+					url: '',
+					vulnerableVersions: ''
+				},
+				class: 'escalated-allowlist',
+				detail: `allowlist entry ${entry.id} is stale because it is absent from both audit reports - remove or re-review it`
 			});
 		}
 	}
@@ -425,19 +379,17 @@ function copyTreeInputs(scratch: string): void {
 	// manifest (with its overrides), the lock it refreshes, and any
 	// registry configuration the resolver honors.
 	cpSync('package.json', join(scratch, 'package.json'));
-	cpSync('bun.lock', join(scratch, 'bun.lock'));
+	cpSync('deno.lock', join(scratch, 'deno.lock'));
+	cpSync('deno.json', join(scratch, 'deno.json'));
 	if (existsSync('.npmrc')) {
 		cpSync('.npmrc', join(scratch, '.npmrc'));
 	}
-	if (existsSync('bunfig.toml')) {
-		cpSync('bunfig.toml', join(scratch, 'bunfig.toml'));
-	}
 }
 
-function runReal(now: Date): number {
+async function runReal(now: Date): Promise<number> {
 	console.log(`AXP1-ZnQ solid-defense scan (${now.toISOString()})`);
-	if (!existsSync('bun.lock')) {
-		console.error('FAIL: bun.lock not found - run from the repository root');
+	if (!existsSync('deno.lock')) {
+		console.error('FAIL: deno.lock not found - run from the repository root');
 		return 1;
 	}
 
@@ -445,19 +397,20 @@ function runReal(now: Date): number {
 	const scratch = mkdtempSync(join(tmpdir(), 'axp1-znq-'));
 	let classified: ClassifiedAdvisory[];
 	try {
-		const baseline = runBunAudit(process.cwd());
+		const baseline = await runDenoAudit(process.cwd());
 		console.log(`Baseline audit: ${baseline.length} advisory record(s).`);
 		copyTreeInputs(scratch);
-		const update = Bun.spawnSync(['bun', 'update', '--lockfile-only'], {
+		const update = await new Deno.Command(Deno.execPath(), {
+			args: ['update', '--compatible', '--lockfile-only'],
 			cwd: scratch,
-			stdout: 'pipe',
-			stderr: 'pipe',
-			timeout: UPDATE_TIMEOUT_MS
-		});
-		if (update.exitCode !== 0) {
-			const stderr = firstLine(new TextDecoder().decode(update.stderr));
+			stdout: 'piped',
+			stderr: 'piped',
+			signal: AbortSignal.timeout(UPDATE_TIMEOUT_MS)
+		}).output();
+		if (update.code !== 0) {
+			const stderr = new TextDecoder().decode(update.stderr).trim().split('\n')[0] ?? '';
 			console.error(
-				`FAIL: the remediation replay could not refresh the scratch lockfile (exit ${update.exitCode}).`
+				`FAIL: the remediation replay could not refresh the scratch lockfile (exit ${update.code}).`
 			);
 			if (stderr) {
 				console.error(`  ${stderr.slice(0, 2000)}`);
@@ -465,7 +418,7 @@ function runReal(now: Date): number {
 			console.error('Failing closed: an unverifiable replay is a CALL-OWNER tree.');
 			return 1;
 		}
-		const surviving = runBunAudit(scratch);
+		const surviving = await runDenoAudit(scratch);
 		console.log(`Post-refresh audit: ${surviving.length} advisory record(s).`);
 		classified = classifyAdvisories(
 			mergeAdvisories(baseline, surviving),
@@ -539,4 +492,4 @@ const argv = process.argv.slice(2);
 if (argv.includes('--selftest')) {
 	process.exit(runSelftest());
 }
-process.exit(runReal(new Date()));
+process.exit(await runReal(new Date()));

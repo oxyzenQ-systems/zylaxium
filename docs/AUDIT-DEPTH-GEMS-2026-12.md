@@ -149,7 +149,7 @@ over-engineering this audit refuses.
 ## 7. Re-verification commands
 
 ```sh
-bun run test:fast && bun run test:crypto        # baseline green (126/126 crypto)
+deno task test:fast && deno task test:crypto        # baseline green (126/126 crypto)
 bunx vitest run src/lib/utils/__tests__/db-versionchange.test.ts
 node -e "1" && grep -n "onversionchange" src/lib/utils/db.ts   # the gem, in-tree
 # dragon hunt (mechanical): exports with no runtime or test reference
@@ -168,6 +168,10 @@ pinned so the LTS horizon inherits the yield law before it inherits the trap.
 Everything else this audit touched, it verified and left alone; the skip
 decisions are recorded above with their reasons, because a skip without a
 reason is how staleness starts.
+
+## Runtime migration note
+
+This audit captured package-manager commands before the Deno migration. Those snippets document the original experiment; current equivalent commands use `deno task` and the committed `deno.lock`.
 
 <!-- BMI-DISCLAIMER -->
 <!--

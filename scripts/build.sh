@@ -22,15 +22,17 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-# Resolve bun from common install locations (handles CI + local + dev shells).
-if command -v bun >/dev/null 2>&1; then
-  BUN_BIN="bun"
-elif [ -x "$HOME/.bun/bin/bun" ]; then
-  BUN_BIN="$HOME/.bun/bin/bun"
-  export PATH="$HOME/.bun/bin:$PATH"
-else
-  pin="$(sed -n 's/.*"packageManager": *"bun@\([^"]*\)".*/\1/p' package.json)"
-  echo "error: bun not found. Install from https://bun.sh (project pins bun@${pin:-unknown})." >&2
+# Resolve Deno from PATH and enforce the .tool-versions pin.
+if ! command -v deno >/dev/null 2>&1; then
+  pin="$(awk '$1 == "deno" { print $2 }' .tool-versions)"
+  echo "error: deno not found. Install Deno ${pin:-unknown} from https://deno.com/." >&2
+  exit 1
+fi
+DENO_BIN="$(command -v deno)"
+PINNED_DENO="$(awk '$1 == "deno" { print $2 }' .tool-versions)"
+DENO_VERSION="$("$DENO_BIN" --version | sed -n '1s/^deno \([0-9][0-9.]*\).*/\1/p')"
+if [ "$DENO_VERSION" != "$PINNED_DENO" ]; then
+  echo "error: Deno $DENO_VERSION does not match .tool-versions pin $PINNED_DENO." >&2
   exit 1
 fi
 
@@ -61,13 +63,13 @@ MODE="${MODE:-check-all}"
 # Read the version from package.json (single source of truth) the way
 # the zelynic build script reads Cargo.toml: no hardcoded version string
 # lives in this file, so a bump can never drift from the banner.
-BMI_VERSION="$("$BUN_BIN" -p "require('./package.json').version")"
+BMI_VERSION="$("$DENO_BIN" eval --allow-read=package.json "console.log(JSON.parse(Deno.readTextFileSync('package.json')).version)")"
 readonly BMI_VERSION
 
 # The provenance depth matrix (night-signature-1; masked in
 # night-signature-advanced-2, mirroring the cosmostrix scheme): the
 # -V/--version surface materializes the masked 64-bit words from
-# src/lib/utils/signature.ts through the REAL runtime decoder (bun -
+# src/lib/utils/signature.ts through the REAL runtime decoder (deno -
 # one implementation, no shell mirror to drift) and prints the
 # masterclass report (night-ux-orion-2, the zejtron estate shape):
 # Signature, Depth-matrix, Copyright (c) year-range + identity,
@@ -78,7 +80,7 @@ readonly BMI_VERSION
 # About rows and is enforced fail-closed by
 # scripts/gates/check-signature.ts (BLAKE3-pinned).
 sig_report() {
-  "$BUN_BIN" -e "const { provenanceView, BMI_STELLAR_SIGNATURE_BUILDER, BMI_STELLAR_SIGNATURE_CONTACT, COPYRIGHT_YEAR, LICENSE_LINE, SOURCE_LINE } = await import('${ROOT}/src/lib/utils/signature'); const v = provenanceView(); console.log('Signature: ' + v.manifest); console.log(v.depthLine); console.log('Copyright (c) ' + COPYRIGHT_YEAR + ' ' + BMI_STELLAR_SIGNATURE_BUILDER); console.log('License: ' + LICENSE_LINE); console.log('Source: ' + SOURCE_LINE); console.log('Contact: ' + BMI_STELLAR_SIGNATURE_CONTACT);"
+  "$DENO_BIN" eval --allow-read="$ROOT/src" "const { provenanceView, BMI_STELLAR_SIGNATURE_BUILDER, BMI_STELLAR_SIGNATURE_CONTACT, COPYRIGHT_YEAR, LICENSE_LINE, SOURCE_LINE } = await import('${ROOT}/src/lib/utils/signature.ts'); const v = provenanceView(); console.log('Signature: ' + v.manifest); console.log(v.depthLine); console.log('Copyright (c) ' + COPYRIGHT_YEAR + ' ' + BMI_STELLAR_SIGNATURE_BUILDER); console.log('License: ' + LICENSE_LINE); console.log('Source: ' + SOURCE_LINE); console.log('Contact: ' + BMI_STELLAR_SIGNATURE_CONTACT);"
 }
 
 run_step() {
@@ -118,7 +120,7 @@ show_version() {
 
 doctor() {
   local health=0
-  local node_ver node_major bun_ver pinned_bun hooks_path gates workflows
+  local node_ver node_major deno_ver pinned_deno hooks_path gates workflows
 
   echo "BMI Stellar doctor - environment diagnostics"
   echo ""
@@ -130,12 +132,12 @@ doctor() {
   echo "  ├─ $(sed -n '3p' <<<"$sig_report_out")"
   echo "  ├─ OS: $(uname -s) $(uname -m), $(nproc 2>/dev/null || echo '?') cores"
 
-  bun_ver="$("$BUN_BIN" --version)"
-  pinned_bun="$(sed -n 's/.*"packageManager": *"bun@\([^"]*\)".*/\1/p' package.json | head -1)"
-  if [ "${pinned_bun:-}" = "$bun_ver" ]; then
-    doctor_ok "Bun ${bun_ver} matches the packageManager pin"
+  deno_ver="$("$DENO_BIN" --version | sed -n '1s/^deno //p')"
+  pinned_deno="$(awk '$1 == "deno" { print $2 }' .tool-versions)"
+  if [ "${pinned_deno:-}" = "$deno_ver" ]; then
+    doctor_ok "Deno ${deno_ver} matches the .tool-versions pin"
   else
-    doctor_fail "Bun ${bun_ver} != packageManager pin ${pinned_bun:-<none>}"
+    doctor_fail "Deno ${deno_ver} != .tool-versions pin ${pinned_deno:-<none>}"
     health=1
   fi
 
@@ -150,7 +152,7 @@ doctor() {
       health=1
     fi
   else
-    doctor_warn "Node not on PATH (bun-only host; the CI lane installs Node from the engines range)"
+    doctor_warn "Node not on PATH (Deno-only host; the CI lane installs Node from the engines range)"
   fi
 
   if [ "$(git config user.name 2>/dev/null || true)" != "" ] && [ "$(git config user.email 2>/dev/null || true)" != "" ]; then
@@ -172,10 +174,10 @@ doctor() {
   doctor_ok "Gate inventory: ${gates} gate(s) in scripts/gates/, ${workflows} workflow(s) in .github/workflows/"
 
   echo "  ├─ Surface checks:"
-  if "$BUN_BIN" run audit:version-sync >/dev/null 2>&1; then
+  if deno task audit:version-sync >/dev/null 2>&1; then
     doctor_ok "Version surfaces in sync with package.json v${BMI_VERSION}"
   else
-    doctor_fail "Version surfaces disagree with package.json v${BMI_VERSION} (run: bun run audit:version-sync)"
+    doctor_fail "Version surfaces disagree with package.json v${BMI_VERSION} (run: deno task audit:version-sync)"
     health=1
   fi
   if bash scripts/gates/check-actions-pins.sh >/tmp/bmi-doctor-pins.log 2>&1; then
@@ -200,64 +202,65 @@ doctor() {
 }
 
 check_all() {
-  run_step "format:check"      "$BUN_BIN" run format:check
-  run_step "audit:deps"        "$BUN_BIN" run audit:deps
-  run_step "audit:supply-chain" "$BUN_BIN" run audit:supply-chain
-  run_step "audit:loc"         "$BUN_BIN" run audit:loc
+  run_step "format:check"      deno task format:check
+  run_step "audit:deps"        deno task audit:deps
+  run_step "audit:supply-chain" deno task audit:supply-chain
+  run_step "audit:loc"         deno task audit:loc
   run_step "audit:scripts-loc" bash scripts/gates/check-scripts-loc.sh
-  run_step "audit:headers"     "$BUN_BIN" run audit:headers
-  run_step "audit:proof-manifest" "$BUN_BIN" run audit:proof-manifest
-  run_step "audit:version-sync" "$BUN_BIN" run audit:version-sync
-  run_step "audit:release-ledger" "$BUN_BIN" run audit:release-ledger
-  run_step "audit:branding"    "$BUN_BIN" run audit:branding
-  run_step "audit:signature"   "$BUN_BIN" run audit:signature
-  run_step "audit:pwa-offline" "$BUN_BIN" run audit:pwa-offline
-  run_step "type-check"        "$BUN_BIN" run check
-  run_step "lint"              "$BUN_BIN" run lint
-  run_step "test:ci"           "$BUN_BIN" run test:ci
-  run_step "build"             "$BUN_BIN" run build
-  run_step "audit:artifact"    "$BUN_BIN" run audit:artifact
+  run_step "audit:headers"     deno task audit:headers
+  run_step "audit:proof-manifest" deno task audit:proof-manifest
+  run_step "audit:version-sync" deno task audit:version-sync
+  run_step "audit:release-ledger" deno task audit:release-ledger
+  run_step "audit:branding"    deno task audit:branding
+  run_step "audit:signature"   deno task audit:signature
+  run_step "audit:pwa-offline" deno task audit:pwa-offline
+  run_step "test:deno-audit" deno task test:deno-audit
+  run_step "type-check"        deno task check
+  run_step "lint"              deno task lint
+  run_step "test:ci"           deno task test:ci
+  run_step "build"             deno task build
+  run_step "audit:artifact"    deno task audit:artifact
 }
 
 quick() {
-  run_step "format:check"      "$BUN_BIN" run format:check
-  run_step "audit:loc"         "$BUN_BIN" run audit:loc
+  run_step "format:check"      deno task format:check
+  run_step "audit:loc"         deno task audit:loc
   run_step "audit:scripts-loc" bash scripts/gates/check-scripts-loc.sh
-  run_step "audit:headers"     "$BUN_BIN" run audit:headers
-  run_step "audit:proof-manifest" "$BUN_BIN" run audit:proof-manifest
-  run_step "audit:version-sync" "$BUN_BIN" run audit:version-sync
-  run_step "audit:release-ledger" "$BUN_BIN" run audit:release-ledger
-  run_step "audit:branding"    "$BUN_BIN" run audit:branding
-  run_step "audit:signature"   "$BUN_BIN" run audit:signature
-  run_step "audit:pwa-offline" "$BUN_BIN" run audit:pwa-offline
-  run_step "type-check"        "$BUN_BIN" run check
-  run_step "lint"              "$BUN_BIN" run lint
-  run_step "test:fast"         "$BUN_BIN" run test:fast
-  run_step "build"             "$BUN_BIN" run build
-  run_step "audit:artifact"    "$BUN_BIN" run audit:artifact
+  run_step "audit:headers"     deno task audit:headers
+  run_step "audit:proof-manifest" deno task audit:proof-manifest
+  run_step "audit:version-sync" deno task audit:version-sync
+  run_step "audit:release-ledger" deno task audit:release-ledger
+  run_step "audit:branding"    deno task audit:branding
+  run_step "audit:signature"   deno task audit:signature
+  run_step "audit:pwa-offline" deno task audit:pwa-offline
+  run_step "type-check"        deno task check
+  run_step "lint"              deno task lint
+  run_step "test:fast"         deno task test:fast
+  run_step "build"             deno task build
+  run_step "audit:artifact"    deno task audit:artifact
 }
 
 audit_only() {
-  run_step "format:check"      "$BUN_BIN" run format:check
-  run_step "audit:deps"        "$BUN_BIN" run audit:deps
-  run_step "audit:supply-chain" "$BUN_BIN" run audit:supply-chain
-  run_step "audit:loc"         "$BUN_BIN" run audit:loc
+  run_step "format:check"      deno task format:check
+  run_step "audit:deps"        deno task audit:deps
+  run_step "audit:supply-chain" deno task audit:supply-chain
+  run_step "audit:loc"         deno task audit:loc
   run_step "audit:scripts-loc" bash scripts/gates/check-scripts-loc.sh
-  run_step "audit:headers"     "$BUN_BIN" run audit:headers
-  run_step "audit:proof-manifest" "$BUN_BIN" run audit:proof-manifest
-  run_step "audit:version-sync" "$BUN_BIN" run audit:version-sync
-  run_step "audit:release-ledger" "$BUN_BIN" run audit:release-ledger
-  run_step "audit:branding"    "$BUN_BIN" run audit:branding
-  run_step "audit:signature"   "$BUN_BIN" run audit:signature
-  run_step "audit:pwa-offline" "$BUN_BIN" run audit:pwa-offline
+  run_step "audit:headers"     deno task audit:headers
+  run_step "audit:proof-manifest" deno task audit:proof-manifest
+  run_step "audit:version-sync" deno task audit:version-sync
+  run_step "audit:release-ledger" deno task audit:release-ledger
+  run_step "audit:branding"    deno task audit:branding
+  run_step "audit:signature"   deno task audit:signature
+  run_step "audit:pwa-offline" deno task audit:pwa-offline
 }
 
 test_only() {
-  run_step "test:ci"           "$BUN_BIN" run test:ci
+  run_step "test:ci"           deno task test:ci
 }
 
 build_only() {
-  run_step "build"             "$BUN_BIN" run build
+  run_step "build"             deno task build
 }
 
 case "$MODE" in
@@ -284,7 +287,7 @@ Modes:
   audit      Only format:check + the 10 audit-* steps.
   test       Only vitest test:ci.
   build      Only vite production build.
-  doctor     Environment diagnostics (bun/node pins, git identity, hooks,
+  doctor     Environment diagnostics (Deno/Node pins, git identity, hooks,
              version surfaces, actions pins) - zelynic-style tree output.
   -V         Print the script version and the depth signature (the
              version reads live from package.json).

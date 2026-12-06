@@ -25,7 +25,7 @@
 
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { extractChangelogHistory } from '../../src/lib/utils/changelog';
+import { extractChangelogHistory } from '../../src/lib/utils/changelog.ts';
 
 const LOG_COMMITS = 2000;
 const RELEASE_SUBJECT = /^release v(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)(?: |$)/;

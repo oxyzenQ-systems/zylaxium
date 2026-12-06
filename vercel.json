@@ -1,5 +1,5 @@
 {
 	"framework": "sveltekit",
-	"installCommand": "bun install",
-	"buildCommand": "bun run build"
+	"installCommand": "npm install --ignore-scripts",
+	"buildCommand": "npm run prepare && npm run build"
 }

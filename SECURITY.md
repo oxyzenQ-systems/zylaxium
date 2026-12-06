@@ -37,7 +37,7 @@ We deeply appreciate responsible disclosure and take all reports seriously.
 
 1. Use the [GitHub Security Advisories](https://github.com/oxyzenQ/bmi/security/advisories/new) feature to report issues privately.
 2. Provide detailed steps to reproduce the vulnerability.
-3. Include environment details: browser, OS, Node/Bun version.
+3. Include environment details: browser, OS, Deno version, and Node version when relevant.
 4. If applicable, describe the potential impact (data exposure, privilege escalation, etc.).
 
 > [!WARNING]

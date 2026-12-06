@@ -16,7 +16,7 @@ import { defineConfig } from 'vitest/config';
  * `../src/...` paths (the include law: a law the proofs verify is a law
  * the app runs - no copies, no re-implementations).
  *
- * Run: bun run test:proofs -- proofs/<harness>.test.ts
+ * Run: deno task test:proofs -- proofs/<harness>.test.ts
  * CI runs one invocation per harness (the proofs.yml matrix) so a verdict
  * is never lost to a sibling's budget.
  */

@@ -31,13 +31,13 @@
  * not measured. Run via `scripts/proof/run-proof.sh` (which pins and
  * verifies the browser binary) or directly:
  *
- *   bun run scripts/proof/run-proof.ts [--chrome <path>] [--report <file>]
+ *   deno task scripts/proof/run-proof.ts [--chrome <path>] [--report <file>]
  */
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { CdpPage, launchChrome, waitForDebugger } from './cdp-client';
+import { CdpPage, launchChrome, waitForDebugger } from './cdp-client.ts';
 import {
 	COLLECTOR_SOURCE,
 	FILL_AND_CALC,
@@ -61,9 +61,9 @@ import {
 	ESTABLISH_AUDIT,
 	CLEAR_LEDGER_VIA_UI,
 	DIALOG_DUMP
-} from './page-sources';
-import { runSealCustodyFlow, SEED_SEALED_LEDGER } from './custody-sources';
-import { runInstallClaim } from './install-sources';
+} from './page-sources.ts';
+import { runSealCustodyFlow, SEED_SEALED_LEDGER } from './custody-sources.ts';
+import { runInstallClaim } from './install-sources.ts';
 
 // ── Configuration ──
 const REPO_ROOT = resolve(import.meta.dir, '../..');
@@ -224,8 +224,8 @@ function closeEnough(actual: string, expected: string, label: string): void {
 async function main(): Promise<number> {
 	const chromePath = argValue('--chrome') ?? DEFAULT_CHROME;
 	const reportPath = argValue('--report');
-	let server: ReturnType<typeof Bun.spawn> | null = null;
-	let chrome: ReturnType<typeof Bun.spawn> | null = null;
+	let server: Deno.ChildProcess | null = null;
+	let chrome: Deno.ChildProcess | null = null;
 	let page: CdpPage | null = null;
 	let exportFileText: string | null = null;
 	const userDir = mkdtempSync(join(tmpdir(), 'bmi-proof-'));
@@ -233,31 +233,21 @@ async function main(): Promise<number> {
 	try {
 		// ── Bring-up ──
 		console.log('proof: starting vite preview and pinned chrome-headless-shell');
-		// Spawn the vite CLI directly so the cleanup kill takes down the actual server process, not an intermediate `bun run`.
-		server = Bun.spawn(
-			[
-				'./node_modules/.bin/vite',
-				'preview',
-				'--host',
-				'127.0.0.1',
-				'--port',
-				String(PREVIEW_PORT),
-				'--strictPort'
-			],
-			{
-				cwd: REPO_ROOT,
-				stdout: 'ignore',
-				stderr: 'ignore'
-			}
-		);
+		// Spawn the vite CLI directly so cleanup stops the server process itself.
+		server = new Deno.Command('./node_modules/.bin/vite', {
+			args: ['preview', '--host', '127.0.0.1', '--port', String(PREVIEW_PORT), '--strictPort'],
+			cwd: REPO_ROOT,
+			stdout: 'null',
+			stderr: 'null'
+		}).spawn();
 		await waitForHttp(`${BASE_URL}/`);
 
 		chrome = launchChrome(chromePath, userDir, BROWSER_PORT);
-		await sleep(600);
-		if (chrome.exitCode !== null) {
+		const chromeStatus = await Promise.race([chrome.status, sleep(600).then(() => null)]);
+		if (chromeStatus !== null) {
 			const stderr = await new Response(chrome.stderr).text();
 			throw new Error(
-				`chrome-headless-shell exited immediately (code ${String(chrome.exitCode)}): ${stderr.slice(0, 400)}`
+				`chrome-headless-shell exited immediately (code ${String(chromeStatus.code)}): ${stderr.slice(0, 400)}`
 			);
 		}
 		try {

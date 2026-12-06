@@ -11,7 +11,7 @@ This guide is the wake-up checklist for BMI Stellar after a quiet period of 1-5 
 
 - App: BMI Stellar
 - Version: `80.7.3`
-- Runtime: Bun `1.3.11` from `package.json#packageManager`
+- Toolchain: Deno `2.9.8` from `.tool-versions`
 - Node range: `>=22 <27`
 - Framework: SvelteKit 3, Svelte 5, TypeScript
 - Engine toolchain: Rust `1.98.1` pinned in `engine/argon2id/rust-toolchain.toml` (only needed to rebuild the wasm KDF artifact via `scripts/ci/wasm-provenance.sh --refresh`; the embedded artifact is verified against the crate in CI without a local Rust install)
@@ -21,10 +21,10 @@ This guide is the wake-up checklist for BMI Stellar after a quiet period of 1-5 
 ## Wake-Up Order
 
 1. Install the pinned toolchain if possible.
-2. Run the one-command bring-up: `./scripts/setup.sh` (toolchain check against the `packageManager` pin, `bun install --frozen-lockfile`, and the pre-commit gate wiring in three idempotent phases). Or run the steps by hand:
+2. Run the one-command bring-up: `./scripts/setup.sh` (toolchain check against the `.tool-versions` pin, `deno install --frozen`, and the pre-commit gate wiring in three idempotent phases). Or run the steps by hand:
 
 ```bash
-bun install --frozen-lockfile
+deno install --frozen
 ```
 
 3. Run the validation gate. The canonical entry point is the local gatekeeper:
@@ -33,15 +33,15 @@ bun install --frozen-lockfile
 ./scripts/build.sh check-all
 ```
 
-This runs the full chain (format:check → the eleven audits → check → lint → test:ci → build — the exact enumeration lives in `scripts/build.sh` under `check_all`). The lighter `bun run verify` runs four of the eleven audits and uses `test:run` instead of `test:ci`.
+This runs the full chain (format:check → the eleven audits → check → lint → test:ci → build — the exact enumeration lives in `scripts/build.sh` under `check_all`). The lighter `deno task verify` runs four of the eleven audits and uses `test:run` instead of `test:ci`.
 
-4. If the frozen install fails because the ecosystem moved, upgrade Bun/Node first, then make dependency changes in a dedicated maintenance commit.
-5. If `audit:deps` fails because new advisories were published against pinned transitive deps during the dormant period, bump the relevant `overrides` in `package.json` (do not weaken crypto deps). If no fixed release exists within the pinned major, add a temporary entry with a reason and an expiry to `scripts/audit-allowlist.json` instead of weakening the gate. Re-run `bun install` then `./scripts/build.sh check-all`.
+4. If the frozen install fails because the ecosystem moved, update Deno or Node deliberately, then make dependency changes in a dedicated maintenance commit.
+5. If `audit:deps` fails because new advisories were published against pinned transitive deps during the dormant period, bump the relevant `overrides` in `package.json` (do not weaken crypto deps). If no fixed release exists within the pinned major, add a temporary entry with a reason and an expiry to `scripts/audit-allowlist.json` instead of weakening the gate. Re-run `deno update --compatible --lockfile-only`, then `deno install --frozen` and `./scripts/build.sh check-all`.
 6. If CI fails only because GitHub Actions runners/actions changed, update workflow actions without touching app behavior.
 
 ## CI During Dormancy
 
-- Scheduled guardians run weekly on Sunday, WIB-morning anchored: dependency maintenance (Sunday 10:00 WIB — the bun lockfile, since night-frontier-Z6 the Rust engine lockfile through the sweep's rust jobs, and since night-learning-into-darkness-1 the AXP1-ZnQ (Architect's eXecution Protocol 1) repos-for-ci address refresh, which re-probes the whole mirror catalog after the dependency update and rides the same weekly commit), CodeQL (Sunday 10:00 WIB), the security audit (Sunday 10:30 WIB, 30 minutes after maintenance so it audits the refreshed lockfiles — `bun.lock` and `engine/argon2id/Cargo.lock`), and the runtime proof harness (Sunday 11:00 WIB, nineteen fail-closed runtime claims in a pinned browser).
+- Scheduled guardians run weekly on Sunday, WIB-morning anchored: dependency maintenance (Sunday 10:00 WIB — the `deno.lock`, Rust engine lockfile, and AXP1-ZnQ apt mirror refresh share one maintenance commit), CodeQL (Sunday 10:00 WIB), the security audit (Sunday 10:30 WIB, 30 minutes after maintenance so it audits refreshed lockfiles), and the runtime proof harness (Sunday 11:00 WIB, nineteen fail-closed runtime claims in a pinned browser).
 - GitHub disables scheduled workflows after 60 days without repository activity and sends one notice. This is expected while dormant; re-enable each workflow from the Actions tab (or `gh workflow enable <name>`) as part of wake-up.
 - The self-heal and runtime-probe lanes are retired, so the estate carries no Workflows-write credential at all: pin freshness re-reads on every commit through the pre-commit advisory gate, the sweep heals on demand, and every automation commit rides the committer's own credentials (the Sunday ship lane carries the single exception - the owner's repo-scoped, contents-only `MAINTENANCE_PAT`).
 - The dependency maintenance workflow ships its weekly commit with the owner's `MAINTENANCE_PAT` (GITHUB_TOKEN fallback): the ruleset evaluates the push's identity and the built-in github-actions[bot] cannot enter a bypass list at all, so the ship lane pushes as the owner and the landed commit triggers the push CI fleet for public validation. The lane itself validates the refreshed lockfiles before committing, the preflight fails fast and loud inside one minute on a missing or expired secret, and no-op weeks stay green without touching the credential.
@@ -83,29 +83,29 @@ Use a production build or deployed preview.
 7. Expected result: the real BMI Stellar app shell opens. The black `BMI Stellar is offline` fallback should not appear if the app shell was previously cached.
 8. Re-enable network and refresh once to confirm updates still work.
 
-Always run `bun run audit:pwa-offline` after changing [src/service-worker/index.ts](src/service-worker/index.ts).
+Always run `deno task audit:pwa-offline` after changing [src/service-worker/index.ts](src/service-worker/index.ts).
 
 ## Release/Deploy Notes
 
-- Local production build: `bun run build`
-- Preview production build: `bun run preview`
+- Local production build: `deno task build`
+- Preview production build: `deno task preview`
 - Vercel runtime: `nodejs26.x` in workflows
 - Release tags: `v<major>.<minor>.<patch>` (pre-release: `-<suffix>`)
-- Version sync: `bun run bmi-update-version <version>`
+- Version sync: `deno task bmi-update-version <version>`
 
 Do not edit version strings manually across files.
 
 ## Dependency Policy
 
 - Prefer minimal compatible updates.
-- Keep `bun.lock` committed.
-- Use `bun install --frozen-lockfile` in CI.
-- Run `bun run audit:deps` (policy-gated scan) after dependency changes. It fails on critical/high/moderate advisories unless an unexpired entry in `scripts/audit-allowlist.json` accepts them; low advisories warn without blocking.
+- Keep `deno.lock` committed.
+- Use `deno install --frozen` in CI.
+- Run `deno task audit:deps` (policy-gated scan) after dependency changes. It fails on critical/high/moderate advisories unless an unexpired entry in `scripts/audit-allowlist.json` accepts them; low advisories warn without blocking.
 - Keep dependency update automation PR-first unless an emergency hotfix requires direct push.
 - Avoid adding runtime dependencies for small scripts or maintenance checks.
-- Avoid a bare `bun update --lockfile-only`: it rewrites the manifest ranges in `package.json` and can inject major overrides. Make targeted override bumps per advisory instead (the weekly workflow already restores `package.json` after its refresh).
+- Use `deno update --compatible --lockfile-only` only for an intentional lock refresh. It resolves newer releases within declared ranges; review the lock diff and run the full quality gate before committing.
 - The engine dependency tree rides a structural supply-chain policy (night-supply-1): `argon2` is exact-pinned (`=0.6.0`) and, since night-frontier-Z6, the keystore seat's `hmac` (`=0.12.1`) and `sha2` (`=0.10.9`) ride the same exact-pin rule; `engine/argon2id/deny.toml` denies git sources, unknown registries, duplicate versions, and yanked crates, and `cargo deny check bans sources` blocks every push and every swept lane. The cargo-deny scanner installs through a committed digest (`scripts/ci/install-cargo-deny.sh`) — never fetch-executed. Cargo never executes in a job that holds write permission: build gates run read-only, commit jobs only copy and stage files.
-- Run `bun run audit:supply-chain` after any manifest, lockfile, or CI change: it pins the registry-only ranges, the empty lifecycle-script trust list, the no-unpinned-fetch and no-pipe-exec rules across workflows and scripts, the well-formed recorded lock checksums, and the engine exact-pin plus deny.toml verdicts.
+- Run `deno task audit:supply-chain` after any manifest, lockfile, or CI change: it checks registry-only ranges, disabled npm lifecycle scripts, no unpinned fetches or pipe-executed downloads, every lockfile integrity hash, and the engine exact-pin plus deny.toml verdicts.
 
 ## Core Code Rules
 

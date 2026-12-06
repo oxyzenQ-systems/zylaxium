@@ -11,7 +11,6 @@
  *   - screenshot-narrow.webp
  */
 
-import { execSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -25,11 +24,20 @@ const BANNED = [
 let failed = false;
 
 for (const pattern of BANNED) {
-	const result = execSync(
-		`grep -RInE '${pattern}' src static README.md BRANDING.md docs package.json 2>/dev/null || true`,
-		{ encoding: 'utf-8', cwd: process.cwd() }
-	);
-	const trimmed = result.trim();
+	const result = await new Deno.Command('grep', {
+		args: ['-RInE', pattern, 'src', 'static', 'README.md', 'BRANDING.md', 'docs', 'package.json'],
+		cwd: Deno.cwd(),
+		stdout: 'piped',
+		stderr: 'null'
+	}).output();
+	if (result.code > 1) {
+		console.error(
+			`Branding audit could not scan files for "${pattern}" (grep exit ${result.code}).`
+		);
+		failed = true;
+		continue;
+	}
+	const trimmed = new TextDecoder().decode(result.stdout).trim();
 	if (trimmed.length > 0) {
 		console.error(`Branding audit FAILED — found banned pattern "${pattern}":`);
 		console.error(trimmed);

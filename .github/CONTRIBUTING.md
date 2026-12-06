@@ -28,9 +28,9 @@ Thank you for considering a contribution. This guide covers how to set up, devel
    git clone https://github.com/YOUR_USERNAME/bmi.git
    cd bmi
    ```
-3. **Install** dependencies using Bun:
+3. **Install** dependencies using Deno:
    ```bash
-   bun install --frozen-lockfile
+   deno install --frozen
    ```
 4. **Create** a branch for your work:
    ```bash
@@ -39,38 +39,38 @@ Thank you for considering a contribution. This guide covers how to set up, devel
 
 ## Development Workflow
 
-All commands use `bun` for speed and consistency.
+All package commands use Deno for consistency with the committed lockfile.
 
 ```bash
 # Start the local development server (with HMR)
-bun run dev
+deno task dev
 
 # Run all tests
-bun run test:run
+deno task test:run
 
 # Fast test run (excludes crypto/history-io)
-bun run test:fast
+deno task test:fast
 
 # Type-check Svelte and TypeScript
-bun run check
+deno task check
 
 # Lint your code
-bun run lint
+deno task lint
 
 # Auto-format with Prettier
-bun run format
+deno task format
 
 # Check formatting without writing
-bun run format:check
+deno task format:check
 
 # Run the complete verification suite (required before pushing)
-bun run verify
+deno task verify
 ```
 
 > [!IMPORTANT]
-> Always run `bun run verify` before pushing. This gate runs `format:check` + four audits + `check` + `lint` + `test:run` + `build` and catches regressions that individual commands may miss.
+> Always run `deno task verify` before pushing. This gate runs `format:check` + four audits + `check` + `lint` + `test:run` + `build` and catches regressions that individual commands may miss.
 >
-> The build law is depth-strict: **a warning is a failure**. `bun run check` runs svelte-check with `--fail-on-warnings`, `bun run lint` runs eslint with `--max-warnings 0`, and the production build turns every bundler warning (including the 700 KB chunk cap) into a hard error. Clean output is the only passing output.
+> The build law is depth-strict: **a warning is a failure**. `deno task check` runs svelte-check with `--fail-on-warnings`, `deno task lint` runs eslint with `--max-warnings 0`, and the production build turns every bundler warning (including the 700 KB chunk cap) into a hard error. Clean output is the only passing output.
 
 ## Project Architecture
 
@@ -177,7 +177,7 @@ perf(nav): disable backdrop-filter on low-tier devices
 
 Before opening a PR, complete this checklist:
 
-1. **Verify:** `bun run verify` passes entirely (format:check + check + lint + test:run + build).
+1. **Verify:** `deno task verify` passes entirely (format:check + check + lint + test:run + build).
 2. **Rebase:** Your branch is up to date with the latest `dev` branch.
 3. **Documentation:** Architecture or usage changes are reflected in `docs/furthermore.md` or this file.
 4. **i18n:** New user-facing strings exist in all 4 locale files.

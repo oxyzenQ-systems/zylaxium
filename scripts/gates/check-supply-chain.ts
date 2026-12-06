@@ -14,14 +14,11 @@
 //
 //   - every dependency range resolves against a registry: no "latest",
 //     "*", git/url/file/link sources anywhere in the manifest;
-//   - no dependency lifecycle scripts are trusted
-//     (trustedDependencies absent or empty - the arrayref payload
-//     rode a build script; bun runs one only for trusted packages);
-//   - no unpinned runtime fetches (bunx/npx) in npm scripts, CI
+//   - no npm lifecycle script is allowed to run during installation;
+//   - no unpinned runtime fetches (npx or remote deno run) in scripts, CI
 //     workflows, or CI scripts;
 //   - no pipe-execution of downloaded scripts (curl ... | sh) in CI;
-//   - every resolved entry in bun.lock carries an integrity checksum
-//     (the root workspace entry is the documented exception);
+//   - every npm package in deno.lock carries a registry integrity checksum;
 //   - the engine crate stays exact-pinned and the deny.toml policy
 //     keeps its deny verdicts (a silently weakened policy is a
 //     regression this gate refuses).
@@ -41,14 +38,6 @@ function pass(message: string): void {
 	console.log(`ok:   ${message}`);
 }
 
-function readJsonc(path: string): Record<string, unknown> {
-	// bun.lock is JSONC (trailing commas); strip them before parsing. The
-	// lock format never places a ",\n" sequence inside a string value, so
-	// a conservative regex strip is safe here.
-	const raw = readFileSync(path, 'utf8').replace(/,(\s*[}\]])/g, '$1');
-	return JSON.parse(raw) as Record<string, unknown>;
-}
-
 // ── package.json: the manifest shapes ────────────────────────────────────
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
 	dependencies?: DepMap;
@@ -56,8 +45,16 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
 	peerDependencies?: DepMap;
 	optionalDependencies?: DepMap;
 	scripts?: Record<string, string>;
-	trustedDependencies?: string[];
 };
+
+const pin =
+	readFileSync('.tool-versions', 'utf8').match(/^deno\s+([0-9]+\.[0-9]+\.[0-9]+)$/m)?.[1] ?? '';
+const toolVersions = readFileSync('.tool-versions', 'utf8');
+if (pin && toolVersions.split('\n').filter((line) => line.startsWith('deno ')).length === 1) {
+	pass(`Deno ${pin} is exact-pinned by .tool-versions`);
+} else {
+	fail('.tool-versions must declare exactly one exact Deno version');
+}
 
 const sections = [
 	['dependencies', pkg.dependencies],
@@ -90,63 +87,47 @@ pass(
 	`${rangeCount} manifest dependency range(s) are registry semver ranges (no latest/*, no git/url/file sources)`
 );
 
-if (pkg.trustedDependencies === undefined) {
-	pass('no trustedDependencies key - bun runs no dependency lifecycle scripts');
-} else if (Array.isArray(pkg.trustedDependencies) && pkg.trustedDependencies.length === 0) {
-	pass('trustedDependencies is empty - bun runs no dependency lifecycle scripts');
+if (!('trustedDependencies' in pkg)) {
+	pass('no trustedDependencies key remains from the previous package manager');
 } else {
-	fail(
-		`trustedDependencies lists ${pkg.trustedDependencies?.length ?? '?'} package(s) - a lifecycle-script payload rides exactly this list (the arrayref vector); remove it`
-	);
+	fail('remove the package-manager-specific trustedDependencies field');
 }
 
 const scriptTexts = Object.entries(pkg.scripts ?? {});
 const unpinnedFetch = scriptTexts.filter(
-	([name, cmd]) => name !== '_comment' && /(^|[\s"'(])(bunx|npx)\b/.test(cmd)
+	([name, cmd]) => name !== '_comment' && /(^|[\s"'(])npx\b|deno\s+run\s+https?:\/\//.test(cmd)
 );
 if (unpinnedFetch.length === 0) {
-	pass(`${scriptTexts.length} npm script(s) contain no unpinned bunx/npx runtime fetch`);
+	pass(`${scriptTexts.length} package script(s) contain no unpinned runtime fetch`);
 } else {
 	for (const [name, cmd] of unpinnedFetch) {
 		fail(`npm script "${name}" runs an unpinned package fetch: ${cmd}`);
 	}
 }
 
-// ── bun.lock: resolved entries and their recorded integrity ──────────────
-// bun's text lockfile records tarball checksums only for the entries it
-// resolved WITH integrity metadata (the current tree: 271 of 466; six
-// direct deps included - bun verifies every install against the registry
-// at install time instead, and CI runs `bun install --frozen-lockfile`).
-// Gating on universal checksum presence would false-positive the whole
-// tree, so the gate asserts what is real: every RECORDED checksum is a
-// well-formed sha digest, and no entry carries anything else in that
-// position - a forged or corrupted integrity string is the red-flag
-// shape, and the coverage number stays visible so a sudden collapse of
-// recorded checksums is noticed.
-const lock = readJsonc('bun.lock') as {
-	packages?: Record<string, Array<string | undefined>>;
+// ── deno.lock: every resolved npm package has a registry integrity hash ──
+const lock = JSON.parse(readFileSync('deno.lock', 'utf8')) as {
+	version?: string;
+	npm?: Record<string, { integrity?: string }>;
 };
-const entries = Object.entries(lock.packages ?? {});
+const entries = Object.entries(lock.npm ?? {});
 let checksummed = 0;
 let integrityFailures = 0;
 for (const [key, entry] of entries) {
-	const checksum = entry?.[3] ?? '';
-	if (typeof checksum === 'string' && checksum.startsWith('sha')) {
-		if (!/^sha\d+-[A-Za-z0-9+/=]+$/.test(checksum)) {
-			fail(`bun.lock: ${key} records a malformed integrity checksum`);
-			integrityFailures++;
-			continue;
-		}
+	if (
+		typeof entry.integrity === 'string' &&
+		/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(entry.integrity)
+	) {
 		checksummed++;
-	} else if (typeof checksum === 'string' && checksum !== '') {
-		fail(`bun.lock: ${key} records a non-checksum value in the integrity position`);
+	} else {
+		fail(`deno.lock: ${key} is missing a well-formed sha512 registry integrity checksum`);
 		integrityFailures++;
 	}
 }
-if (integrityFailures === 0 && checksummed > 0) {
-	pass(
-		`${checksummed}/${entries.length} bun.lock entries record well-formed sha integrity (the rest verify at frozen-lockfile install time)`
-	);
+if (lock.version !== '5' || entries.length === 0) {
+	fail('deno.lock has an unsupported format version or no resolved npm packages');
+} else if (integrityFailures === 0) {
+	pass(`all ${checksummed} deno.lock npm packages carry sha512 registry integrity checksums`);
 }
 
 // ── CI: no unpinned fetches, no pipe-executed downloads ──────────────────
@@ -166,8 +147,8 @@ for (const dir of ['.github/workflows', 'scripts/ci', 'scripts/dev', 'scripts/re
 }
 let execPatternFailures = 0;
 for (const [file, text] of scanTargets) {
-	if (/(^|[\s"'(])(bunx|npx)\b/.test(text)) {
-		fail(`${file}: unpinned bunx/npx runtime fetch present`);
+	if (/(^|[\s"'(])npx\b|deno\s+run\s+https?:\/\//.test(text)) {
+		fail(`${file}: unpinned package fetch or remote Deno script present`);
 		execPatternFailures++;
 	}
 	if (/curl[^|]*\|\s*(ba)?sh\b/.test(text)) {

@@ -4,8 +4,8 @@
 
 set -Eeuo pipefail
 
-readonly REQUIRED_BIN="bun"
-readonly VERIFY_CMD=("bun" "run" "verify")
+readonly REQUIRED_BIN="deno"
+readonly VERIFY_CMD=("deno" "task" "verify")
 
 require() {
 	command -v "$1" >/dev/null 2>&1 || {
@@ -18,7 +18,7 @@ main() {
 	require "$REQUIRED_BIN"
 
 	printf '%s\n' \
-		'Running deep verification:' \
+		'Running deep verification through Deno:' \
 		'  format:check -> check -> lint -> test:run -> build'
 
 	"${VERIFY_CMD[@]}"

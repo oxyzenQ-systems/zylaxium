@@ -1,5 +1,5 @@
 {
-	"$comment": "AXP1-ZnQ self-test scenarios (night-solid-defense-1). Every verdict class of scripts/gates/axp1-znq.ts replayed against a frozen clock (2026-06-01 UTC) - no network. baselineAdvisories/survivingAdvisories mirror the two bun audit --json sweeps (current tree, refreshed scratch tree); allowlist carries the entries in play. expectedVerdict plus expectedExitCode is the contract the engine must hold.",
+	"$comment": "AXP1-ZnQ self-test scenarios (night-solid-defense-1). Every verdict class of scripts/gates/axp1-znq.ts replayed against a frozen clock (2026-06-01 UTC) - no network. baselineAdvisories/survivingAdvisories mirror the two deno audit sweeps (current tree, refreshed scratch tree); allowlist carries the entries in play. expectedVerdict plus expectedExitCode is the contract the engine must hold.",
 	"scenarios": [
 		{
 			"name": "clean tree - no advisories at all",
@@ -211,6 +211,47 @@
 			],
 			"survivingAdvisories": [],
 			"allowlist": [],
+			"expectedVerdict": "CALL-OWNER",
+			"expectedExitCode": 1
+		},
+		{
+			"name": "escalated - stale allowlist entry absent from both audit reports",
+			"baselineAdvisories": [],
+			"survivingAdvisories": [],
+			"allowlist": [
+				{
+					"id": "GHSA-selftest-stale-01",
+					"package": "tar",
+					"severity": "high",
+					"reason": "This advisory was removed from the active database.",
+					"expires": "2099-01-01"
+				}
+			],
+			"expectedVerdict": "CALL-OWNER",
+			"expectedExitCode": 1
+		},
+		{
+			"name": "regression - an allowlisted advisory appears only after refresh",
+			"baselineAdvisories": [],
+			"survivingAdvisories": [
+				{
+					"name": "tar",
+					"severity": "high",
+					"ghsa": "GHSA-selftest-allowlisted-reg-01",
+					"title": "A refresh introduced a vulnerable tar release",
+					"url": "https://github.com/advisories/GHSA-selftest-allowlisted-reg-01",
+					"vulnerableVersions": "<8.0.0"
+				}
+			],
+			"allowlist": [
+				{
+					"id": "GHSA-selftest-allowlisted-reg-01",
+					"package": "tar",
+					"severity": "high",
+					"reason": "Existing acceptance must not silence a refresh regression.",
+					"expires": "2099-01-01"
+				}
+			],
 			"expectedVerdict": "CALL-OWNER",
 			"expectedExitCode": 1
 		}

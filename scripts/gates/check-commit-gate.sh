@@ -45,25 +45,14 @@ if [ -f scripts/gates/check-name-case.py ] && command -v python3 >/dev/null 2>&1
 	run_gate "name-case law" python3 scripts/gates/check-name-case.py
 fi
 
-BUN_BIN=""
-if command -v bun >/dev/null 2>&1; then
-	BUN_BIN="bun"
-elif [ -x "$HOME/.bun/bin/bun" ]; then
-	BUN_BIN="$HOME/.bun/bin/bun"
-	export PATH="$HOME/.bun/bin:$PATH"
-fi
-if [ -n "$BUN_BIN" ]; then
-	# Prettier joins the fast family (CI #719): format:check is the first
-	# Build & Test step CI enforces and costs ~2s locally, so a splice or
-	# edit that drifts from the format law now fails at commit time on the
-	# contributor's machine instead of the first CI run after a push.
-	run_gate "prettier format (CI step 1)" "$BUN_BIN" run format:check
-	run_gate "loc ratchet (600/1000)" "$BUN_BIN" run audit:loc
-	run_gate "version surfaces" "$BUN_BIN" run audit:version-sync
-	run_gate "supply chain policy" "$BUN_BIN" run audit:supply-chain
-	run_gate "signature surfaces" "$BUN_BIN" run audit:signature
+if command -v deno >/dev/null 2>&1; then
+	run_gate "prettier format (CI step 1)" deno task format:check
+	run_gate "loc ratchet (600/1000)" deno task audit:loc
+	run_gate "version surfaces" deno task audit:version-sync
+	run_gate "supply chain policy" deno task audit:supply-chain
+	run_gate "signature surfaces" deno task audit:signature
 else
-	echo "  [SKIP] prettier format + loc ratchet + version surfaces (bun not installed)"
+	echo "  [SKIP] Deno checks (Deno not installed)"
 fi
 
 # Advisory by design: warn mode never fails, the shape verdict prints.
