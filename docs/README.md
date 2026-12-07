@@ -71,19 +71,19 @@ before relying on a specific number, path, or symbol name.
 
 ## The workflow lanes (.github/workflows/)
 
-| Lane                 | Name                                      | Trigger                      | What it runs                                                         |
-| -------------------- | ----------------------------------------- | ---------------------------- | -------------------------------------------------------------------- |
-| `ci.yml`             | zylaxium Guard - CI                       | push, pull_request           | The quality gate: `build.sh check-all -q` + the wasm provenance lane |
-| `gate-keepers.yml`   | zylaxium Guard - Gate-keepers             | push, pull_request           | The wholesale non-code gate-keepers lane                             |
-| `docs-ci.yml`        | zylaxium Guard - Docs                     | push, pull_request           | The documentation spelling check (codespell, pinned)                 |
-| `proofs.yml`         | zylaxium Guard - Proofs                   | push, pull_request           | The proof suites (`test:proofs`)                                     |
-| `codeql.yml`         | zylaxium Guard - CodeQL                   | push, pull_request, schedule | GitHub CodeQL security analysis                                      |
-| `security-audit.yml` | zylaxium Guard - Security Audit           | schedule                     | The weekly audit of the refreshed tree (Sunday 03:30 UTC)            |
-| `maintenance.yml`    | zylaxium Guard - Dependency Maintenance   | schedule                     | The weekly deps + address refresh onto the night-* slot branches     |
-| `axp1-znq.yml`       | zylaxium Guard - AXP1-ZnQ Defense Verdict | workflow_run, dispatch       | The supply-chain defense verdict after the weekly maintenance run    |
-| `runtime-proof.yml`  | zylaxium Guard - Runtime Proof            | schedule, dispatch           | The live runtime claims proven on schedule (Sunday 04:00 UTC)        |
-| `release.yml`        | zylaxium Guard - Release                  | tag push (`v*`)              | The release archive, signature, and attestation pipeline             |
-| `pr-ship.yml`        | zylaxium Guard - Task Ship                | push (night-*), dispatch     | The task ship lane: opens the task pull request, merges once clean   |
+| Lane                 | Name                                      | Trigger                      | What it runs                                                                                             |
+| -------------------- | ----------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `ci.yml`             | zylaxium Guard - CI                       | push, pull_request           | The quality gate: `build.sh check-all -q` + the wasm provenance lane                                     |
+| `gate-keepers.yml`   | zylaxium Guard - Gate-keepers             | push, pull_request           | The wholesale non-code gate-keepers lane                                                                 |
+| `docs-ci.yml`        | zylaxium Guard - Docs                     | push, pull_request           | The documentation spelling check (codespell, pinned)                                                     |
+| `proofs.yml`         | zylaxium Guard - Proofs                   | push, pull_request           | The proof suites (`test:proofs`)                                                                         |
+| `codeql.yml`         | zylaxium Guard - CodeQL                   | push, pull_request, schedule | GitHub CodeQL security analysis                                                                          |
+| `security-audit.yml` | zylaxium Guard - Security Audit           | schedule                     | The weekly audit of the refreshed tree (Sunday 03:30 UTC)                                                |
+| `maintenance.yml`    | zylaxium Guard - Dependency Maintenance   | schedule                     | The weekly deps + address refresh onto the night-* slot branches                                         |
+| `axp1-znq.yml`       | zylaxium Guard - AXP1-ZnQ Defense Verdict | workflow_run, dispatch       | The supply-chain defense verdict after the weekly maintenance run                                        |
+| `runtime-proof.yml`  | zylaxium Guard - Runtime Proof            | schedule, dispatch           | The live runtime claims proven on schedule (Sunday 04:00 UTC)                                            |
+| `release.yml`        | zylaxium Guard - Release                  | tag push (`v*`)              | The release archive, signature, and attestation pipeline                                                 |
+| `pr-ship.yml`        | zylaxium Guard - Task Ship                | push (night-*), dispatch     | The task ship lane: opens the task pull request, squash-merges once every check run on the head is green |
 
 <!-- BMI-DISCLAIMER -->
 <!--
