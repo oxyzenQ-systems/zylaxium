@@ -125,6 +125,13 @@ const zh: TranslationDict = {
 	'crypto.passphrase_placeholder': '\u8f93\u5165\u5bc6\u7801',
 	'crypto.confirm_placeholder': '\u786e\u8ba4\u5bc6\u7801',
 	'crypto.unlock_import': '\u89e3\u9501\u548c\u5bfc\u5165',
+	'crypto.unlock_title': '\u89e3\u9501\u52a0\u5bc6\u5386\u53f2\u8bb0\u5f55',
+	'crypto.unlock_description':
+		'\u60a8\u7684\u5386\u53f2\u8bb0\u5f55\u5df2\u52a0\u5bc6\uff0c\u672c\u6b21\u4f1a\u8bdd\u5c1a\u65e0\u5bc6\u94a5\u3002\u8f93\u5165\u5bc6\u7801\u77ed\u8bed\u5373\u53ef\u6062\u590d\u3002',
+	'crypto.unlock_action': '\u89e3\u9501',
+	'crypto.unlock_later': '\u6682\u4e0d',
+	'crypto.unlock_success':
+		'\u5386\u53f2\u8bb0\u5f55\u5df2\u89e3\u9501 \u2014 \u60a8\u7684\u52a0\u5bc6\u5386\u53f2\u8bb0\u5f55\u5df2\u6062\u590d\u3002',
 	'crypto.processing': '\u5904\u7406\u4e2d...',
 	'crypto.preparing': '\u51c6\u5907\u4e2d...',
 	'crypto.error_empty': '\u5bc6\u7801\u77ed\u8bed\u4e0d\u80fd\u4e3a\u7a7a',
@@ -517,6 +524,7 @@ const zh: TranslationDict = {
 	'pwa.up_to_date': '您已经在使用最新版本的 zylaxium。',
 	'pwa.update_check_failed': '检查更新失败。请检查连接后重试。',
 	'pwa.update_now': '立即更新',
+	'pwa.updating': '正在应用更新...',
 	'pwa.install_fallback': '请使用浏览器地址栏中的安装图标，或打开浏览器菜单并选择安装应用。',
 	'pwa.install_btn': '\u5b89\u88c5',
 	'pwa.offline': '\u79bb\u7ebf',

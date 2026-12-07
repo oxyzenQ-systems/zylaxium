@@ -128,6 +128,13 @@ const ja: TranslationDict = {
 	'crypto.passphrase_placeholder': '\u30d1\u30b9\u30d5\u30ec\u30fc\u30ba\u3092\u5165\u529b',
 	'crypto.confirm_placeholder': '\u30d1\u30b9\u30d5\u30ec\u30fc\u30ba\u3092\u78ba\u8a8d',
 	'crypto.unlock_import': '\u89e3\u9396\u3057\u3066\u30a4\u30f3\u30dd\u30fc\u30c8',
+	'crypto.unlock_title': '\u6697\u53f7\u5316\u5c65\u6b74\u306e\u89e3\u9664',
+	'crypto.unlock_description':
+		'\u5c65\u6b74\u306f\u6697\u53f7\u5316\u3055\u308c\u3066\u304a\u308a\u3001\u3053\u306e\u30bb\u30c3\u30b7\u30e7\u30f3\u306b\u306f\u307e\u3060\u9375\u304c\u3042\u308a\u307e\u305b\u3093\u3002\u30d1\u30b9\u30d5\u30ec\u30fc\u30ba\u3092\u5165\u529b\u3057\u3066\u5fa9\u5143\u3057\u3066\u304f\u3060\u3055\u3044\u3002',
+	'crypto.unlock_action': '\u89e3\u9664',
+	'crypto.unlock_later': '\u5f8c\u3067',
+	'crypto.unlock_success':
+		'\u5c65\u6b74\u304c\u89e3\u9664\u3055\u308c\u307e\u3057\u305f\u3002\u6697\u53f7\u5316\u3055\u308c\u305f\u5c65\u6b74\u304c\u5fa9\u5143\u3055\u308c\u307e\u3057\u305f\u3002',
 	'crypto.processing': '\u51e6\u7406\u4e2d...',
 	'crypto.preparing': '\u6e96\u5099\u4e2d...',
 	'crypto.error_empty':
@@ -551,6 +558,7 @@ const ja: TranslationDict = {
 	'pwa.up_to_date': 'zylaxium はすでに最新バージョンです。',
 	'pwa.update_check_failed': '更新の確認に失敗しました。接続を確認してもう一度お試しください。',
 	'pwa.update_now': '今すぐ更新',
+	'pwa.updating': '更新を適用中...',
 	'pwa.install_fallback':
 		'ブラウザのアドレスバーにあるインストールアイコン、またはブラウザメニューの「アプリをインストール」を使用してください。',
 	'pwa.install_btn': '\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb',

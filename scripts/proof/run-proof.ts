@@ -31,12 +31,13 @@
  * not measured. Run via `scripts/proof/run-proof.sh` (which pins and
  * verifies the browser binary) or directly:
  *
- *   deno task scripts/proof/run-proof.ts [--chrome <path>] [--report <file>]
+ *   deno run --allow-read=. --allow-read=/tmp --allow-write=. --allow-write=/tmp --allow-env --allow-run --allow-net=127.0.0.1 --no-prompt scripts/proof/run-proof.ts [--chrome <path>] [--report <file>]
  */
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CdpPage, launchChrome, waitForDebugger } from './cdp-client.ts';
 import {
 	COLLECTOR_SOURCE,
@@ -66,13 +67,18 @@ import { runSealCustodyFlow, SEED_SEALED_LEDGER } from './custody-sources.ts';
 import { runInstallClaim } from './install-sources.ts';
 
 // ── Configuration ──
-const REPO_ROOT = resolve(import.meta.dir, '../..');
+// Directory derivation rides `import.meta.url` (standard ESM), not
+// `import.meta.dir` (a Deno-global that is undefined when the project
+// runs under Deno's node-compat mode - the 2026-12-06 scheduled lane
+// died past the invocation on exactly this).
+const THIS_DIR = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(THIS_DIR, '../..');
 const PREVIEW_PORT = 4177;
 const BROWSER_PORT = 9223;
 const BASE_URL = `http://127.0.0.1:${String(PREVIEW_PORT)}`;
 
 const DEFAULT_CHROME = join(
-	import.meta.dir,
+	THIS_DIR,
 	'.chrome/chrome-headless-shell-linux64/chrome-headless-shell'
 );
 
@@ -106,6 +112,9 @@ type GauntletVerdict = {
 	unhandledErrors: string[];
 	egressDelta: number;
 	witnessAfter: { head: string } | null;
+	/** Payloads that force-close could not dismiss - the page-level
+	 *  gauntlet tracker records them (page-sources residue). */
+	residue: string[];
 };
 
 /** The P16 verdict (night-frontier-Z8): the wasm seat presence plus the envelope law. */
@@ -216,6 +225,15 @@ function expect(condition: boolean, message: string): void {
 	if (!condition) throw new Error(message);
 }
 
+/** kill() on an already-exited child throws — cleanup must never mask the real failure. */
+function safeKill(child: { kill(): void } | null): void {
+	try {
+		child?.kill();
+	} catch {
+		/* already gone */
+	}
+}
+
 function closeEnough(actual: string, expected: string, label: string): void {
 	expect(actual === expected, `${label}: expected "${expected}", saw "${actual || '<empty>'}"`);
 }
@@ -291,7 +309,7 @@ async function main(): Promise<number> {
 				);
 				closeEnough(read.category, 'Normal Weight', 'category');
 				closeEnough(read.prime, '0.91', 'BMI Prime');
-				const body = await page!.evaluate<string>(() => document.body.textContent || '');
+				const body = await page!.evaluate<string>('() => document.body.textContent || ""');
 				expect(
 					body.includes('1649') || body.includes('1,649'),
 					'BMR 1649 not found on the results surface'
@@ -344,10 +362,11 @@ async function main(): Promise<number> {
 
 		// ── P2: runtime egress inventory ──
 		await prove(
-			'P2 egress: only disclosed hosts, exactly one update-check request pair',
+			'P2 egress: only disclosed hosts, exactly one same-origin upstream-check read (the github pair rides server-side)',
 			async () => {
 				const seen: string[] = [];
-				let updateCheck = 0;
+				let upstreamCheck = 0;
+				let pageGithubGets = 0;
 				for (const req of requests) {
 					let parsed: URL;
 					try {
@@ -361,17 +380,25 @@ async function main(): Promise<number> {
 						(entry) => host === entry || host.endsWith(`.${entry}`)
 					);
 					if (!allowed) seen.push(`${req.method} ${parsed.host}`);
+					if (parsed.pathname === '/api/upstream-check' && req.method === 'GET') {
+						upstreamCheck++;
+					}
+					// night-res-1: the pair rides the same-origin endpoint now;
+					// a PAGE-level github hit is an egress-discipline violation.
 					if (parsed.host === 'raw.githubusercontent.com' || parsed.host === 'api.github.com') {
-						expect(req.method === 'GET', `update check must be GET: ${req.method} ${parsed.host}`);
-						updateCheck++;
+						pageGithubGets++;
 					}
 				}
 				expect(seen.length === 0, `undisclosed egress: ${seen.join(', ')}`);
 				expect(
-					updateCheck === 2,
-					`expected exactly one update-check request pair (2 GETs), saw ${String(updateCheck)}`
+					upstreamCheck === 1,
+					`expected exactly one auto update-check read of /api/upstream-check, saw ${String(upstreamCheck)}`
 				);
-				return `${String(requests.length)} requests, ${String(updateCheck)} update-check GETs, all allowlisted`;
+				expect(
+					pageGithubGets === 0,
+					`the page must fetch no github host directly (the pair is server-side), saw ${String(pageGithubGets)}`
+				);
+				return `${String(requests.length)} requests, 1 same-origin upstream-check read, 0 page-level github GETs, all allowlisted`;
 			}
 		);
 
@@ -959,8 +986,9 @@ async function main(): Promise<number> {
 		return failed.length === 0 ? 0 : 1;
 	} finally {
 		if (page) await page.close().catch(() => {});
-		if (chrome) chrome.kill();
-		if (server) server.kill();
+		// safeKill: cleanup must never mask the failure it cleans after.
+		safeKill(chrome);
+		safeKill(server);
 		try {
 			rmSync(userDir, { recursive: true, force: true });
 		} catch {

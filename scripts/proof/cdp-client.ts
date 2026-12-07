@@ -57,6 +57,7 @@ export class CdpPage {
 					id?: number;
 					method?: string;
 					params?: Record<string, unknown>;
+					result?: Record<string, unknown>;
 					error?: { message: string };
 				};
 				if (message.id !== undefined) {
@@ -195,8 +196,13 @@ export function launchChrome(
 	// of the contract, not a workaround: without them the process dies
 	// before the debugging endpoint exists.
 	return new Deno.Command(binaryPath, {
+		// Deno.Command does NOT repeat the program inside args (unlike the
+		// node spawn convention this file was ported from): repeating it
+		// here made the binary path a positional URL, which together with
+		// `about:blank` gave headless_shell two targets and an instant
+		// "Multiple targets are not supported" death (the real cause the
+		// 2026-12-06 scheduled lane never reached).
 		args: [
-			binaryPath,
 			'--headless',
 			`--remote-debugging-port=${String(port)}`,
 			`--user-data-dir=${userDataDir}`,
