@@ -10,7 +10,7 @@ This guide is the wake-up checklist for zylaxium after a quiet period of 1-5 yea
 ## Current Capsule
 
 - App: zylaxium
-- Version: `80.8.0-rc.1`
+- Version: `80.8.0`
 - Toolchain: Deno `2.9.8` from `.tool-versions`
 - Node range: `>=22 <27`
 - Framework: SvelteKit 3, Svelte 5, TypeScript
