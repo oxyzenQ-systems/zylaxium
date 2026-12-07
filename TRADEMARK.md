@@ -85,7 +85,7 @@ A suggested attribution format:
 
 ```
 This project is a fork of zylaxium by rezky_nightky (oxyzenQ).
-Original repository: https://github.com/oxyzenQ/zylaxium
+Original repository: https://github.com/oxyzenQ-systems/zylaxium
 ```
 
 ---
@@ -103,7 +103,7 @@ Enforcement will always begin with a polite request before any formal action.
 
 ## 6. Contact
 
-For trademark inquiries, permission requests, or clarifications, please open an issue on the [GitHub repository](https://github.com/oxyzenQ/zylaxium) or contact the project creator at `oxyzenQ@proton.me`.
+For trademark inquiries, permission requests, or clarifications, please open an issue on the [GitHub repository](https://github.com/oxyzenQ-systems/zylaxium) or contact the project creator at `oxyzenQ@proton.me`.
 
 ---
 

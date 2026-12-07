@@ -27,7 +27,7 @@
 
 		<div class="github-footer">
 			<a
-				href="https://github.com/oxyzenQ/zylaxium"
+				href="https://github.com/oxyzenQ-systems/zylaxium"
 				target="_blank"
 				rel="noopener noreferrer"
 				class="github-link"

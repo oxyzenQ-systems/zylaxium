@@ -96,17 +96,17 @@
 	"author": "rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>",
 	"signature": "fa61d696dee608a93a18ca644cbd1f74696ad9b99fe49f3c39cc949206baf29725dfaa10c82495b19a906dd1ae9bddd0",
 	"bugs": {
-		"url": "https://github.com/oxyzenQ/zylaxium/issues"
+		"url": "https://github.com/oxyzenQ-systems/zylaxium/issues"
 	},
 	"funding": {
 		"type": "opencollective",
 		"url": "https://opencollective.com/oxyzenQ-systems"
 	},
-	"homepage": "https://github.com/oxyzenQ/zylaxium#readme",
+	"homepage": "https://github.com/oxyzenQ-systems/zylaxium#readme",
 	"license": "AGPL-3.0-only OR LicenseRef-Commercial",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/oxyzenQ/zylaxium.git"
+		"url": "git+https://github.com/oxyzenQ-systems/zylaxium.git"
 	},
 	"engines": {
 		"node": ">=22 <27"

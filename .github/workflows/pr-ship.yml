@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+---
+# night-cyber-blade-6: the task ship lane.
+#
+# The main rulesets define no bypass actors, so every change to main must
+# arrive through a pull request with the required status check green. A
+# night-* task branch had no automated way to open that pull request from
+# outside the web UI, so this lane does it with the built-in token:
+#
+# - push to a night-* branch opens the pull request if none exists yet
+#   (idempotent; the required CI checks run on the branch head either way);
+# - a workflow_dispatch with mode=merge waits for a clean merge state and
+#   squash-merges, carrying the task commit's message and Signed-off-by
+#   trailer byte-for-byte into the squashed main commit.
+
+name: zylaxium Guard - Task Ship
+
+on:
+  push:
+    branches:
+      - 'night-*'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'open = ensure the task pull request exists; merge = squash-merge once clean'
+        required: false
+        default: 'open'
+        type: choice
+        options:
+          - open
+          - merge
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ship:
+    name: open or merge the task pull request
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          fetch-depth: 0
+
+      - name: Open the task pull request (idempotent)
+        if: github.event_name == 'push' || inputs.mode == 'open'
+        env:
+          GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number' | head -n1 || true)"
+          if [ -n "$number" ]; then
+            echo "pull request #$number is already open; nothing to do"
+            exit 0
+          fi
+          title="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
+          {
+            echo "Automated task ship lane (night-* branch push)."
+            echo
+            echo "Commit messages on this branch:"
+            echo
+            git log --reverse --format='- %s (%h)' origin/main..HEAD
+          } > pr_body.md
+          gh pr create --base main --head "$BRANCH" --title "$title" --body-file pr_body.md
+
+      - name: Squash-merge once the required check is green
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'merge'
+        env:
+          GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 80); do
+            state="$(gh pr view "$BRANCH" --json state,mergeStateStatus --jq '.state + ":" + .mergeStateStatus')"
+            case "$state" in
+              OPEN:CLEAN)
+                subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
+                body="$(git log --format=%B origin/main..HEAD)"
+                gh pr merge "$BRANCH" --squash --subject "$subject" --body "$body"
+                exit 0
+                ;;
+              OPEN:BEHIND)
+                gh pr update-branch "$BRANCH" || true
+                ;;
+            esac
+            echo "attempt $attempt: $state - waiting for the required check"
+            sleep 30
+          done
+          echo "the pull request never reached a clean merge state" >&2
+          exit 1

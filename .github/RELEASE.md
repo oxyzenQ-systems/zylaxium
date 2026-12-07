@@ -205,7 +205,7 @@ gpg --verify zylaxium-source-<TAG>.zip.asc zylaxium-source-<TAG>.zip
 # key is not a release of this repository.
 
 # 3. the channel binding (repository + workflow run, transparency log)
-gh attestation verify zylaxium-build-<TAG>.zip --repo oxyzenQ/zylaxium
+gh attestation verify zylaxium-build-<TAG>.zip --repo oxyzenQ-systems/zylaxium
 ```
 
 ## Tag Format

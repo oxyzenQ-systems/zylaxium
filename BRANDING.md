@@ -41,7 +41,7 @@ The brand sits at the intersection of **health technology** and **personal priva
 | Titles / headings                       | zylaxium                                                                    |
 | The welcome header (the hero)           | zylaxium (zbmi)                                                             |
 | Short surfaces (PWA short name, host)   | `zbmi`                                                                      |
-| Code / Repo                             | `zylaxium` (the repository slug, `oxyzenQ/zylaxium`)                        |
+| Code / Repo                             | `zylaxium` (the repository slug, `oxyzenQ-systems/zylaxium`)                |
 | Identifiers (package name, files, URLs) | `zylaxium` (lowercase slug)                                                 |
 | CamelCase identifiers                   | `getZylaxiumVersionLabel` — the capitalised form only inside a longer token |
 | Caps identifiers / gate banners         | `ZYLAXIUM_SIGNATURE` and the scripts/ gate banner titles                    |
@@ -84,8 +84,8 @@ surface:
 
 The single word "bmi" - the metric acronym - is not a brand surface
 and is not policed: the app calculates BMI. The repository slug rides
-`github.com/oxyzenQ/zylaxium` after the owner's rename; the retired
-host URL redirects there.
+`github.com/oxyzenQ-systems/zylaxium` after the owner's move to the
+organization; the retired personal host URL redirects there.
 
 ---
 
@@ -164,7 +164,7 @@ zylaxium's communication should be technically precise, respectful of privacy, a
 External projects or articles referencing zylaxium should:
 
 - Use the correct project name: zylaxium
-- Link to the official repository: <https://github.com/oxyzenQ/zylaxium>
+- Link to the official repository: <https://github.com/oxyzenQ-systems/zylaxium>
 - Use the official logo without modification
 
 ---

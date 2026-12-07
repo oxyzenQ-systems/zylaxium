@@ -296,9 +296,9 @@
 							<p class="info-row repo-row">
 								<GitHubMark class="Github" />
 								<strong>{t('about.repo')}:</strong><a
-									href="https://github.com/oxyzenQ/zylaxium"
+									href="https://github.com/oxyzenQ-systems/zylaxium"
 									target="_blank"
-									rel="noopener noreferrer">github.com/oxyzenQ/zylaxium</a
+									rel="noopener noreferrer">github.com/oxyzenQ-systems/zylaxium</a
 								>
 							</p>
 							<p class="info-row">

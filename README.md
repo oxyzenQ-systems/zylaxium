@@ -127,7 +127,7 @@ and [docs/AUDIT-ENG-2026-11.md](docs/AUDIT-ENG-2026-11.md):
 
 ```bash
 # Clone the repository
-git clone https://github.com/oxyzenQ/zylaxium.git
+git clone https://github.com/oxyzenQ-systems/zylaxium.git
 cd zylaxium
 
 # Install dependencies (frozen lockfile is what CI enforces)
@@ -346,7 +346,7 @@ the DCO-style `Signed-off-by:` line on your commits (`git commit -s`).
 
 Health data privacy is the product, so security reports are taken
 seriously. Found something? **Report it privately** via
-[GitHub Security Advisories](https://github.com/oxyzenQ/zylaxium/security/advisories/new)
+[GitHub Security Advisories](https://github.com/oxyzenQ-systems/zylaxium/security/advisories/new)
 — the scope, supported versions, and crypto details live in
 [SECURITY.md](SECURITY.md).
 
@@ -449,7 +449,7 @@ attestation recorded in the public transparency log:
 # gpg --import .github/keys/oxyzenq-lts-public.asc — once)
 gpg --verify zylaxium-source-<TAG>.zip.asc zylaxium-source-<TAG>.zip
 # prove the archive was built by this repository's release workflow
-gh attestation verify zylaxium-build-<TAG>.zip --repo oxyzenQ/zylaxium
+gh attestation verify zylaxium-build-<TAG>.zip --repo oxyzenQ-systems/zylaxium
 ```
 
 The release checklist, tag rules, and rollback procedure live in

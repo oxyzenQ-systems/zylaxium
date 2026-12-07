@@ -124,7 +124,7 @@ the gatekeeper — with these differences in legal scope:
 - **Enterprise Internal and White-Label / OEM:** invoiced under a signed
   agreement (bank transfer). Contact channels live in
   [TRADEMARK.md §6](TRADEMARK.md) and on the
-  [GitHub repository](https://github.com/oxyzenQ/zylaxium).
+  [GitHub repository](https://github.com/oxyzenQ-systems/zylaxium).
 - **No cryptocurrency payments, and no published crypto address.** Any
   crypto address shown in older revisions of this project is retired and
   abandoned — the wallets were removed and no longer have an owner. Never

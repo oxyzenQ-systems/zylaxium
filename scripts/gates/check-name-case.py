@@ -40,7 +40,7 @@ living file. Three classes stay legal, all recorded in BRANDING 2.3:
 
 The single word "bmi" - the metric acronym - is not the project name
 and is not scanned; the app calculates BMI. The repository slug
-(oxyzenQ/zylaxium) rides the identifier family and is not policed as
+(oxyzenQ-systems/zylaxium) rides the identifier family and is not policed as
 prose.
 """
 

@@ -930,7 +930,7 @@ jobs:
       # OIDC identity (actions/attest-build-provenance, the first-party
       # action, SHA-pinned like every other uses: in this tree). The
       # attestation lives in GitHub's public transparency log
-      # (api.github.com/repos/oxyzenQ/zylaxium/attestations) and is
+      # (api.github.com/repos/oxyzenQ-systems/zylaxium/attestations) and is
       # verifiable offline with gh attestation verify - the MITM on the
       # release page now has to also forge the transparency log entry.
       # It runs here, on the exact bytes that just passed the publish
