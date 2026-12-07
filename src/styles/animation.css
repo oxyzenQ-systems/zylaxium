@@ -100,24 +100,12 @@
 	animation-delay: 0.15s;
 }
 
-/* Skeleton card container with subtle entrance */
+/* Skeleton card container (instant, no entrance animation) */
 .skeleton-card {
 	background: var(--k-50);
 	border: var(--border-by-rezky);
 	border-radius: var(--radius-3xl);
 	padding: clamp(1.5rem, 4vw, 2rem);
-	animation: skeleton-card-enter var(--dur-panel) ease-out;
-}
-
-@keyframes skeleton-card-enter {
-	from {
-		opacity: 0;
-		transform: translateY(8px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
 }
 
 .skeleton-card .skeleton-line {
@@ -654,21 +642,5 @@
 	.btn-spinner {
 		animation-duration: var(--dur-spin-fast) !important;
 		animation-iteration-count: infinite !important;
-	}
-}
-
-/* ==============================
-      ENTRANCE ANIMATIONS — Safe Premium
-      Clean ease-out for content entrance. No blur, no spring —
-      spring is reserved for page-level transitions only.
-      ============================== */
-@keyframes fadeInUp {
-	from {
-		opacity: 0;
-		transform: translateY(12px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
 	}
 }

@@ -40,7 +40,6 @@
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 	gap: 0.75rem;
 	margin-bottom: 1.75rem;
-	animation: fadeInUp var(--dur-panel) var(--easing-smooth) 0.2s both;
 }
 
 .stat-block {
@@ -253,7 +252,6 @@
 .tdee-card {
 	padding: 1.25rem;
 	margin-bottom: 1.75rem;
-	animation: fadeInUp var(--dur-panel) var(--easing-smooth) 0.25s both;
 	transition:
 		transform var(--dur-content) ease,
 		background-color var(--dur-content) ease,

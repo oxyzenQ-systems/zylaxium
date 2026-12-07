@@ -664,19 +664,6 @@
 		padding: 0.5rem 0.65rem;
 		text-align: center;
 		white-space: nowrap;
-
-		animation: tooltipIn var(--dur-micro) ease-out;
-	}
-
-	@keyframes tooltipIn {
-		from {
-			opacity: 0;
-			scale: 0.9;
-		}
-		to {
-			opacity: 1;
-			scale: 1;
-		}
 	}
 
 	.tooltip-arrow {

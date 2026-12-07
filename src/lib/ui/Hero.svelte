@@ -14,6 +14,13 @@
 	const appVersionTag = `v${getAppVersionDisplay()}`;
 </script>
 
+<!-- Night-res-1: the hero paints with the HTML instead of waiting for
+	     hydration. The old JS gate held the whole hero at opacity: 0 until
+	     onMount + rAF, which on a cold mobile load left only the pager tab
+	     as the visible (and therefore LCP) content. The hero now renders
+	     fully visible on first paint with no entrance animation, which is
+	     both the instant-response policy (night-cyber-blade-4) and the best
+	     possible LCP outcome. -->
 <header class="hero-section">
 	<div class="hero-background"></div>
 
@@ -71,33 +78,3 @@
 
 	<!-- End of hero content -->
 </header>
-
-<style>
-	/* Night-res-1: the entrance is pure CSS so the hero paints with the
-           HTML instead of waiting for hydration. The old JS gate held the whole
-           hero at opacity: 0 until onMount + rAF, which on a cold mobile load
-           left only the pager tab as the visible (and therefore LCP) content.
-           A CSS animation reaches the same 0.8s fade-up without that gate. */
-	.hero-content {
-		animation: hero-enter 0.8s var(--easing-material) both;
-	}
-
-	@keyframes hero-enter {
-		from {
-			opacity: 0;
-			transform: translateY(20px);
-		}
-
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	/* Reduced motion support */
-	@media (prefers-reduced-motion: reduce) {
-		.hero-content {
-			animation: none;
-		}
-	}
-</style>

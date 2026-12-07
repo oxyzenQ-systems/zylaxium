@@ -39,7 +39,6 @@
 	import '../styles/responsive-content.css';
 	import { onMount, type Snippet } from 'svelte';
 	import { browser } from '$app/env';
-	import { fade } from 'svelte/transition';
 	import { WifiOff } from 'lucide-svelte';
 	import NotifyFloat from '#lib/components/NotifyFloat.svelte';
 	import UnlockLedgerFloat from '#lib/components/UnlockLedgerFloat.svelte';
@@ -310,7 +309,7 @@
 
 <!-- Offline Badge -->
 {#if isOffline}
-	<div class="pwa-offline-badge" transition:fade={{ duration: 250 }}>
+	<div class="pwa-offline-badge">
 		<WifiOff size={14} aria-hidden="true" />
 		<span>{t('pwa.offline')}</span>
 	</div>

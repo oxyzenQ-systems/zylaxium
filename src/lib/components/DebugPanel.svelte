@@ -454,19 +454,7 @@
 		border-top: 1px solid var(--w-10, rgba(255, 255, 255, 0.1));
 		border-radius: var(--container-radius) var(--container-radius) 0 0;
 
-		animation: dpSlideUp 0.2s ease-out;
 		font-size: 0.8rem;
-	}
-
-	@keyframes dpSlideUp {
-		from {
-			transform: translateY(100%);
-			opacity: 0;
-		}
-		to {
-			transform: translateY(0);
-			opacity: 1;
-		}
 	}
 
 	/* ── Header ── */
@@ -910,17 +898,6 @@
 			max-height: 50vh;
 			border-radius: var(--container-radius);
 			border-top: 1px solid var(--w-10, rgba(255, 255, 255, 0.1));
-		}
-
-		@keyframes dpSlideUp {
-			from {
-				transform: translateY(20px);
-				opacity: 0;
-			}
-			to {
-				transform: translateY(0);
-				opacity: 1;
-			}
 		}
 	}
 </style>
