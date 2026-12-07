@@ -185,7 +185,10 @@ jobs:
       # main, never the maintenance contract. Both commit jobs land
       # their commit on a dedicated night-* slot branch and the Task
       # Ship lane opens the pull request for it, then squash-merges
-      # only after every check run on the branch head reports green.
+      # only after every check run on the branch head reports green
+      # and deletes the head branch afterward (night-branch-hygiene-1).
+      # The force push below creates the ref, so a deleted slot branch
+      # is simply born again on the next weekly run.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
         with:
