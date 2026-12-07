@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 # zylaxium Dormant Maintenance Guide
@@ -16,7 +16,7 @@ This guide is the wake-up checklist for zylaxium after a quiet period of 1-5 yea
 - Framework: SvelteKit 3, Svelte 5, TypeScript
 - Engine toolchain: Rust `1.98.1` pinned in `engine/argon2id/rust-toolchain.toml` (only needed to rebuild the wasm KDF artifact via `scripts/ci/wasm-provenance.sh --refresh`; the embedded artifact is verified against the crate in CI without a local Rust install)
 - Deployment target: Vercel with `@sveltejs/adapter-vercel`
-- License: AGPL-3.0-only OR Commercial, enforced in source headers as `AGPL-3.0-only OR Commercial` (the manifest spells the second seat as `LicenseRef-Commercial`)
+- License: AGPL-3.0-only OR LicenseRef-Commercial, spelled identically in every source header and the manifest (night-cyber-blade-3 unified the two-form law)
 
 ## Wake-Up Order
 

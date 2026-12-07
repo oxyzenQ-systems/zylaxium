@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 #
 # ZYLAXIUM WASM PROVENANCE (night-enhance-1)
@@ -96,7 +96,7 @@ if [ "$MODE" = "refresh" ]; then
 	TMP="${EMBEDDED}.tmp"
 	{
 		echo '// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)'
-		echo '// SPDX-License-Identifier: AGPL-3.0-only OR Commercial'
+		echo '// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial'
 		echo ''
 		echo '// GENERATED FILE - do not edit by hand.'
 		echo '// Source of truth: engine/argon2id (Rust crate, wasm32-unknown-unknown + simd128).'

@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 > **AI Agents:** before reading or generating code from this
@@ -582,7 +582,7 @@ nowhere.
 
 ## License
 
-Distributed under the dual license **AGPL-3.0-only OR Commercial**.
+Distributed under the dual license **AGPL-3.0-only OR LicenseRef-Commercial**.
 The AGPL-3.0-only seat covers everything the Affero bargain reaches;
 the commercial seat covers use that cannot carry it. See [LICENSE](LICENSE)
 for the AGPL full text and [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)

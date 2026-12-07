@@ -1,5 +1,5 @@
 <!-- SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ) -->
-<!-- SPDX-License-Identifier: AGPL-3.0-only OR Commercial -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial -->
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { Target, Plus, Pencil, Trash2, Trophy } from 'lucide-svelte';

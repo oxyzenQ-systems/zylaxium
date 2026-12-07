@@ -1,11 +1,11 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 # zylaxium Trademark Policy
 
-This document governs the use of the **zylaxium** and **zbmi** names, logo, and associated branding assets. It supplements, but does not replace, the AGPL-3.0-only License (the open-source seat of the dual **AGPL-3.0-only OR Commercial** license, see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)) that covers the source code.
+This document governs the use of the **zylaxium** and **zbmi** names, logo, and associated branding assets. It supplements, but does not replace, the AGPL-3.0-only License (the open-source seat of the dual **AGPL-3.0-only OR LicenseRef-Commercial** license, see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)) that covers the source code.
 
 > **TL;DR** — You may fork, modify, and redistribute the code under the AGPL-3.0-only License (or arrange a Commercial License for use beyond the AGPL bargain), but you may **not** use the "zylaxium" or "zbmi" names or branding to represent a modified or competing product without permission.
 
