@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 /**
  * The provenance depth matrix - the embedded, masked build signature
@@ -509,7 +509,7 @@ export function provenanceView(): ProvenanceView {
 export const COPYRIGHT_YEAR = '2025-2026';
 
 /** The dual-license disclosure, byte-aligned with the SPDX headers. */
-export const LICENSE_LINE = 'AGPL-3.0-only OR Commercial';
+export const LICENSE_LINE = 'AGPL-3.0-only OR LicenseRef-Commercial';
 
 /** The canonical source surface, byte-aligned with the -V masterclass form. */
 export const SOURCE_LINE = 'https://github.com/oxyzenQ-systems/zylaxium';

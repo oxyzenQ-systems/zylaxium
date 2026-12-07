@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """Local proof harness for the AXP1-ZnQ probe laws (night-learning-
 into-darkness-1). Serves a fake InRelease with a frozen 2020 Date
 header, then asserts the verdict paths against real code:

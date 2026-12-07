@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # PLATFORM: the CI runners (Linux); any Python 3 host with stdlib works.
 #
 # ZYLAXIUM AXP1-ZNQ RESOLVER - the repos-for-ci failover pick

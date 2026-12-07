@@ -1,5 +1,5 @@
 <!-- SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ) -->
-<!-- SPDX-License-Identifier: AGPL-3.0-only OR Commercial -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial -->
 
 <script lang="ts">
 	import {
@@ -303,7 +303,7 @@
 							</p>
 							<p class="info-row">
 								<Scale class="Scale" />
-								<strong>{t('about.license')}:</strong>AGPL-3.0-only OR Commercial
+								<strong>{t('about.license')}:</strong>AGPL-3.0-only OR LicenseRef-Commercial
 							</p>
 							<p class="info-row">
 								<Fingerprint class="Fingerprint" />

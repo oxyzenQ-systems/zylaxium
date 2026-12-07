@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 /**
  * check-headers.ts - the masterclass SPDX header gate (night-ux-orion-2,
@@ -10,18 +10,17 @@
  * scanner (FOSSA, Black Duck) reads, plus the dual-license expression:
  *
  *   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
- *   SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+ *   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
  *
  * wrapped in the comment syntax of the file type: line comments for
  * code and config (.ts .js .rs .sh .py .yml .yaml .toml), single-line
  * HTML/C comments for markup and styles (.svelte .css), and the block
  * form for documents and the HTML shell (.md .html). The manifest is
  * the license truth source: package.json carries the machine-validated
- * SPDX expression (LicenseRef-Commercial), while the header spelling
- * keeps the human-readable "OR Commercial" form - the same law the
- * zejtron estate runs (bare "Commercial" is not a valid SPDX term, so
- * the manifest uses the LicenseRef- form and the headers keep the
- * prose spelling).
+ * SPDX expression and every header spells the exact same expression
+ * byte-for-byte (night-cyber-blade-3 retired the two-form law - bare
+ * "Commercial" is not a valid SPDX term, so LicenseRef-Commercial is
+ * the one spelling on both surfaces).
  *
  * Scope: git-tracked files PLUS untracked-but-present files (respecting
  * .gitignore), so a new source file missing its header fails the check
@@ -76,10 +75,9 @@ interface LawfulFile {
 }
 
 async function headerLicense(): Promise<string> {
-	const manifestLicense = await readProjectLicense();
-	// The header keeps the human-readable "OR Commercial" spelling; the
-	// manifest carries the machine-validated LicenseRef- expression.
-	return manifestLicense.replace('LicenseRef-Commercial', 'Commercial');
+	// night-cyber-blade-3: one spelling everywhere - the header and the
+	// manifest carry the same machine-validated LicenseRef- expression.
+	return await readProjectLicense();
 }
 
 function blockFor(extension: string, license: string): string[] {
