@@ -847,7 +847,13 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          KEYFILE=".github/keys/oxyzenq-lts-public.asc"
+          # Absolute ON PURPOSE: the digest lanes below `cd payload` for
+          # the checksum files (their recorded names are bare), and this
+          # step never cds back - a relative KEYFILE would resolve from
+          # payload/ and the import dies with "No such file or
+          # directory" (the v80.8.0-rc.1 publish failure). validate-tag
+          # and sign never cd, so their relative path is safe there.
+          KEYFILE="${GITHUB_WORKSPACE}/.github/keys/oxyzenq-lts-public.asc"
           if [ ! -f "${KEYFILE}" ]; then
             echo "::error::${KEYFILE} is missing from the tagged commit -"
             echo "::error::Publish cannot prove signatures and must fail closed."
