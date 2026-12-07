@@ -2,8 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only OR Commercial -->
 
 <script lang="ts">
-	import { PAGER, SECTIONS, SPRING } from '#lib/utils/animation-config.ts';
-	import { pagerSpring } from '#lib/utils/pager-spring.ts';
+	import { SECTIONS } from '#lib/utils/animation-config.ts';
 	import { attachJellyScroll as jellyScroll } from '#lib/utils/jelly-scroll.ts';
 	import type { Activity, Gender, ImportNotifyResult } from '#lib/types/bmi-form.ts';
 	import Hero from '#lib/ui/Hero.svelte';
@@ -25,10 +24,6 @@
 	interface Props {
 		activeIndex: number;
 		sections: typeof SECTIONS;
-		pagerDirection: number;
-		pagerMotionDistance: number;
-		pagerMotionDuration: number;
-		reducedMotionEffective: boolean;
 		BmiFormComponent: BmiFormComponentType | null;
 		BmiResultsComponent: BmiResultsComponentType | null;
 		BmiRadialGaugeComponent: BmiRadialGaugeComponentType | null;
@@ -60,10 +55,6 @@
 	let {
 		activeIndex,
 		sections,
-		pagerDirection,
-		pagerMotionDistance,
-		pagerMotionDuration,
-		reducedMotionEffective,
 		BmiFormComponent,
 		BmiResultsComponent,
 		BmiRadialGaugeComponent,
@@ -95,24 +86,15 @@
 
 <main class="pager-view">
 	{#key activeIndex}
+		<!-- Instant section switch: no in/out transition. The {#key} block
+				swaps the section DOM in a single update, so navigation responds
+				on the same frame on every device tier. -->
 		<section
 			use:jellyScroll
 			class="pager-section"
 			id={sections[activeIndex].id}
 			data-pager-scroll="true"
 			data-section-id={sections[activeIndex].id}
-			in:pagerSpring={{
-				x: pagerDirection * pagerMotionDistance,
-				duration: pagerMotionDuration,
-				phase: 'in',
-				strength: reducedMotionEffective ? 0 : SPRING.STRENGTH_ENHANCED
-			}}
-			out:pagerSpring={{
-				x: -pagerDirection * pagerMotionDistance,
-				duration: reducedMotionEffective ? 0 : Math.round(pagerMotionDuration * PAGER.OUT_RATIO),
-				phase: 'out',
-				strength: 0
-			}}
 		>
 			{#if activeIndex === 0}
 				<div class="main-container">

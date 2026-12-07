@@ -12,7 +12,7 @@
 	import { installForeignTabCoherence } from '#lib/utils/storage-coherence.ts';
 	import { calculateBmi, isBmiResult } from '#lib/utils/bmi-calculator.ts';
 	import { warnDev, warnDevOnce } from '#lib/utils/warn-dev.ts';
-	import { PAGER, SCROLL, HAPTIC, SECTIONS } from '#lib/utils/animation-config.ts';
+	import { SCROLL, HAPTIC, SECTIONS } from '#lib/utils/animation-config.ts';
 	import { isEditableTarget } from '#lib/utils/dom.ts';
 	import { pendingLedgerWrite, saveBmiToHistory } from '#lib/utils/bmi-history.ts';
 	import {
@@ -140,7 +140,6 @@
 	const sections = SECTIONS;
 
 	let activeIndex = $state(0);
-	let lastIndex = $state(0);
 	let reducedMotion = $state(false);
 	let perfTier = $state<'high' | 'medium' | 'low'>('medium');
 
@@ -160,7 +159,6 @@
 
 	let activePointerId: number | null = null;
 	let lastWheelNavAt = 0;
-	let switchingTimer: ReturnType<typeof setTimeout> | null = null;
 	let pageDestroyed = $state(false);
 	let showScrollTopFab = $state(false);
 	let isTouchDevice = $state(false);
@@ -233,26 +231,6 @@
 		}
 	});
 
-	let pagerDirection = $derived(activeIndex >= lastIndex ? 1 : -1);
-	let pagerMotionDuration = $derived(
-		reducedMotionEffective
-			? 0
-			: perfTier === 'high'
-				? PAGER.DUR_HIGH
-				: perfTier === 'medium'
-					? PAGER.DUR_MEDIUM
-					: PAGER.DUR_LOW
-	);
-	let pagerMotionDistance = $derived(
-		reducedMotionEffective
-			? 0
-			: perfTier === 'high'
-				? PAGER.DIST_HIGH
-				: perfTier === 'medium'
-					? PAGER.DIST_MEDIUM
-					: PAGER.DIST_LOW
-	);
-
 	let pagerEl: HTMLDivElement | null = null;
 	let pointerStartX: number | null = null;
 	let pointerStartY: number | null = null;
@@ -268,7 +246,7 @@
 		replaceSectionHash(id);
 	}
 
-	function goTo(index: number, opts?: { skipHash?: boolean; skipSwitching?: boolean }) {
+	function goTo(index: number, opts?: { skipHash?: boolean }) {
 		// The update handover freezes switching (pwa-update.ts): no
 		// swipe may enter the purge-to-reload window and hang on its
 		// skeletons.
@@ -280,17 +258,6 @@
 			return;
 		}
 
-		if (browser && !reducedMotionEffective && !opts?.skipSwitching) {
-			if (switchingTimer) clearTimeout(switchingTimer);
-			document.body.classList.add('is-switching');
-			const ms = Math.max(240, pagerMotionDuration) + PAGER.SWITCHING_DELAY;
-			switchingTimer = setTimeout(() => {
-				document.body.classList.remove('is-switching');
-				switchingTimer = null;
-			}, ms);
-		}
-
-		lastIndex = activeIndex;
 		activeIndex = next;
 		showScrollTopFab = false;
 		if (!opts?.skipHash) setHash(sections[activeIndex].id);
@@ -654,7 +621,7 @@
 		}
 
 		const idx = indexFromSectionHash(window.location.hash, sections);
-		if (idx !== null) goTo(idx, { skipHash: true, skipSwitching: true });
+		if (idx !== null) goTo(idx, { skipHash: true });
 		setHash(sections[activeIndex].id);
 
 		const onHashChange = () => {
@@ -850,8 +817,6 @@
 
 	onDestroy(() => {
 		pageDestroyed = true;
-		if (switchingTimer) clearTimeout(switchingTimer);
-		if (browser) document.body.classList.remove('is-switching');
 	});
 </script>
 
@@ -890,10 +855,6 @@
 	<PagerSections
 		{activeIndex}
 		{sections}
-		{pagerDirection}
-		{pagerMotionDistance}
-		{pagerMotionDuration}
-		{reducedMotionEffective}
 		{BmiFormComponent}
 		{BmiResultsComponent}
 		{BmiRadialGaugeComponent}

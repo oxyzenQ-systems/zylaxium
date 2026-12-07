@@ -12,8 +12,6 @@ import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from 'vitest
 
 import {
 	MARKER_ANIM,
-	PAGER,
-	SPRING,
 	SCROLL,
 	HAPTIC,
 	GAUGE,
@@ -45,53 +43,10 @@ describe('MARKER_ANIM', () => {
 	});
 });
 
-// ── PAGER ──
-
-describe('PAGER', () => {
-	it('has duration tiers (HIGH > MEDIUM > LOW > BASIC)', () => {
-		expect(PAGER.DUR_HIGH).toBeGreaterThan(PAGER.DUR_MEDIUM);
-		expect(PAGER.DUR_MEDIUM).toBeGreaterThan(PAGER.DUR_LOW);
-		expect(PAGER.DUR_LOW).toBeGreaterThan(PAGER.DUR_BASIC);
-	});
-
-	it('has positive OUT_RATIO between 0 and 1', () => {
-		expect(PAGER.OUT_RATIO).toBeGreaterThan(0);
-		expect(PAGER.OUT_RATIO).toBeLessThan(1);
-	});
-
-	it('has distance tiers (HIGH > MEDIUM > LOW > BASIC)', () => {
-		expect(PAGER.DIST_HIGH).toBeGreaterThan(PAGER.DIST_MEDIUM);
-		expect(PAGER.DIST_MEDIUM).toBeGreaterThan(PAGER.DIST_LOW);
-		expect(PAGER.DIST_LOW).toBeGreaterThan(PAGER.DIST_BASIC);
-	});
-
-	it('has positive SWITCHING_DELAY', () => {
-		expect(PAGER.SWITCHING_DELAY).toBeGreaterThan(0);
-	});
-
-	it('OUT_BASIC is shorter than OUT_RATIO * DUR_BASIC', () => {
-		const outDuration = PAGER.DUR_BASIC * PAGER.OUT_RATIO;
-		expect(PAGER.OUT_BASIC).toBeLessThanOrEqual(outDuration);
-	});
-});
-
-// ── SPRING ──
-
-describe('SPRING', () => {
-	it('has positive enhanced strength', () => {
-		expect(SPRING.STRENGTH_ENHANCED).toBeGreaterThan(0);
-	});
-
-	it('basic strength is zero (no spring)', () => {
-		expect(SPRING.STRENGTH_BASIC).toBe(0);
-	});
-
-	it('enhanced strength is a reasonable fraction', () => {
-		expect(SPRING.STRENGTH_ENHANCED).toBeLessThan(0.5);
-	});
-});
-
 // ── SCROLL ──
+// PAGER and SPRING were removed in night-cyber-blade-4: section switching
+// is instant, so there are no pager transition durations or spring
+// strengths to pin. The gesture thresholds below stay guarded.
 
 describe('SCROLL', () => {
 	it('has positive wheel cooldown', () => {

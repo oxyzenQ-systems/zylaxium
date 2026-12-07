@@ -18,32 +18,11 @@ export const MARKER_ANIM = {
 	SETTLE_DELAY_OFFSET: 80
 } as const;
 
-// ── Pager transition durations (ms) ──
-// Safe Premium Spring: spring-inspired page transitions.
-// IN uses backOut easing for natural overshoot + settle (iOS feel).
-// OUT uses cubicOut for clean, decisive exit. No gimmicks.
-export const PAGER = {
-	DUR_HIGH: 360,
-	DUR_MEDIUM: 340,
-	DUR_LOW: 320,
-	DUR_BASIC: 260,
-	OUT_RATIO: 0.4,
-	OUT_BASIC: 100,
-	DIST_HIGH: 16,
-	DIST_MEDIUM: 14,
-	DIST_LOW: 12,
-	DIST_BASIC: 10,
-	SWITCHING_DELAY: 60
-} as const;
-
-// ── Spring animation strengths ──
-// Safe Premium Spring: moderate strength for satisfying overshoot on IN phase.
-export const SPRING = {
-	STRENGTH_ENHANCED: 0.07,
-	STRENGTH_BASIC: 0
-} as const;
-
-// ── Scroll behavior ──
+// ── Scroll and navigation gestures ──
+// Section switching is instant (night-cyber-blade-4): the {#key} block in
+// PagerSections.svelte swaps the section DOM in a single update with no
+// in/out transition and no interaction lockout window. Navigation responds
+// on the same frame on every device tier.
 export const SCROLL = {
 	WHEEL_COOLDOWN: 520,
 	WHEEL_DX_THRESHOLD: 60,
