@@ -179,14 +179,13 @@ jobs:
     steps:
       # The ship credential is the owner's own repo-scoped PAT with the
       # GITHUB_TOKEN as the documented fallback (the zylaxion
-      # night-simple-2 law, run 46376783688). The main rulesets define
-      # no bypass actors at all, so nothing may push main directly -
-      # not the owner's PAT, not github-actions[bot]. Both commit jobs
-      # therefore land their weekly commit on a dedicated night-* slot
-      # branch (the rulesets guard main only) and the Task Ship lane
-      # opens the pull request for it (idempotent, the same credential
-      # fallback), so the weekly refresh always travels the mandated
-      # review path.
+      # night-simple-2 law, run 46376783688). The main ruleset carries
+      # an org-admin bypass actor now, but the weekly refresh still
+      # travels the review path by law: bypass changes who may write
+      # main, never the maintenance contract. Both commit jobs land
+      # their commit on a dedicated night-* slot branch and the Task
+      # Ship lane opens the pull request for it, then squash-merges
+      # only after every check run on the branch head reports green.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
         with:

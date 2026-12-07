@@ -1,17 +1,24 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 ---
-# night-cyber-blade-6: the task ship lane.
+# night-ship-auto-1: the task ship lane lands its own pull request.
 #
-# The main rulesets define no bypass actors, so every change to main must
-# arrive through a pull request with the required status check green. A
-# night-* task branch had no automated way to open that pull request from
-# outside the web UI, so this lane does it with the built-in token:
+# Every change to main travels the review path - the ruleset still
+# guards main, and a bypass actor changes who may write main, never
+# what the required check proves. The lane makes that path zero-touch:
 #
 # - push to a night-* branch opens the pull request if none exists yet
-#   (idempotent; the required CI checks run on the branch head either way);
-# - a workflow_dispatch with mode=merge waits for a clean merge state and
-#   squash-merges, carrying the task commit's message and Signed-off-by
+#   (idempotent; the CI checks run on the branch head either way), then
+#   squash-merges it once EVERY check run on the branch head reports
+#   green;
+# - the green verdict polls the real check runs, never the PR
+#   mergeStateStatus: an org-admin bypass actor reads that state as
+#   CLEAN while CI is still running, so the shortcut would merge before
+#   the proof exists;
+# - a workflow_dispatch with mode=open only ensures the pull request
+#   exists (the manual review flow); mode=merge runs the same
+#   wait-then-merge on demand;
+# - the squash carries the task commit's message and Signed-off-by
 #   trailer byte-for-byte into the squashed main commit.
 
 name: zylaxium Guard - Task Ship
@@ -23,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'open = ensure the task pull request exists; merge = squash-merge once clean'
+        description: 'open = ensure the task pull request exists; merge = wait for green checks, then squash-merge'
         required: false
         default: 'open'
         type: choice
@@ -72,28 +79,61 @@ jobs:
           } > pr_body.md
           gh pr create --base main --head "$BRANCH" --title "$title" --body-file pr_body.md
 
-      - name: Squash-merge once the required check is green
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'merge'
+      - name: Squash-merge once every check run is green
+        if: github.event_name == 'push' || inputs.mode == 'merge'
         env:
           GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          # The hardcoded job name below mirrors the ship job's name on
+          # purpose: while this lane runs, its own check run is
+          # in_progress by definition, and counting it would keep the
+          # green verdict unreachable forever. Rename one, rename both.
           for attempt in $(seq 1 80); do
-            state="$(gh pr view "$BRANCH" --json state,mergeStateStatus --jq '.state + ":" + .mergeStateStatus')"
-            case "$state" in
-              OPEN:CLEAN)
+            verdict="$(gh pr view "$BRANCH" --json state,mergeStateStatus,statusCheckRollup --jq '
+              def failed: .status == "COMPLETED" and
+                (.conclusion == "FAILURE" or .conclusion == "TIMED_OUT" or
+                 .conclusion == "CANCELLED" or .conclusion == "ACTION_REQUIRED" or
+                 .conclusion == "STARTUP_FAILURE");
+              def passed: .status == "COMPLETED" and (.conclusion == "SUCCESS" or .conclusion == "NEUTRAL" or .conclusion == "SKIPPED");
+              if .state != "OPEN" then "GONE"
+              elif .mergeStateStatus == "BEHIND" then "BEHIND"
+              else
+                [.statusCheckRollup[] | select(.type == "CheckRun") | select(.name != "open or merge the task pull request")] |
+                if any(.[]; failed) then "FAIL"
+                elif (length > 0) and all(.[]; passed) then "MERGE"
+                else "WAIT"
+                end
+              end')"
+            case "$verdict" in
+              GONE)
+                echo "the pull request for $BRANCH is no longer open (already merged or closed); nothing to do"
+                exit 0
+                ;;
+              BEHIND)
+                gh pr update-branch "$BRANCH" || true
+                ;;
+              FAIL)
+                echo "::error::a check run failed - the lane never merges red:"
+                gh pr view "$BRANCH" --json statusCheckRollup --jq '
+                  .statusCheckRollup[]
+                  | select(.type == "CheckRun")
+                  | select(.status == "COMPLETED")
+                  | select(.conclusion != "SUCCESS" and .conclusion != "NEUTRAL" and .conclusion != "SKIPPED")
+                  | "  - \(.name): \(.conclusion)"' || true
+                exit 1
+                ;;
+              MERGE)
                 subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
                 body="$(git log --format=%B origin/main..HEAD)"
                 gh pr merge "$BRANCH" --squash --subject "$subject" --body "$body"
+                gh pr view "$BRANCH" --json state,mergeCommit --jq '"merged: " + .state + " as " + .mergeCommit.oid'
                 exit 0
                 ;;
-              OPEN:BEHIND)
-                gh pr update-branch "$BRANCH" || true
-                ;;
             esac
-            echo "attempt $attempt: $state - waiting for the required check"
+            echo "attempt $attempt: $verdict - waiting for the check runs"
             sleep 30
           done
-          echo "the pull request never reached a clean merge state" >&2
+          echo "::error::the check runs never reached an all-green state within the wait window" >&2
           exit 1
