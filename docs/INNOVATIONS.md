@@ -311,14 +311,23 @@ scrolling native — horizontal navigation commits only when the
 gesture is unambiguous, and the invariants (angle ratio > 2, positive
 thresholds) are pinned in `animation-config.test.ts`.
 
-**16. The Safe Premium Spring — overshoot without glitch.**
-`src/lib/utils/pager-spring.ts`: section transitions enter with
-`backOut` (scale 0.98 overshooting to about 1.01 and settling at 1.0)
-and exit with `cubicOut` reversed in time — ending exactly at the base
-CSS state, so a WAAPI cancel before DOM removal produces no visual
-flash. The anti-glitch rules were discovered through seven fix
-iterations and are written down in the file; the exit shape is proven
-in commit `11a717f`.
+**16. The Instant Section Switch — navigation lands on the same frame.**
+Section switching (swipe, wheel, nav tab, hash) is a hard cut: the
+`{#key}` block in `src/lib/components/page/PagerSections.svelte` swaps
+the section DOM in a single update with no in/out transition, and
+`goTo()` in `src/routes/+page.svelte` carries no interaction lockout
+window. The previous `pagerSpring` transition (260-360ms per switch
+plus a 300-420ms write-only `is-switching` class that no CSS or script
+ever read) delayed every navigation response and dominated the feel on
+low-tier devices; it was retired in night-cyber-blade-4 along with the
+`PAGER`/`SPRING` config constants and their test blocks. Content
+entrances follow the same policy: every reveal (fadeInUp/scaleIn/
+slideIn panels, hero enter, skeleton card, tooltip, toast, offline
+badge) lands fully visible in the same paint as the swap, so both the
+switch and the content respond instantly on every device tier.
+Loading-state motion (shimmer, spinners) and value tweens (BMI
+count-up, gauge stroke fill) are deliberately kept: they communicate
+progress or data, they do not gate visibility.
 
 **17. The Lazy Section Registry — fast first paint.**
 `src/lib/utils/lazy-load.ts` loads heavy components on demand through
