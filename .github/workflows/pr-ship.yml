@@ -100,7 +100,7 @@ jobs:
               if .state != "OPEN" then "GONE"
               elif .mergeStateStatus == "BEHIND" then "BEHIND"
               else
-                [.statusCheckRollup[] | select(.type == "CheckRun") | select(.name != "open or merge the task pull request")] |
+                [.statusCheckRollup[] | select((.type // .__typename) == "CheckRun") | select(.name != "open or merge the task pull request")] |
                 if any(.[]; failed) then "FAIL"
                 elif (length > 0) and all(.[]; passed) then "MERGE"
                 else "WAIT"
@@ -118,7 +118,7 @@ jobs:
                 echo "::error::a check run failed - the lane never merges red:"
                 gh pr view "$BRANCH" --json statusCheckRollup --jq '
                   .statusCheckRollup[]
-                  | select(.type == "CheckRun")
+                  | select((.type // .__typename) == "CheckRun")
                   | select(.status == "COMPLETED")
                   | select(.conclusion != "SUCCESS" and .conclusion != "NEUTRAL" and .conclusion != "SKIPPED")
                   | "  - \(.name): \(.conclusion)"' || true
