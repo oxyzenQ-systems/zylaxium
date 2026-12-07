@@ -88,11 +88,24 @@ run in the public transparency log.
 
 ## Signing secrets (maintainer setup, manual on purpose)
 
-| Secret                   | Value                                                                                                                                                                                                                                      | Scope                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| `GPG_SUBKEY_SEC`         | ASCII-armored export of the SIGN-CI subkey: `gpg --armor --export-secret-subkeys 04A4E2E83F008DB5EDD3E3C8FE651912005874A7!` (the `!` is mandatory — without it every usable subkey rides along and the shape assertion rejects the import) | the `release` environment, or repository-level |
-| `GPG_SUBKEY_PW`          | The SIGN-CI subkey passphrase                                                                                                                                                                                                              | the `release` environment, or repository-level |
-| `RELEASE_GPG_PUBLIC_KEY` | The armored PUBLIC key of the LTS identity (primary + subkeys) — public material; a plain repository variable works too                                                                                                                    | repository-wide                                |
+| Secret           | Value                                                                                                                                                                                                                                      | Scope                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `GPG_SUBKEY_SEC` | ASCII-armored export of the SIGN-CI subkey: `gpg --armor --export-secret-subkeys 04A4E2E83F008DB5EDD3E3C8FE651912005874A7!` (the `!` is mandatory — without it every usable subkey rides along and the shape assertion rejects the import) | the `release` environment, or repository-level |
+| `GPG_SUBKEY_PW`  | The SIGN-CI subkey passphrase                                                                                                                                                                                                              | the `release` environment, or repository-level |
+
+These two are the ONLY secrets the lane needs. The public key is not a
+secret and asks for no setup: it ships as the committed file
+`.github/keys/oxyzenq-lts-public.asc` (the armored LTS public key,
+carrying the master `42A3798A67CAA831A6B3A9269877FF11433117A3` and all
+three subkeys). Every job that verifies something imports it from the
+tagged commit — `validate-tag` from its full checkout, `sign` and
+`publish` through a sparse checkout of `.github/keys/` — and every
+import is pinned to the master fingerprint, so a wrong or foreign key
+file fails the lane closed. Because the key lives in review, a rotation
+is a visible one-file commit plus a conscious pin move in the workflow,
+never a silent settings change. (The retired `RELEASE_GPG_PUBLIC_KEY`
+secret/variable is dead weight since 2026-12-07 — delete it from the
+repo settings; the workflow cannot see it.)
 
 Store the two signing secrets as `release`-environment secrets when the
 environment supports it (Settings > Environments > release), so only the

@@ -445,7 +445,8 @@ sees the build runner's material), and both archives carry a GitHub
 attestation recorded in the public transparency log:
 
 ```bash
-# verify the detached signature (after importing the LTS public key once)
+# verify the detached signature (the LTS public key ships in this repo:
+# gpg --import .github/keys/oxyzenq-lts-public.asc — once)
 gpg --verify zylaxium-source-<TAG>.zip.asc zylaxium-source-<TAG>.zip
 # prove the archive was built by this repository's release workflow
 gh attestation verify zylaxium-build-<TAG>.zip --repo oxyzenQ/zylaxium

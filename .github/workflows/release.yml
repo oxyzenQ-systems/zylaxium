@@ -121,26 +121,27 @@ jobs:
       # public key must carry exactly that primary fingerprint - a key
       # swap under the same secret name is detected, not trusted.
       # Verification needs the public key, which is public material by
-      # definition - carried as a repository secret (the owner's
-      # placement; the secret namespace is also the natural home once
-      # the same identity signs artifacts) with the plain repository
-      # variable accepted as the fallback, so either tab works and
-      # rotation is a settings change plus a workflow edit, both
-      # auditable.
+      # definition - carried as a COMMITTED FILE in the repo
+      # (.github/keys/oxyzenq-lts-public.asc), not as a secret or
+      # variable. A committed key keeps the lane's setup to exactly the
+      # two signing secrets the spec allows, and every key change is a
+      # visible diff in review - stronger than a secret swap nobody can
+      # read. The fingerprint pin below is the trust anchor: a key file
+      # that does not carry the pinned LTS master fails closed.
       - name: Verify the tag is signed by the pinned release identity
         shell: bash
         env:
           TAG: ${{ steps.tag.outputs.TAG_NAME }}
-          RELEASE_GPG_PUBLIC_KEY: ${{ secrets.RELEASE_GPG_PUBLIC_KEY || vars.RELEASE_GPG_PUBLIC_KEY }}
         run: |
           set -euo pipefail
-          if [ -z "${RELEASE_GPG_PUBLIC_KEY}" ]; then
-            echo "::error::RELEASE_GPG_PUBLIC_KEY is not set (repository secret or variable)."
-            echo "::error::Set it to the armored public key of the LTS release identity (the oxyzenQ master + subkeys)."
-            echo "::error::Until then this workflow cannot prove tag provenance and must fail closed."
+          KEYFILE=".github/keys/oxyzenq-lts-public.asc"
+          if [ ! -f "${KEYFILE}" ]; then
+            echo "::error::${KEYFILE} is missing from the tagged commit."
+            echo "::error::The armored public key of the LTS release identity is committed at that path;"
+            echo "::error::until it exists this workflow cannot prove tag provenance and must fail closed."
             exit 1
           fi
-          echo "${RELEASE_GPG_PUBLIC_KEY}" | gpg --batch --import
+          gpg --batch --import "${KEYFILE}"
           # The identity pin: the first fingerprint under the imported
           # key is the primary. Anything but the pinned LTS master is a
           # hard failure - the trust anchor never moves silently.
@@ -148,7 +149,7 @@ jobs:
           if [ "$PRIMARY_FPR" != "${RELEASE_GPG_PRIMARY_FPR}" ]; then
             echo "::error::imported release key carries primary fingerprint ${PRIMARY_FPR},"
             echo "::error::but the workflow pins ${RELEASE_GPG_PRIMARY_FPR}."
-            echo "::error::Refusing to verify the tag against a foreign identity. Update RELEASE_GPG_PUBLIC_KEY"
+            echo "::error::Refusing to verify the tag against a foreign identity. Update ${KEYFILE}"
             echo "::error::to the LTS public key (or consciously move the pin in this workflow) - never both stale."
             exit 1
           fi
@@ -696,6 +697,16 @@ jobs:
           fi
           echo "detached signatures written: ${SIGS}"
 
+      # The public key is committed at .github/keys/ - the signing
+      # runner reads it from the tagged commit through a sparse
+      # checkout (public material; no credentials persisted).
+      - name: Checkout the committed release public key
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          sparse-checkout: .github/keys
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       # The postcondition proof, against the public certificate only:
       # the public key imports into a SECOND temporary home, and every
       # signature must show a Good signature line AND a VALIDSIG status
@@ -704,18 +715,18 @@ jobs:
       # other key - or over any other bytes - is a red lane.
       - name: Verify every signature against the public certificate
         env:
-          RELEASE_GPG_PUBLIC_KEY: ${{ secrets.RELEASE_GPG_PUBLIC_KEY || vars.RELEASE_GPG_PUBLIC_KEY }}
           VERIFY_HOME: ${{ env.SIGN_GNUPGHOME }}-verify
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          if [ -z "${RELEASE_GPG_PUBLIC_KEY}" ]; then
-            echo "::error::RELEASE_GPG_PUBLIC_KEY is not set (repository secret or variable)."
-            echo "::error::The signing lane cannot prove its own signatures and must fail closed."
+          KEYFILE=".github/keys/oxyzenq-lts-public.asc"
+          if [ ! -f "${KEYFILE}" ]; then
+            echo "::error::${KEYFILE} is missing from the tagged commit -"
+            echo "::error::the signing lane cannot prove its own signatures and must fail closed."
             exit 1
           fi
           mkdir -p "${VERIFY_HOME}" && chmod 700 "${VERIFY_HOME}"
-          echo "${RELEASE_GPG_PUBLIC_KEY}" | GNUPGHOME="${VERIFY_HOME}" gpg --batch --import
+          GNUPGHOME="${VERIFY_HOME}" gpg --batch --import "${KEYFILE}"
           PRIMARY_FPR="$(GNUPGHOME="${VERIFY_HOME}" gpg --list-keys --with-colons \
             | awk -F: '/^fpr/{print $10; exit}')"
           if [ "${PRIMARY_FPR}" != "${RELEASE_GPG_PRIMARY_FPR}" ]; then
@@ -812,18 +823,29 @@ jobs:
 
       # The publish-side fail-closed gate (the acceptance contract):
       # nothing reaches the release page unless THIS job could prove
+      # The committed release public key, read from the tagged commit
+      # through a sparse checkout (public material; no credentials
+      # persisted).
+      - name: Checkout the committed release public key
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          sparse-checkout: .github/keys
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # Re-verify the full release set before publishing: restores
       # the full inventory, all three digest lanes, and every detached
       # signature - all over again, on its own runner, against the
       # public certificate. The verification GNUPGHOME is temporary and
       # wiped by the EXIT trap; it holds public material only.
       - name: Re-verify the full release set before publishing
         env:
-          RELEASE_GPG_PUBLIC_KEY: ${{ secrets.RELEASE_GPG_PUBLIC_KEY || vars.RELEASE_GPG_PUBLIC_KEY }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          if [ -z "${RELEASE_GPG_PUBLIC_KEY}" ]; then
-            echo "::error::RELEASE_GPG_PUBLIC_KEY is not set (repository secret or variable)."
+          KEYFILE=".github/keys/oxyzenq-lts-public.asc"
+          if [ ! -f "${KEYFILE}" ]; then
+            echo "::error::${KEYFILE} is missing from the tagged commit -"
             echo "::error::Publish cannot prove signatures and must fail closed."
             exit 1
           fi
@@ -865,7 +887,7 @@ jobs:
           chmod 700 "${VERIFY_HOME}"
           cleanup() { rm -rf "${VERIFY_HOME}"; }
           trap cleanup EXIT
-          echo "${RELEASE_GPG_PUBLIC_KEY}" | GNUPGHOME="${VERIFY_HOME}" gpg --batch --import
+          GNUPGHOME="${VERIFY_HOME}" gpg --batch --import "${KEYFILE}"
           PRIMARY_FPR="$(GNUPGHOME="${VERIFY_HOME}" gpg --list-keys --with-colons \
             | awk -F: '/^fpr/{print $10; exit}')"
           if [ "${PRIMARY_FPR}" != "${RELEASE_GPG_PRIMARY_FPR}" ]; then

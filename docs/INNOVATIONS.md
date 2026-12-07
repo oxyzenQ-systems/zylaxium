@@ -1165,15 +1165,18 @@ the bytes, so a MITM on the release page — or a hijacked session
 re-cutting archives and sidecars together — defeated the whole digest
 contract. Three bindings close it. First, the tag-signing contract: the
 release workflow refuses to publish unless `git tag -v` shows a good
-signature from the release identity pinned through the
-`RELEASE_GPG_PUBLIC_KEY` repository secret (a plain variable works
-too — the key is public material) AND at the pinned primary
+signature from the release identity verified against the committed
+public certificate (`.github/keys/oxyzenq-lts-public.asc`, imported
+from the tagged commit — the key is public material, so a key change
+is a visible diff in review, stronger than a secret swap nobody can
+read) AND at the pinned primary
 fingerprint `42A3798A67CAA831A6B3A9269877FF11433117A3`, so the
 artifact's internal D3 anchor and the channel that ships it verify
 under the same discipline (the oxyzenQ LTS key; the master is
-certification-only, so a secret swap under the same secret name is
-detected, not trusted; rotation is a settings change plus a workflow
-edit, both auditable). Second, the artifact-signing lane: the pipeline
+certification-only, so a foreign key file under the same path is
+detected by the fingerprint pin, not trusted; rotation is a one-file
+commit plus a conscious pin move, both visible in review). Second, the
+artifact-signing lane: the pipeline
 splits into validate-tag → build → sign → publish, and the sign job
 runs on its own ephemeral runner behind the protected `release`
 environment as the only reader of the `GPG_SUBKEY_SEC` /
