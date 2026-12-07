@@ -131,7 +131,6 @@ const id: TranslationDict = {
 		'Riwayat Anda terenkripsi dan sesi ini belum punya kunci. Masukkan passphrase ledger untuk memulihkannya.',
 	'crypto.unlock_action': 'Buka Kunci',
 	'crypto.unlock_later': 'Nanti',
-	'crypto.unlock_success': 'Ledger terbuka - riwayat terenkripsi Anda dipulihkan.',
 	'crypto.processing': 'Memproses...',
 	'crypto.preparing': 'Mempersiapkan...',
 	'crypto.error_empty': 'Passphrase wajib diisi',

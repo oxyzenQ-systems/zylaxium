@@ -177,13 +177,16 @@ jobs:
       contents: write
 
     steps:
-      # The ship lane pushes with the owner's own repo-scoped PAT, not
-      # the GITHUB_TOKEN - the ruleset evaluates the push's identity,
-      # and the built-in github-actions[bot] cannot enter a ruleset
-      # bypass list at all (the zylaxion night-simple-2 law, run
-      # 46376783688: remote rejected under a workflow_dispatch by the
-      # very user the bypass names). The || fallback keeps the lane
-      # green before the secret lands on this repository.
+      # The ship credential is the owner's own repo-scoped PAT with the
+      # GITHUB_TOKEN as the documented fallback (the zylaxion
+      # night-simple-2 law, run 46376783688). The main rulesets define
+      # no bypass actors at all, so nothing may push main directly -
+      # not the owner's PAT, not github-actions[bot]. Both commit jobs
+      # therefore land their weekly commit on a dedicated night-* slot
+      # branch (the rulesets guard main only) and the Task Ship lane
+      # opens the pull request for it (idempotent, the same credential
+      # fallback), so the weekly refresh always travels the mandated
+      # review path.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
         with:
@@ -273,7 +276,9 @@ jobs:
           git commit -m "$title" \
             -m "$body" \
             -m "Validated before commit with read-only token."
-          git push origin "HEAD:${BASE_BRANCH}"
+          # The night-maintenance-weekly slot branch carries the weekly
+          # commit to the review path; the Task Ship lane opens its PR.
+          git push --force origin "HEAD:refs/heads/night-maintenance-weekly"
 
   rust-validate:
     name: Rust engine maintenance validate
@@ -460,7 +465,9 @@ jobs:
           git commit -m "chore(deps): rust engine maintenance weekly" \
             -m "Automated weekly Cargo.lock refresh for engine/argon2id." \
             -m "Validated before commit: formatting, clippy strict, wasm artifact parity."
-          git push origin "HEAD:${BASE_BRANCH}"
+          # The night-rust-maintenance-weekly slot branch carries the
+          # weekly Cargo.lock commit to the review path.
+          git push --force origin "HEAD:refs/heads/night-rust-maintenance-weekly"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
