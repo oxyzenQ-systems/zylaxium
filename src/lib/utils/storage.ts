@@ -467,12 +467,18 @@ export function storageSet(key: string, value: string, options?: StorageSetOptio
 				}
 			})();
 			void persisted.then((sealed) => {
-				if (isLatestAtRestMirrorSeq(key, seq)) {
-					try {
-						localStorage.setItem(key, sealed);
-					} catch {
-						/* quota — the IndexedDB truth is still durable */
-					}
+				// One call-order token gates BOTH persistence layers: a write
+				// superseded by a later storageSet() call lands nowhere. The
+				// IDB enqueue must sit behind the same gate as the mirror —
+				// this .then runs in seal-resolution order, so enqueueing
+				// unconditionally would let a stale seal become the queue's
+				// latest job and overwrite the newer value in the truth
+				// store (the divergence the night-focus-2b trace caught).
+				if (!isLatestAtRestMirrorSeq(key, seq)) return;
+				try {
+					localStorage.setItem(key, sealed);
+				} catch {
+					/* quota — the IndexedDB truth is still durable */
 				}
 				dbSetGuarded(key, sealed);
 			});

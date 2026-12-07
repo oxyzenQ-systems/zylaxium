@@ -540,6 +540,19 @@ jobs:
       contents: read
 
     steps:
+      # FIRST step, before anything lands in the workspace: the
+      # committed public key comes in through a sparse checkout of
+      # .github/keys/. actions/checkout wipes the workspace it
+      # initializes, so this must precede the payload download and the
+      # signing - a checkout placed later would erase the payload and
+      # the freshly written signatures (the v80.8.0-rc.1 sign failure).
+      - name: Checkout the committed release public key
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          sparse-checkout: .github/keys
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - name: Download the release payload from this run
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2, SHA pin
         with:
@@ -697,16 +710,6 @@ jobs:
           fi
           echo "detached signatures written: ${SIGS}"
 
-      # The public key is committed at .github/keys/ - the signing
-      # runner reads it from the tagged commit through a sparse
-      # checkout (public material; no credentials persisted).
-      - name: Checkout the committed release public key
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
-        with:
-          sparse-checkout: .github/keys
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
       # The postcondition proof, against the public certificate only:
       # the public key imports into a SECOND temporary home, and every
       # signature must show a Good signature line AND a VALIDSIG status
@@ -792,6 +795,18 @@ jobs:
       attestations: write
 
     steps:
+      # FIRST step, before anything lands in the workspace: the
+      # committed public key comes in through a sparse checkout of
+      # .github/keys/. actions/checkout wipes the workspace it
+      # initializes, so this must precede the payload and signature
+      # downloads (a later checkout would erase them).
+      - name: Checkout the committed release public key
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          sparse-checkout: .github/keys
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
       - name: Download the release payload
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2, SHA pin
         with:
@@ -823,17 +838,6 @@ jobs:
 
       # The publish-side fail-closed gate (the acceptance contract):
       # nothing reaches the release page unless THIS job could prove
-      # The committed release public key, read from the tagged commit
-      # through a sparse checkout (public material; no credentials
-      # persisted).
-      - name: Checkout the committed release public key
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
-        with:
-          sparse-checkout: .github/keys
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      # Re-verify the full release set before publishing: restores
       # the full inventory, all three digest lanes, and every detached
       # signature - all over again, on its own runner, against the
       # public certificate. The verification GNUPGHOME is temporary and

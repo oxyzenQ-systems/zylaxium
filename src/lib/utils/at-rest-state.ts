@@ -111,9 +111,12 @@ export function shouldProtectAtRest(key: string): boolean {
 // ── Mirror write ordering ──
 // Sealing is asynchronous, so two rapid storageSet() calls can finish
 // encrypting out of call order. The sequence token is taken synchronously
-// at call time (guaranteed order) and checked before each mirror write,
-// so the localStorage mirror always ends on the latest value even when
-// IndexedDB ordering is enforced separately by the write queue.
+// at call time (guaranteed order) and checked before the persistence
+// .then runs, so BOTH layers the sealed value reaches — the localStorage
+// mirror and the IndexedDB truth (the enqueue sits behind the same gate
+// since the enqueue order would otherwise follow seal-resolution order)
+// — always end on the latest value. The per-key IDB write queue stays as
+// defense in depth for the writes that pass the gate.
 const _mirrorSeq = new Map<string, number>();
 
 /** Take the next mirror sequence token for a key (synchronous, ordered). */
