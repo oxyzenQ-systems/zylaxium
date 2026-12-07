@@ -37,11 +37,13 @@ describe('extractChangelogSection', () => {
 		expect(section?.groups[0].entries).toHaveLength(2);
 		expect(section?.groups[0].entries[0]).toEqual({
 			text: 'Internal research: the runtime-claim registry re-truthed',
+			title: 'Internal research: the runtime-claim registry re-truthed',
 			shas: ['978adb1']
 		});
 		expect(section?.groups[1].title).toBe('Chore');
 		expect(section?.groups[1].entries[0]).toEqual({
 			text: 'maintenance deps weekly',
+			title: 'maintenance deps weekly',
 			shas: ['4994235']
 		});
 	});
@@ -76,6 +78,7 @@ describe('extractChangelogSection', () => {
 		const section = extractChangelogSection(ledger, '80.5.4');
 		expect(section?.groups[1].entries[0]).toEqual({
 			text: 'plain entry without decoration',
+			title: 'plain entry without decoration',
 			shas: []
 		});
 	});
@@ -91,9 +94,13 @@ describe('extractChangelogSection', () => {
 		const section = extractChangelogSection(ledger, '80.5.4');
 		expect(section?.groups[0]).toEqual({
 			title: '',
-			entries: [{ text: 'loose bullet', shas: ['abc1234'] }]
+			entries: [{ text: 'loose bullet', title: 'loose bullet', shas: ['abc1234'] }]
 		});
-		expect(section?.groups[1].entries[0]).toEqual({ text: 'grouped bullet', shas: [] });
+		expect(section?.groups[1].entries[0]).toEqual({
+			text: 'grouped bullet',
+			title: 'grouped bullet',
+			shas: []
+		});
 	});
 
 	it('handles ledger line endings and suffix whitespace', () => {
@@ -120,7 +127,11 @@ describe('extractChangelogSection', () => {
 		const section = extractChangelogSection(ledger, '80.5.5');
 		expect(section?.groups).toHaveLength(1);
 		expect(section?.groups[0].entries).toHaveLength(1);
-		expect(section?.groups[0].entries[0]).toEqual({ text: 'engrave the ux', shas: ['e696f63'] });
+		expect(section?.groups[0].entries[0]).toEqual({
+			text: 'engrave the ux',
+			title: 'engrave the ux',
+			shas: ['e696f63']
+		});
 		const flat = JSON.stringify(section);
 		expect(flat).not.toContain('gpg:');
 		expect(flat).not.toContain('oxyzenQ');
@@ -144,7 +155,11 @@ describe('extractChangelogSection', () => {
 		const section = extractChangelogSection(ledger, '80.5.6');
 		expect(section?.groups).toHaveLength(1);
 		expect(section?.groups[0].entries).toHaveLength(1);
-		expect(section?.groups[0].entries[0]).toEqual({ text: 'engrave the ux', shas: ['e696f63'] });
+		expect(section?.groups[0].entries[0]).toEqual({
+			text: 'engrave the ux',
+			title: 'engrave the ux',
+			shas: ['e696f63']
+		});
 		const flat = JSON.stringify(section);
 		expect(flat).not.toContain('gpg:');
 		expect(flat).not.toContain('oxyzenQ');
@@ -162,6 +177,7 @@ describe('extractChangelogSection', () => {
 		const section = extractChangelogSection(ledger, '80.0.6');
 		expect(section?.groups[0].entries[0]).toEqual({
 			text: 'Twelve UX/UI consistency iterations — polish across all sections',
+			title: 'Twelve UX/UI consistency iterations',
 			shas: ['793412e', 'da9f1b3', '1cfdb30']
 		});
 	});
@@ -177,6 +193,7 @@ describe('extractChangelogSection', () => {
 		const section = extractChangelogSection(ledger, '80.0.6');
 		expect(section?.groups[0].entries[0]).toEqual({
 			text: 'release v80.7.1 an honor to curiosity',
+			title: 'release v80.7.1 an honor to curiosity',
 			shas: ['9a4ddf5']
 		});
 	});
@@ -199,10 +216,12 @@ describe('extractChangelogSection', () => {
 		expect(section?.groups[0].entries).toHaveLength(2);
 		expect(section?.groups[0].entries[0]).toEqual({
 			text: 'a wrapped bullet — the sentence keeps going across the ledger wrap and ends here.',
+			title: 'a wrapped bullet',
 			shas: ['7b8fc98', '1f2ac8a']
 		});
 		expect(section?.groups[0].entries[1]).toEqual({
 			text: 'a later bullet',
+			title: 'a later bullet',
 			shas: ['aaaaaaa']
 		});
 	});
@@ -220,6 +239,7 @@ describe('extractChangelogSection', () => {
 		expect(section?.groups[0].entries).toHaveLength(1);
 		expect(section?.groups[0].entries[0]).toEqual({
 			text: 'a real bullet',
+			title: 'a real bullet',
 			shas: ['aaaaaaa']
 		});
 	});
@@ -284,6 +304,63 @@ describe('extractChangelogHistory', () => {
 		expect(history[0].groups[0].entries[0].text).toBe(
 			'Internal research: the runtime-claim registry re-truthed'
 		);
+	});
+
+	it('serves the lead before the explainer separator as the commit title', () => {
+		// The dump law (night-ux-2): the floating window serves the
+		// title lead only - one scan-friendly line per entry, the sha
+		// pills carry the provenance - and never the full wrapped
+		// ledger text. The data keeps both fields; nothing is dropped.
+		const ledger = [
+			'## [80.8.0-rc.1]',
+			'',
+			'### Changed',
+			'- **CI health: the publish gate is cwd-proof** — the digest lanes below `cd payload` never cds back and the import died on a relative keyfile.',
+			''
+		].join('\n');
+		const section = extractChangelogSection(ledger, '80.8.0-rc.1');
+		expect(section?.groups[0].entries[0].title).toBe('CI health: the publish gate is cwd-proof');
+		expect(section?.groups[0].entries[0].text).toContain('never cds back');
+	});
+
+	it('serves whole as its own title when the bullet carries no separator', () => {
+		// Nothing invented, nothing truncated: a separator-less bullet
+		// is already a title-length sentence, so it serves whole.
+		const ledger = [
+			'## [80.8.0-rc.1]',
+			'',
+			'### Changed',
+			'- **the runtime-claim registry re-truthed** _(aaaaaaa)_',
+			''
+		].join('\n');
+		const section = extractChangelogSection(ledger, '80.8.0-rc.1');
+		expect(section?.groups[0].entries[0].title).toBe('the runtime-claim registry re-truthed');
+	});
+
+	it('splits on the first separator only - the explainer may carry its own dashes', () => {
+		const ledger = [
+			'## [80.8.0-rc.1]',
+			'',
+			'### Changed',
+			'- **the redaction law holds** — first explainer — second explainer',
+			''
+		].join('\n');
+		const section = extractChangelogSection(ledger, '80.8.0-rc.1');
+		expect(section?.groups[0].entries[0].title).toBe('the redaction law holds');
+	});
+
+	it('the commit title passes the same identity redaction as the text', () => {
+		// The ship-path identity law covers every field the bundle
+		// carries - the title is no exception.
+		const ledger = [
+			'## [80.8.0-rc.1]',
+			'',
+			'### Changed',
+			'- **rezky_nightky (oxyzenQ) shipped the gate** — details follow',
+			''
+		].join('\n');
+		const section = extractChangelogSection(ledger, '80.8.0-rc.1');
+		expect(section?.groups[0].entries[0].title).toBe('the builder shipped the gate');
 	});
 
 	it('never ships the book headings or their bodies', () => {
@@ -355,9 +432,14 @@ describe('extractChangelogHistory', () => {
 		expect(history[0].groups[0].title).toBe('');
 		expect(history[0].groups[0].entries[0]).toEqual({
 			text: 'loose bullet',
+			title: 'loose bullet',
 			shas: ['abc1234']
 		});
-		expect(history[0].groups[1].entries[0]).toEqual({ text: 'grouped bullet', shas: [] });
+		expect(history[0].groups[1].entries[0]).toEqual({
+			text: 'grouped bullet',
+			title: 'grouped bullet',
+			shas: []
+		});
 	});
 
 	it('handles ledger line endings across the whole walk', () => {

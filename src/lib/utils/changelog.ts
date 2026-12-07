@@ -13,6 +13,13 @@
 export interface ChangelogEntry {
 	/** The entry text, with the ledger's markdown bold markers stripped. */
 	text: string;
+	/** The commit-title lead: everything before the ledger's ` — `
+	 *  explainer separator (the whole redacted body when there is no
+	 *  separator - nothing is invented or truncated). The floating
+	 *  window serves this field, not `text`: the reader scans the
+	 *  history as commit titles, the full wrapped ledger stays out of
+	 *  the panel (the dump law - night-ux-2). */
+	title: string;
 	/** The commit digests recorded in the reference slot `_(abc1234)_` or
 	 *  `_(abc1234, def5678)_` - one pill per digest in the UI. */
 	shas: string[];
@@ -49,7 +56,13 @@ function parseEntry(raw: string): ChangelogEntry | null {
 		body
 	);
 	if (IDENTITY_NEEDLES.some((needle) => redacted.includes(needle))) return null;
-	return { text: redacted, shas };
+	// The commit-title lead: the bold-headed sentence before the ledger's
+	// ` — ` explainer separator. Splitting on the first separator only -
+	// the lead never contains one, the explainer body may - and a bullet
+	// without a separator serves whole as its own title (nothing
+	// invented, nothing cut mid-sentence).
+	const title = redacted.split(' — ')[0].trim() || redacted;
+	return { text: redacted, title, shas };
 }
 
 /**

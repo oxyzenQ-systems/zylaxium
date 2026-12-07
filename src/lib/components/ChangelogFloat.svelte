@@ -21,8 +21,10 @@
 	}
 
 	// Resolved at build time from CHANGELOG.md: every release section
-	// the ledger records, newest first - the honest history from the
-	// old releases up to the latest bump. No network, works offline.
+	// the ledger records, newest first. The panel serves each entry's
+	// commit-title lead only (`entry.title`) - the full wrapped ledger
+	// text stays in the data, never in the UI (the dump law). No
+	// network, works offline.
 	const history = changelogLatest.history;
 	const versionTag = `v${changelogLatest.version}`;
 
@@ -86,7 +88,14 @@
 									<ul class="changelog-entries">
 										{#each group.entries as entry, j (j)}
 											<li class="changelog-entry">
-												<span class="changelog-entry-text">{entry.text}</span>
+												<!-- The commit-title law (night-ux-2): the
+                                                                                                                     floating window serves the ledger's
+                                                                                                                     title lead only - one scan-friendly
+                                                                                                                     line per entry, the digest pills
+                                                                                                                     carry the provenance - and never the
+                                                                                                                     full wrapped ledger text (the dump
+                                                                                                                     the panel used to pour out). -->
+												<span class="changelog-entry-text">{entry.title}</span>
 												{#if entry.shas.length > 0}
 													<span class="changelog-entry-shas">
 														<!-- Index key: the ledger may record the
