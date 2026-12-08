@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.8.1
 v80.8.0
 v80.8.0-rc.1
 v80.7.3
@@ -42,8 +43,67 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.8.1]
+
+### Changed
+
+- **Internal research: night-ship-auto-1 - the ship lane names the real cause when the merge is policy-prohibited** _(c7d1704)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 03:50:15 PM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **Internal research: night-solid-defense-1 - the verdict summary moves into an mkdtemp'd directory** _(1e848f6)_
+- **Internal research: night-solid-defense-1 - the verdict summary goes through /tmp, the engine reads no environment at all** _(8deab63)_
+- **Internal research: night-solid-defense-1 - the verdict engine's permission contract matches what the engine does** _(37b12db)_
+- **Internal research: night-cyber-blade-1 - the space theme defaults to the oxyzenQ frontier plate and the demo set rides it** _(7688689)_
+- **Internal research: night-cyber-blade-1 - the README demo set is re-captured from the running client** _(7e95343)_
+- **Internal research: night-cyber-blade-1 - the space wallpaper swaps to the LTS plate** _(304443e)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 03:02:59 AM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **Internal research: night-branch-hygiene-1 - the ship lane deletes the head branch after a green merge and reads the verdict from workflow runs** _(6920334)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 01:26:01 AM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **Internal research: night-ship-auto-1 - the ship lane lands its own pull request once every check run is green** _(01cb704)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 01:25:10 AM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **Internal research: night-ship-auto-1 - the ship lane lands its own pull request once every check run is green** _(fc489e1)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 01:15:13 AM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **Internal research: night-cyber-blade-2 - the funding lane law becomes machine-enforced** _(f95f03f)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 01:09:17 AM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **Internal research: night-cyber-blade-3 - one license spelling everywhere, the headers speak the machine-validated expression** _(447b4cc)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 12:56:46 AM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **Internal research: night-ship-auto-1 - the ship lane lands its own pull request once every check run is green** _(6961d53)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 12:10:29 AM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **** _(gpg: Signature made Tue 08 Dec 2026 12:09:52 AM WIB)_
+- **** _(gpg: using RSA key B5690EEEBB952194)_
+- **** _(gpg: Can't check signature: No public key)_
+- **Internal research: night-depth-cleanup-Z-1 - master depth cleaning, source code is the truth** _(af24208)_
+- **Internal research: night-cyber-blade-6 - migrate living project URLs to the oxyzenQ-systems org** _(1985b14)_
+- **** _(gpg: Signature made Mon 07 Dec 2026 11:08:06 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: Good signature from "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>" [ultimate])_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+
+### Chore
+
+- **maintenance address catalog weekly** _(85383bd)_
+- **maintenance deps weekly** _(7d25dc5)_
+- **rust engine maintenance weekly** _(f1c8302)_
+- **fix stale copyright header** _(860570f)_
+
 ## [80.8.0]
 
+- **release v80.8.0 burn the energy** _(ea342c3)_
 - **README's honest-limitations section now discloses the night-res-1 egress contract (night-depth-cleanup-Z-1 follow-up)** — the "Update checks" limitation still described the retired direct-fetch contract: "Update checks contact two public GitHub URLs". Since night-res-1 the browser reads the same-origin `/api/upstream-check` endpoint and the two GitHub reads (the repo's `package.json` and latest commit) happen server-side in the endpoint handler — on the hosted demo GitHub sees the server's IP and timing, not the reader's. The bullet now states the current truth (same-origin page read, server-side GitHub egress, self-hosting egress from your own server) and keeps the accurate halves verified against source: the 12-hour automatic-check throttle (`AUTO_UPDATE_CHECK_INTERVAL_MS`) and the manual About check. Docs-only; no runtime surface touched.
 
 - **The runtime proof lane proves again: five layers of rot removed from the harness (night-depth-cleanup-Z-1)** — the scheduled `zylaxium Guard - Runtime Proof` run of 2026-12-06 failed and stayed unnoticed (weekly cadence, outside per-push CI), and the honest local re-run showed the lane had never survived the Deno migration end to end. (1) `run-proof.sh` exec'd `deno task scripts/proof/run-proof.ts`, but `deno task` resolves config task NAMES only — a path argument dies with `Task not found` (the exact CI log line); it now runs `deno run` with scoped permissions (local file, no remote fetch — the supply-chain gate's unpinned-fetch law, CDP loopback-only). (2) The harness derived its paths from `import.meta.dir`, a Deno-global that is undefined when the project runs under node-compat mode — replaced with the standard ESM `fileURLToPath(import.meta.url)`. (3) The cleanup `finally` called `kill()` bare, and an already-exited child made the process layer throw a TypeError that REPLACED the real rejection — both kills are guarded now, so cleanup never masks the failure it cleans after (that mask is exactly why the first local re-run showed only `Child process has already terminated`). (4) `launchChrome` repeated the binary path inside `args` (the node spawn convention this file was ported from), which made the binary path a positional URL, which together with `about:blank` gave headless-shell two targets and an instant `Multiple targets are not supported` death — `Deno.Command` does not repeat the program. (5) The P2 egress claim still measured the OLD app contract, counting page-level GETs to the github hosts — the night-res-1 proxy moved both upstream reads behind the same-origin `/api/upstream-check` endpoint, so the claim now measures the current truth: exactly one same-origin read, ZERO page-level github GETs (a stricter assertion than the old pair count), every other request allowlisted. Measured, not promised: `deno check` clean on the harness, and the full harness against the production build in the pinned chrome-headless-shell returned **PROVEN (19/19 claims)** with the report written (P2 detail: 56 requests, 1 same-origin upstream-check read, 0 page-level github GETs). Closed in the same sweep: the i18n dictionaries' cross-locale drift — ja and zh each missed the five `crypto.unlock_*` keys and `pwa.updating`, so a ja/zh reader saw English in the unlock dialog and the update toast; all four locales now carry exactly en's 460-key set, verified programmatically (id/ja/zh EXACT). The sweep's remaining hits are honest history, not drift: the audit documents' path references predate the tree they describe and each carries its own snapshot note — records are preserved, never rewritten — and zero TODO/FIXME markers and zero commented-out code blocks were found in the tracked tree. `test:fast` 62 files / 743 tests, proofs vitest 45/45, eslint and svelte-check zero, format green.
@@ -1270,13 +1330,3 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
-
-### Changed
-
-- **Space wallpaper swaps to the oxyzenQ frontier plate - the new out-of-box face.** The `space` theme (the factory default a fresh visitor lands on) now renders `static/images/oxyzenQ-frontier-lite.webp` (1920x1080, 23 KB WebP, encoded with the recorded recipe: Lanczos cover crop, quality 80, encoder effort 6, metadata stripped; the 1920x1200 source plate arrived as a 45 KB PNG), replacing the unshipped `oxyzenQ-lts-lite.webp` plate, which in turn had replaced the retired `oxyzenq-lite.webp`. Every sync point moves together: `page-theme.ts` (`THEME_URLS`), the `--wallpaper-current` pre-paint fallback in `tokens.css`, the pre-paint `app.html` map, the `assets/tools.md` recipe lines, and the BLAKE3 signature state (`signature.b3sum` and `signature-assets.md` re-signed in the same commit). No theme key, label, or default changes - visitors see the same four-theme pager, only the `space` art is the frontier plate.
-- **README demo set re-captured from the running client on the frontier plate.** All five `demo-zylaxium-*.png` captures were retaken on the production build (`vite preview`) at the same recorded dimensions (1440x900, snapshot 1440x1150), so the README shows the current UI on the frontier wallpaper end to end: welcome, idle gauge, computed gauge (22.20, Normal Weight), calculator plus results, and the BMI Snapshot card with the 22.00 target and the two-entry history trend (prev 22.8, latest 22.2). The five BLAKE3 rows in `signature.b3sum` and `signature-assets.md` moved with the bytes in the same commit, per the BRANDING 3.1 refresh policy; the mostly-black frontier art also cuts the demo set from roughly 4.4 MB to 1.2 MB.
-
-### Fixed
-
-- **The AXP1-ZnQ verdict lane goes green for the first time in CI.** The Sunday-chained "AXP1-ZnQ Defense Verdict" workflow had never completed - all three of its recorded runs died before any check ran, because the engine's permission contract never matched what the engine actually does. Two latent layers surfaced and both are fixed in one commit. First, the scratch tree base came from node's `tmpdir()`, which reads `TMPDIR` (and falls through to `TMP`/`TEMP` when it is unset) - a read the `--allow-env=GITHUB_STEP_SUMMARY` grant does not cover, so Deno killed the process with `NotCapable` before the first audit line. The base is now the `/tmp` literal, the same path the `--allow-write=/tmp` grant already pins: keeping the scratch inside the granted path makes the engine env-blind by construction instead of chasing env grants node may invent. Second, the post-refresh re-audit reads the scratch's `package.json`/`deno.lock` through `runDenoAudit(scratch)`, but the read grant was `.` only - now `--allow-read=.,/tmp`, symmetric with the write grant. Third, the step-summary write reached for `$GITHUB_STEP_SUMMARY`, a runner-temp path the `/tmp` write grant can never cover (and one whose location no env-free grant can name): the engine now writes the summary markdown under an mkdtemp'd `/tmp/axp1-summary-*` directory and a dedicated workflow shell step publishes it into `$GITHUB_STEP_SUMMARY` under `if: always()`, so a CALL-OWNER verdict still reaches the owner's summary tab. With that layer gone the `--allow-env=GITHUB_STEP_SUMMARY` grant became dead weight and is dropped - the engine reads no environment at all. Fourth, CodeQL's first pass over the lane flagged `js/insecure-temporary-file` on the fixed `/tmp/axp1-znq-summary.md` name (predictable path in the OS temp dir): the summary now lives inside the same kind of random-suffix mkdtemp directory the scratch tree already used, which is exactly the pattern the scanner accepts, and the publish step globs `summary.md` out of it. Verified locally with `TMPDIR` and `GITHUB_STEP_SUMMARY` both set: `--selftest` holds 11/11 scenarios and the real verdict replays the remediation end to end (`Baseline audit: 0`, `Post-refresh audit: 0`, `Verdict: CLEAN`, exit 0, summary markdown landed in the mkdtemp'd directory).
-- **The task ship lane names the real cause when the merge is policy-prohibited.** The weekly address-catalog pull request hit the first lane failure in the lane's history: the verdict said MERGE (every lane green on the head commit), but `gh pr merge` was rejected with "the base branch policy prohibits the merge" - and the generic message made it look like a checks problem when it was a credential problem. The chain: the maintenance bot commits as `github-actions[bot]`, the ruleset's `require_extra_approval_for_unattributed_changes` therefore holds every weekly pull request away from non-bypass actors, and `GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}` silently degrades to `github.token` the moment the PAT secret is missing or expired - the exact configuration the previous day's merges prove used to be a fresh OrganizationAdmin PAT (attributed commits never needed the bypass, which is why the research lanes kept landing). The lane now catches the prohibition, emits the full diagnosis as three `::error` annotations (not a bypass actor; the secret degraded; restore it with an OrganizationAdmin PAT and re-run - the verdict already proved every lane green), and still fails closed. The pull request itself landed the same hour through the bypass path; the durable fix is the owner rotating the `MAINTENANCE_PAT` secret, which no code change can do for it.
