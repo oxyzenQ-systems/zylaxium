@@ -292,10 +292,15 @@ function mdCell(value: string): string {
 }
 
 function writeStepSummary(report: VerdictReport, now: Date): void {
-	// The summary lands at the /tmp literal, inside the write grant; the
-	// workflow's publish step cats it into $GITHUB_STEP_SUMMARY from the
-	// shell, which needs no permission of its own. The engine itself
-	// stays env-blind: no runner env reads, no writes outside /tmp.
+	// The summary lands inside an mkdtemp'd directory under the /tmp
+	// literal, inside the write grant; the workflow's publish step cats
+	// it into $GITHUB_STEP_SUMMARY from the shell, which needs no
+	// permission of its own. The random suffix keeps the path
+	// unpredictable (a symlink planted at a fixed name is not a threat
+	// here, but a fixed temp name is also what CodeQL's
+	// js/insecure-temporary-file flags, and the scanner deserves the
+	// same hardening as the threat model). The engine itself stays
+	// env-blind: no runner env reads, no writes outside /tmp.
 	const rows = (list: ClassifiedAdvisory[]): string[] =>
 		list.map(
 			(c) =>
@@ -318,7 +323,8 @@ function writeStepSummary(report: VerdictReport, now: Date): void {
 				? 'Every dangerous advisory is one compatible refresh away from gone: run the maintenance lane, do not ignore it.'
 				: 'No dangerous advisory needs the owner today. The dragon can keep sleeping.'
 	];
-	writeFileSync('/tmp/axp1-znq-summary.md', `${lines.join('\n')}\n`);
+	const summaryDir = mkdtempSync(join('/tmp', 'axp1-summary-'));
+	writeFileSync(join(summaryDir, 'summary.md'), `${lines.join('\n')}\n`);
 }
 
 function printReport(report: VerdictReport, now: Date): void {
