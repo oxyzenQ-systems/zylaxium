@@ -47,7 +47,7 @@ b3sum assets/*.png static/assets/*.png static/images/*.webp | sort -k2
 | static/assets/bmi-logo-masters-512-maskable.png | 136562  | `58c5c8a68392b9e2b32d7d003af6344871c295674c53acba1611f9563a968a62` |
 | static/assets/bmi-logo-masters-512.png          | 252687  | `48839d86128a0ce46fa20d728c167d6b5c1b9067d2dfbe1c4524ab48b476e16e` |
 | static/images/blackhole.webp                    | 153758  | `c51255529083bea7237fa118c0e312ad2d999ae4c0f593d00c698ade8b031282` |
-| static/images/oxyzenq-lite.webp                 | 59084   | `b042d738542bfd8f50bbbe848ccb41bd1a8aa9971ecce12de0b6fb86b54ecf37` |
+| static/images/oxyzenQ-lts-lite.webp             | 154470  | `1394a572be6eb3a8a2a6cf318d01d82d448aa7de5c8512c0fe0957d813f2ce5d` |
 | static/images/spaceshipx.webp                   | 175544  | `4c36bf147aa5765c1da3176bc3f549355403ca91bec74cd2e5b4e28b76e8887b` |
 | static/images/telescopic-cosmic.webp            | 234142  | `4fefb2c5c0d370f76e64e66aaa4d91eb015e0ae7697c68e8597553b81c0ee5ac` |
 

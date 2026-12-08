@@ -1270,3 +1270,7 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
+
+### Changed
+
+- **Space wallpaper swaps to the LTS plate.** The `space` theme now renders `static/images/oxyzenQ-lts-lite.webp` (1920x1080, 154 KB WebP, encoded with the recorded recipe: Lanczos cover crop, quality 80, encoder effort 6, metadata stripped; the 1920x1200 source plate arrived as a 480 KB PNG), replacing the retired `oxyzenq-lite.webp`. The swap moves through every sync point in one step: `page-theme.ts` (`THEME_URLS`), the `--wallpaper-current` pre-paint fallback in `tokens.css`, the pre-paint `app.html` map, and the BLAKE3 signature state (`signature.b3sum`, `signature-assets.md`, and the `assets/tools.md` recipe lines all re-signed in the same commit). No theme key, label, or default changes - visitors see the same four-theme pager, only the `space` art is the new plate.
