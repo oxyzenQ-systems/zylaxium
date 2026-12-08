@@ -35,7 +35,7 @@
 		"audit:deps": "deno run --allow-read=. --allow-run=deno --allow-env=GITHUB_STEP_SUMMARY --no-prompt scripts/gates/audit-deps.ts",
 		"audit:supply-chain": "deno run --allow-read=. --no-prompt scripts/gates/check-supply-chain.ts",
 		"audit:proof-manifest": "deno run --allow-read=. --no-prompt scripts/gates/check-proof-manifest.ts",
-		"audit:axp1-znq": "deno run --allow-read=.,/tmp --allow-write=/tmp --allow-run=deno --allow-env=GITHUB_STEP_SUMMARY --no-prompt scripts/gates/axp1-znq.ts",
+		"audit:axp1-znq": "deno run --allow-read=.,/tmp --allow-write=/tmp --allow-run=deno --no-prompt scripts/gates/axp1-znq.ts",
 		"clean": "rm -rf .svelte-kit build dist node_modules/.cache",
 		"type-check": "svelte-check --tsconfig ./tsconfig.json",
 		"build:analyze": "vite build --mode analyze",

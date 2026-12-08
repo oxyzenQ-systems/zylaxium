@@ -86,3 +86,11 @@ jobs:
         # isolated scratch tree - neither needs node_modules, verified
         # empirically on night-solid-defense-1.
         run: deno task audit:axp1-znq
+
+      - name: Publish verdict summary
+        # The engine writes the summary markdown to /tmp (inside its write
+        # grant) and never reads runner env; this shell step does the
+        # GitHub plumbing into $GITHUB_STEP_SUMMARY. always() so a
+        # CALL-OWNER verdict still reaches the owner's summary tab.
+        if: always()
+        run: 'cat /tmp/axp1-znq-summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true'

@@ -44,7 +44,7 @@
 // asserts the verdict plus exit code - no network. The engine proves
 // itself before the network gets a vote.
 
-import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runDenoAudit, type Advisory } from '../lib/deno-audit.ts';
 
@@ -292,10 +292,10 @@ function mdCell(value: string): string {
 }
 
 function writeStepSummary(report: VerdictReport, now: Date): void {
-	const summaryPath = process.env.GITHUB_STEP_SUMMARY;
-	if (!summaryPath) {
-		return;
-	}
+	// The summary lands at the /tmp literal, inside the write grant; the
+	// workflow's publish step cats it into $GITHUB_STEP_SUMMARY from the
+	// shell, which needs no permission of its own. The engine itself
+	// stays env-blind: no runner env reads, no writes outside /tmp.
 	const rows = (list: ClassifiedAdvisory[]): string[] =>
 		list.map(
 			(c) =>
@@ -318,7 +318,7 @@ function writeStepSummary(report: VerdictReport, now: Date): void {
 				? 'Every dangerous advisory is one compatible refresh away from gone: run the maintenance lane, do not ignore it.'
 				: 'No dangerous advisory needs the owner today. The dragon can keep sleeping.'
 	];
-	appendFileSync(summaryPath, `${lines.join('\n')}\n`);
+	writeFileSync('/tmp/axp1-znq-summary.md', `${lines.join('\n')}\n`);
 }
 
 function printReport(report: VerdictReport, now: Date): void {
