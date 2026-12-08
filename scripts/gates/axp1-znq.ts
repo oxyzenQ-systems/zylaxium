@@ -45,7 +45,6 @@
 // itself before the network gets a vote.
 
 import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runDenoAudit, type Advisory } from '../lib/deno-audit.ts';
 
@@ -394,7 +393,13 @@ async function runReal(now: Date): Promise<number> {
 	}
 
 	console.log('Replaying the maintenance remediation inside an isolated scratch tree...');
-	const scratch = mkdtempSync(join(tmpdir(), 'axp1-znq-'));
+	// The scratch base is the /tmp literal, not tmpdir(): the permission
+	// grant already pins writes to /tmp, so tmpdir() only adds an env
+	// read (TMPDIR) that least-privilege does not cover - and when
+	// TMPDIR is unset node falls through to TMP/TEMP, a grant chase with
+	// no payoff. Keeping the base inside the granted path keeps the
+	// engine env-blind by construction.
+	const scratch = mkdtempSync(join('/tmp', 'axp1-znq-'));
 	let classified: ClassifiedAdvisory[];
 	try {
 		const baseline = await runDenoAudit(process.cwd());
