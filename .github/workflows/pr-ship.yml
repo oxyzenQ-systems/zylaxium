@@ -153,7 +153,26 @@ jobs:
                 MERGE)
                   subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
                   body="$(git log --format=%B origin/main..HEAD)"
-                  gh pr merge "$BRANCH" --squash --subject "$subject" --body "$body"
+                  # night-ship-auto-1: the merge needs a bypass actor - the
+                  # ruleset's require_extra_approval_for_unattributed_changes
+                  # holds the merge away from github.token whenever the head
+                  # commits are bot-authored (every weekly maintenance
+                  # branch), and only the OrganizationAdmin PAT cuts
+                  # through. A missing or expired MAINTENANCE_PAT silently
+                  # degrades to the fallback token and surfaces as a bare
+                  # "base branch policy prohibits the merge" - name the
+                  # real cause instead of making the owner decode it.
+                  if ! gh pr merge "$BRANCH" --squash --subject "$subject" --body "$body" 2>merge_err.txt; then
+                    if grep -q "base branch policy prohibits" merge_err.txt; then
+                      echo "::error::the merge was prohibited by the base branch policy - this run is not a bypass actor."
+                      echo "::error::GH_TOKEN fell back to github.token because secrets.MAINTENANCE_PAT is missing, expired, or is not an OrganizationAdmin PAT."
+                      echo "::error::the ruleset never allows github.token to land unattributed (bot-authored) commits."
+                      echo "::error::restore MAINTENANCE_PAT with a fresh OrganizationAdmin PAT, then re-run this job; the verdict already proved every lane green."
+                    else
+                      cat merge_err.txt >&2
+                    fi
+                    exit 1
+                  fi
                   gh pr view "$BRANCH" --json state,mergeCommit --jq '"merged: " + .state + " as " + .mergeCommit.oid'
                   # night-branch-hygiene-1: a merged head branch is disposable.
                   # The weekly slot branches are recreated by the maintenance
