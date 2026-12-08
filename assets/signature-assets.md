@@ -33,11 +33,11 @@ b3sum assets/*.png static/assets/*.png static/images/*.webp | sort -k2
 | file                                            | bytes   | blake3                                                             |
 | ----------------------------------------------- | ------- | ------------------------------------------------------------------ |
 | assets/bmi-original-logo-2026.png               | 1203437 | `ba271d4e9b84915a1831072d8a0b29b3e79c92020ab2dcde935990b300064517` |
-| assets/demo-zylaxium-gauge-active.png           | 878584  | `8b15508386e8a24c0aecb6bafcccac1ac3ae5e4c15f35eede289ebadf0a16fda` |
-| assets/demo-zylaxium-gauge.png                  | 879029  | `b332591af2e67dbd21b5fd9f60c9159d36cb79be352d199c2683aac2020fc962` |
-| assets/demo-zylaxium-home-page.png              | 902621  | `d642deb74e9c1e55560ffeff1d9d3c98074fb9c3b73462e648ab79daf46296b0` |
-| assets/demo-zylaxium-results.png                | 845654  | `b81f64ca4d22a52db6626547eb4cb70de8005e0ff26796b3f99445d4b428d3f3` |
-| assets/demo-zylaxium-snapshot.png               | 958307  | `659c206b080988bc6684c58f5e45a54299fe958c5edae2b85cc39be9ee648e54` |
+| assets/demo-zylaxium-gauge-active.png           | 234260  | `dcf325c0218b60b0c48fe4f2db137c49eea55271540a68cca6b1bb87831840be` |
+| assets/demo-zylaxium-gauge.png                  | 239965  | `3247dc6e9a18f3ff27323b4c41ef57e5eaed2ac4d0da88eee910ac022f581110` |
+| assets/demo-zylaxium-home-page.png              | 231643  | `9980d8a2ba53dcb9e6db79843b9e7ee1f71cab0e2fa1017b9e93e141aa239948` |
+| assets/demo-zylaxium-results.png                | 291458  | `ff8c6d9d545bd492218b6e89f6d679fa845bf2079724fbab23e0cdf16c220713` |
+| assets/demo-zylaxium-snapshot.png               | 263979  | `81f510981015a163a99aa46378abd8f805baecacb99240743856cda8caba5cad` |
 | static/assets/bmi-logo-masters-1024.png         | 875871  | `1f44c76b5384b50216d0120e06301cf12b8110c78d6751ce281dbd23933b42f5` |
 | static/assets/bmi-logo-masters-128.png          | 17388   | `351f732f29fd982dabd9a3d0c3d08a8d6f997ec6888927ce1bf7106e311b56f7` |
 | static/assets/bmi-logo-masters-180.png          | 32726   | `11df76c8b995b7a0ff5a8f25d2a62dcefb72b8612429b14799ec6ca313a1809a` |
@@ -47,7 +47,7 @@ b3sum assets/*.png static/assets/*.png static/images/*.webp | sort -k2
 | static/assets/bmi-logo-masters-512-maskable.png | 136562  | `58c5c8a68392b9e2b32d7d003af6344871c295674c53acba1611f9563a968a62` |
 | static/assets/bmi-logo-masters-512.png          | 252687  | `48839d86128a0ce46fa20d728c167d6b5c1b9067d2dfbe1c4524ab48b476e16e` |
 | static/images/blackhole.webp                    | 153758  | `c51255529083bea7237fa118c0e312ad2d999ae4c0f593d00c698ade8b031282` |
-| static/images/oxyzenQ-lts-lite.webp             | 154470  | `1394a572be6eb3a8a2a6cf318d01d82d448aa7de5c8512c0fe0957d813f2ce5d` |
+| static/images/oxyzenQ-frontier-lite.webp        | 23442   | `3ab3b28051571e64a8e1387aecc3b7d904551bb64d5d2aa73358ee3709ce426b` |
 | static/images/spaceshipx.webp                   | 175544  | `4c36bf147aa5765c1da3176bc3f549355403ca91bec74cd2e5b4e28b76e8887b` |
 | static/images/telescopic-cosmic.webp            | 234142  | `4fefb2c5c0d370f76e64e66aaa4d91eb015e0ae7697c68e8597553b81c0ee5ac` |
 

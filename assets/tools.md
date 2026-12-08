@@ -73,10 +73,10 @@ PNG costs an order of magnitude more bytes (the 2026 cosmic plate was a
 cover crop first, then encode with the encoder effort maxed:
 
 ```sh
-magick upload/oxyzenQ-lts-lite.png -filter Lanczos -resize '1920x1080^' \
+magick upload/oxyzenQ-frontier-lite.png -filter Lanczos -resize '1920x1080^' \
         -gravity center -extent 1920x1080 \
         -quality 80 -define webp:method=6 -strip \
-        static/images/oxyzenQ-lts-lite.webp
+        static/images/oxyzenQ-frontier-lite.webp
 ```
 
 `-quality 80` keeps cosmic gradients band-free; `-define webp:method=6`

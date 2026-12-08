@@ -8,7 +8,7 @@ export const THEMES: ThemeKey[] = ['blackhole', 'spaceship', 'space', 'telescopi
 export const THEME_URLS: Record<ThemeKey, string> = {
 	blackhole: 'url("/images/blackhole.webp")',
 	spaceship: 'url("/images/spaceshipx.webp")',
-	space: 'url("/images/oxyzenQ-lts-lite.webp")',
+	space: 'url("/images/oxyzenQ-frontier-lite.webp")',
 	telescopic: 'url("/images/telescopic-cosmic.webp")'
 };
 
