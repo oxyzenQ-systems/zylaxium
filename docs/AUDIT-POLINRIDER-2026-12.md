@@ -100,6 +100,8 @@ The zylaxion incident taught three failure shapes; the audit of 2026-12-11 found
 
 **The runbook (the witness's one documented failure shape):** a green, armed, unmerged lane PR the platform sits on (zylaxion PR #9 sat twenty minutes with no disabling event) receives the identical rebase merge by hand after a fair window — the law is the method, never the actor.
 
+**The un-blessed weekly PR expiry law (night-independent-8):** a weekly PR the owner never blesses is not a standing obligation — the PR Hygiene lane (`.github/workflows/pr-hygiene.yml`, daily 03:30 UTC, the `scripts/ci/pr-hygiene.sh` engine) closes every open `chore/(rust-)?deps-YYYY-MM-DD` pull request past its 24-hour window with a dated comment that states the law, then deletes its branch. Human work (`night-*` research heads, every other head) is never touched; the filter is namespace-locked and unit-tested (`scripts/tests/pr-hygiene-filter-test.sh`). Nothing is lost to expiry: the next Sunday lane re-opens a fresh pull request carrying the week's fresh drift, so the open queue stays the live review queue and the multi-month pile the owner refuses to curate by hand can never form. The lane is zero-secret by construction (REST + curl + jq, the per-run `GITHUB_TOKEN`, the API version header on every read and write), and it carries the same honesty rules as the actions-pin engine: an unreachable or unparsable queue is an honest skip — nothing is ever touched on facts the lane cannot see. The window is tunable per dispatch (`expiry_hours`, default 24).
+
 Re-verification commands (any machine with the repo):
 
 ```bash

@@ -387,13 +387,15 @@ discipline sync recorded in the consolidated `docs/AUDIT-ENG-2026-11.md`.
 
 **21. The Self-Healing Supply Chain.** Every workflow `uses:` pin is
 a 40-hex SHA with a version comment, enforced strict by
-`scripts/gates/check-actions-pins.sh` — the contract's one automatic
-seat: the pre-commit gate re-reads pin freshness on every commit
-(advisory by default, a network fact never blocks a commit) and names
-the heal command when a pin is behind. The server-side weekly lane is
-retired together with its standing Workflows-write PAT; the heal is
-on demand (`scripts/ci/actions-version-sweep.sh --dry-run` to read,
-`--apply` to move), and the healed pins commit like any other change.
+`scripts/gates/check-actions-pins.sh` — the health engine itself
+(night-independent-7, the zylaxion port): the pre-commit gate
+re-reads pin freshness on every commit across four seats (warn
+default, strict, auto, off), resolves its own API credential with
+no standing secret, and carries a content-hash verdict cache with
+a TTL. The heal is on demand — the engine's own guarded `--apply`
+(drift-verified rewrite, backup-restore on any doubt); the healed
+pins commit like any other change and the next read reports them
+current.
 `maintenance.yml` refreshes the Deno lockfile only (`deno update
 --compatible --lockfile-only`) and pushes the result through the full quality gate —
 dependency drift can never bypass the gates. The runtime-probe lane
