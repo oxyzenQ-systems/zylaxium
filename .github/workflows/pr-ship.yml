@@ -21,7 +21,12 @@
 #   run is a superseded sibling event, not a failure. The verdict also
 #   carries a floor: the five review lanes (CI, Docs, Gate-keepers,
 #   Proofs, CodeQL) must all be present and green, because runs can
-#   register late - one lucky lane never stands in for the battery;
+#   register late - one lucky lane never stands in for the battery.
+#   Those runs are the PUSH runs only: the lane's own pull request is
+#   bot-authored in the zero-secret era, and its pull_request runs
+#   park in action_required by platform law, so the push runs on the
+#   branch head are the verdict's whole surface (the parked-lane law,
+#   the live lesson of PR #79);
 # - night-independent-4, the owner's closed-queue law: a RED verdict
 #   never waits for a human - the lane closes the pull request with the
 #   failed lanes named in the close comment and deletes the head branch,
@@ -66,7 +71,13 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  # contents:write is the merge and branch-delete seat (the lane's own
+  # live run on PR #79 proved the read-only seat cannot delete the head
+  # branch - the same 403 shape the PR Hygiene live proof caught on its
+  # lane - and the pull request merge endpoint requires the Contents
+  # write seat by contract). pull-requests:write opens and closes the
+  # pull request.
+  contents: write
   pull-requests: write
 
 jobs:
@@ -140,115 +151,147 @@ jobs:
               echo "the pull request for $BRANCH is no longer open (already merged or closed); nothing to do"
               exit 0
             fi
+            # The BEHIND update is advisory only (night-independent-7
+            # follow-through): allow_update_branch is off on this
+            # estate, so a failed update attempt is the expected shape -
+            # and it never gates the verdict, because the ruleset does
+            # not require the head to be current (the strict flag is
+            # off) and a rebase merge replays the commits onto main's
+            # tip anyway. The pre-flatten shape (the verdict inside the
+            # else) would have spun the full 40-attempt window on every
+            # BEHIND head.
             if [ "$merge_state" = "BEHIND" ]; then
               gh pr update-branch "$BRANCH" || true
-            else
-              # The jq verdict program legitimately holds $runs/$lanes/
-              # $lane for jq to see - they are not shell expansions, so
-              # the single-quote warning is a false positive here.
-              # shellcheck disable=SC2016
-              verdict="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
-                ([.workflow_runs[] | select(.name != "zylaxium Guard - Task Ship")]) as $runs |
-                (["zylaxium Guard - CI", "zylaxium Guard - Docs",
-                  "zylaxium Guard - Gate-keepers", "zylaxium Guard - Proofs",
-                  "zylaxium Guard - CodeQL"]) as $lanes |
-                if any($runs[]; .conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "action_required" or .conclusion == "startup_failure") then "FAIL"
-                elif ($runs | length > 0) and
-                  ($lanes | all(. as $lane | $runs | any(.[];
-                     .name == $lane and .status == "completed" and
-                     (.conclusion == "success" or .conclusion == "neutral" or .conclusion == "skipped")))) then "MERGE"
-                else "WAIT"
-                end')"
-              case "$verdict" in
-                FAIL)
-                  # night-independent-4, the owner's closed-queue law: a red
-                  # branch never waits for a human. The lane closes the pull
-                  # request (with the failed lanes named in the close
-                  # comment as the record) and deletes the head branch, so
-                  # the open queue stays the live review queue - a failed
-                  # weekly refresh self-cleans the same hour instead of
-                  # lingering for the owner to close between coffees. The
-                  # slot branches are recreated by the maintenance bot's
-                  # next force-push, so nothing is lost except the stale
-                  # entry.
-                  echo "::error::a workflow run failed - the lane never merges red:"
+            fi
+            # The parked-lane law (the live lesson of PR #79): in the
+            # zero-secret era this lane's own pull request is authored
+            # by github-actions[bot], and every pull_request run on a
+            # bot-authored PR parks in action_required until a
+            # maintainer releases it - a platform escalation no setting
+            # bypasses. Those parked runs can never be part of a
+            # zero-touch verdict, so the verdict reads PUSH runs only -
+            # the branch head's own proof surface, present for every
+            # push and riding the same five lanes. The parked
+            # pull_request runs re-prove the head after the owner's
+            # blessing, post-merge.
+            #
+            # The green proof is the set of workflow runs on the pull
+            # request's head commit - real entities that cannot linger as
+            # ghost placeholders. Check runs can: a Census guard sat
+            # in_progress for half an hour while every workflow run on the
+            # same commit was already green, which would hold the verdict
+            # at WAIT until the window expired. A cancelled run is a
+            # superseded sibling event, not a failure - the surviving run
+            # on the same commit carries the verdict. The verdict also
+            # carries a floor: the five review lanes must all be present
+            # and green, because runs can register late - merging on
+            # whatever happens to exist would let one lane stand in for
+            # the whole battery.
+            # The jq verdict program legitimately holds $runs/$lanes/
+            # $lane for jq to see - they are not shell expansions, so
+            # the single-quote warning is a false positive here.
+            # shellcheck disable=SC2016
+            verdict="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
+              ([.workflow_runs[] | select(.name != "zylaxium Guard - Task Ship") | select(.event == "push")]) as $runs |
+              (["zylaxium Guard - CI", "zylaxium Guard - Docs",
+                "zylaxium Guard - Gate-keepers", "zylaxium Guard - Proofs",
+                "zylaxium Guard - CodeQL"]) as $lanes |
+              if any($runs[]; .conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure") then "FAIL"
+              elif ($runs | length > 0) and
+                ($lanes | all(. as $lane | $runs | any(.[];
+                   .name == $lane and .status == "completed" and
+                   (.conclusion == "success" or .conclusion == "neutral" or .conclusion == "skipped")))) then "MERGE"
+              else "WAIT"
+              end')"
+            case "$verdict" in
+              FAIL)
+                # night-independent-4, the owner's closed-queue law: a red
+                # branch never waits for a human. The lane closes the pull
+                # request (with the failed lanes named in the close
+                # comment as the record) and deletes the head branch, so
+                # the open queue stays the live review queue - a failed
+                # weekly refresh self-cleans the same hour instead of
+                # lingering for the owner to close between coffees. The
+                # slot branches are recreated by the maintenance bot's
+                # next force-push, so nothing is lost except the stale
+                # entry.
+                echo "::error::a workflow run failed - the lane never merges red:"
+                gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
+                  .workflow_runs[]
+                  | select(.name != "zylaxium Guard - Task Ship")
+                  | select(.event == "push")
+                  | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure")
+                  | "  - \(.name): \(.conclusion) (run \(.id))"' || true
+                {
+                  echo "Automated close (night-independent-4): the review lanes reported red on this head - the lane never merges red, and the owner's queue law closes it automatically."
+                  echo
+                  echo "Failed lanes:"
                   gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                     .workflow_runs[]
                     | select(.name != "zylaxium Guard - Task Ship")
-                    | select(.conclusion == "failure" or .conclusion == "timed_out" or
-                             .conclusion == "action_required" or .conclusion == "startup_failure")
+                    | select(.event == "push")
+                    | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure")
                     | "  - \(.name): \(.conclusion) (run \(.id))"' || true
-                  {
-                    echo "Automated close (night-independent-4): the review lanes reported red on this head - the lane never merges red, and the owner's queue law closes it automatically."
-                    echo
-                    echo "Failed lanes:"
-                    gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
-                      .workflow_runs[]
-                      | select(.name != "zylaxium Guard - Task Ship")
-                      | select(.conclusion == "failure" or .conclusion == "timed_out" or
-                               .conclusion == "action_required" or .conclusion == "startup_failure")
-                      | "  - \(.name): \(.conclusion) (run \(.id))"' || true
-                  } > close_comment.md
-                  if gh pr close "$BRANCH" --comment "$(cat close_comment.md)"; then
-                    echo "the pull request for $BRANCH was closed automatically (red head)"
+                } > close_comment.md
+                if gh pr close "$BRANCH" --comment "$(cat close_comment.md)"; then
+                  echo "the pull request for $BRANCH was closed automatically (red head)"
+                else
+                  echo "::warning::could not close the pull request for $BRANCH (inspect the token scopes)"
+                fi
+                if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1; then
+                  echo "head branch $BRANCH deleted after the close"
+                else
+                  echo "::warning::head branch $BRANCH could not be deleted after the close (inspect the token scopes)"
+                fi
+                exit 1
+                ;;
+              MERGE)
+                # night-independent-7: this lane rides the default
+                # github.token (the MAINTENANCE_PAT secret is retired,
+                # 2026-12-11). For HUMAN-pushed night-* heads the token
+                # merges clean - the ruleset's unattributed-changes rule
+                # (when the owner arms it) only holds bot-authored heads
+                # away, and the weekly bot lanes no longer travel this
+                # workflow (maintenance.yml ships them itself, the
+                # zylaxion zero-secret law). The named-cause error below
+                # keeps its shape for the residual case: a bot-authored
+                # night-* head pushed by hand - the fix there is the
+                # owner's own merge, not a restored secret.
+                # The merge method is REBASE, the ruleset's own
+                # merge-method law (merge and rebase only, squash
+                # removed by the owner's 2026-12-11 pass): a squash
+                # arm would stand armed and green-checked forever
+                # without a merge - the zylaxion stuck-PR shape. The
+                # rebase lands each task commit byte-for-byte,
+                # message and Signed-off-by trailer included - what
+                # the squash used to synthesize.
+                if ! gh pr merge "$BRANCH" --rebase 2>merge_err.txt; then
+                  if grep -q "base branch policy prohibits" merge_err.txt; then
+                    echo "::error::the merge was prohibited by the base branch policy - this run is not a bypass actor."
+                    echo "::error::the ruleset never allows github.token to land unattributed (bot-authored) commits."
+                    echo "::error::this head is bot-authored; merge it as the owner (or push the branch under your own identity)"
+                    echo "::error::- the MAINTENANCE_PAT restore path is retired by law; the verdict already proved every lane green."
                   else
-                    echo "::warning::could not close the pull request for $BRANCH (inspect the token scopes)"
-                  fi
-                  if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1; then
-                    echo "head branch $BRANCH deleted after the close"
-                  else
-                    echo "::warning::head branch $BRANCH could not be deleted after the close (inspect the token scopes)"
+                    cat merge_err.txt >&2
                   fi
                   exit 1
-                  ;;
-                MERGE)
-                  # night-independent-7: this lane rides the default
-                  # github.token (the MAINTENANCE_PAT secret is retired,
-                  # 2026-12-11). For HUMAN-pushed night-* heads the token
-                  # merges clean - the ruleset's unattributed-changes rule
-                  # (when the owner arms it) only holds bot-authored heads
-                  # away, and the weekly bot lanes no longer travel this
-                  # workflow (maintenance.yml ships them itself, the
-                  # zylaxion zero-secret law). The named-cause error below
-                  # keeps its shape for the residual case: a bot-authored
-                  # night-* head pushed by hand - the fix there is the
-                  # owner's own merge, not a restored secret.
-                  # The merge method is REBASE, the ruleset's own
-                  # merge-method law (merge and rebase only, squash
-                  # removed by the owner's 2026-12-11 pass): a squash
-                  # arm would stand armed and green-checked forever
-                  # without a merge - the zylaxion stuck-PR shape. The
-                  # rebase lands each task commit byte-for-byte,
-                  # message and Signed-off-by trailer included - what
-                  # the squash used to synthesize.
-                  if ! gh pr merge "$BRANCH" --rebase 2>merge_err.txt; then
-                    if grep -q "base branch policy prohibits" merge_err.txt; then
-                      echo "::error::the merge was prohibited by the base branch policy - this run is not a bypass actor."
-                      echo "::error::the ruleset never allows github.token to land unattributed (bot-authored) commits."
-                      echo "::error::this head is bot-authored; merge it as the owner (or push the branch under your own identity)"
-                      echo "::error::- the MAINTENANCE_PAT restore path is retired by law; the verdict already proved every lane green."
-                    else
-                      cat merge_err.txt >&2
-                    fi
-                    exit 1
-                  fi
-                  gh pr view "$BRANCH" --json state,mergeCommit --jq '"merged: " + .state + " as " + .mergeCommit.oid'
-                  # night-branch-hygiene-1: a merged head branch is disposable.
-                  # The weekly slot branches are recreated by the maintenance
-                  # bot's next force-push (a force push creates the ref), so
-                  # the remote branch list mirrors the open review queue and
-                  # no merged branch lingers to reopen a ghost pull request.
-                  # Hygiene is not a gate - the merge already landed, so a
-                  # failed delete warns instead of failing the lane.
-                  if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1; then
-                    echo "head branch $BRANCH deleted after the merge"
-                  else
-                    echo "::warning::head branch $BRANCH could not be deleted after the merge (inspect the token scopes)"
-                  fi
-                  exit 0
-                  ;;
-              esac
-            fi
+                fi
+                gh pr view "$BRANCH" --json state,mergeCommit --jq '"merged: " + .state + " as " + .mergeCommit.oid'
+                # night-branch-hygiene-1: a merged head branch is disposable.
+                # The weekly slot branches are recreated by the maintenance
+                # bot's next force-push (a force push creates the ref), so
+                # the remote branch list mirrors the open review queue and
+                # no merged branch lingers to reopen a ghost pull request.
+                # Hygiene is not a gate - the merge already landed, so a
+                # failed delete warns instead of failing the lane.
+                if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1; then
+                  echo "head branch $BRANCH deleted after the merge"
+                else
+                  echo "::warning::head branch $BRANCH could not be deleted after the merge (inspect the token scopes)"
+                fi
+                exit 0
+                ;;
+            esac
             echo "attempt $attempt: waiting for the workflow runs"
             sleep 30
           done
