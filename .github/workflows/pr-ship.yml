@@ -76,9 +76,14 @@ permissions:
   # branch - the same 403 shape the PR Hygiene live proof caught on its
   # lane - and the pull request merge endpoint requires the Contents
   # write seat by contract). pull-requests:write opens and closes the
-  # pull request.
+  # pull request. actions:write is the post-merge gate dispatch seat
+  # (the witness law the maintenance lanes carry): a merge performed
+  # under the github-actions[bot] identity fires no push lanes on main,
+  # so the lane dispatches the estate gate onto the landed commit
+  # itself.
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   ship:
@@ -277,6 +282,14 @@ jobs:
                   exit 1
                 fi
                 gh pr view "$BRANCH" --json state,mergeCommit --jq '"merged: " + .state + " as " + .mergeCommit.oid'
+                # The recursion rule: a merge performed under the
+                # github-actions[bot] identity fires no push lanes on
+                # main (the same law the maintenance lanes' post-ship
+                # witnesses carry), so the lane dispatches the estate
+                # gate onto the landed commit itself - main keeps its
+                # public validation without waiting for the next human
+                # event.
+                gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main || true
                 # night-branch-hygiene-1: a merged head branch is disposable.
                 # The weekly slot branches are recreated by the maintenance
                 # bot's next force-push (a force push creates the ref), so
