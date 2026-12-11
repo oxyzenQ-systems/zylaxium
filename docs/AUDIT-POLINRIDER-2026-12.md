@@ -65,6 +65,8 @@ Repository-level settings read live:
 
 Both API readings may trail the owner's GitHub UI session (UI changes can take effect without the PAT seeing them, or the toggles were flipped after this audit ran); they are recorded as observed at 2026-12-11 ~19:00 UTC and the owner should re-verify the two toggles in Settings → General.
 
+**Re-verification, later the same day (2026-12-11, post night-independent-7/8):** the owner's settings pass landed after the audit snapshot above, and the live API now reads: `allow_auto_merge` **true**, `delete_branch_on_merge` **true**, and the quality ruleset's `allowed_merge_methods` **merge and rebase only** (squash removed — "hanya boleh merge dan rebase"). The `require_extra_approval_for_unattributed_changes` rule is now **off**, and the bypass list no longer carries the org-admin entry: it names the repository **Admin role** (RepositoryRole `actor_id 5`, the documented built-in admin seat) — the owner kept a personal direct-write privilege (the night-independent-4 stated intent) instead of the empty list; the safety ruleset is unchanged (empty bypass, force-pushes and deletions still blocked). One consequence was caught and fixed in the same pass: pr-ship.yml's squash arm became policy-prohibited the moment squash left the ruleset — the lane rides rebase now (the zylaxion stuck-merge shape, prevented). The settings tables above stay as the audit-time observation; this paragraph is the live state.
+
 ## 4. Dependency & supply chain
 
 | #   | Check                                                        | Verdict                    | Evidence                                                                                                                                                                                                   |
@@ -82,8 +84,8 @@ Both API readings may trail the owner's GitHub UI session (UI changes can take e
 
 **Open owner action items** (cannot be executed by the agent — org-admin authority required):
 
-1. Remove the `OrganizationAdmin` bypass entry from `main-quality-oxyzenQ` if the "bypass list is empty" posture is the intent (and accept the loss of the personal direct-to-main privilege, which conflicts with it).
-2. Re-verify the "Allow auto-merge" and "Automatically delete head branches" toggles in Settings → General — the API read both as off at audit time. NOTE (night-independent-7): "Allow GitHub Actions to create and approve pull requests" must also be ON for the weekly zero-secret lane to open its pull request.
+1. Remove the `OrganizationAdmin` bypass entry from `main-quality-oxyzenQ` if the "bypass list is empty" posture is the intent (and accept the loss of the personal direct-to-main privilege, which conflicts with it). _(Resolved differently, 2026-12-11 later run: the org-admin entry is gone; the bypass list now names the repository Admin role only — the owner's personal direct-write privilege per the night-independent-4 stated intent. The safety ruleset still carries no bypass.)_
+2. Re-verify the "Allow auto-merge" and "Automatically delete head branches" toggles in Settings → General — the API read both as off at audit time. NOTE (night-independent-7): "Allow GitHub Actions to create and approve pull requests" must also be ON for the weekly zero-secret lane to open its pull request. _(Resolved, 2026-12-11 later run: both toggles read ON via the live API. The create-and-approve-PRs toggle stays UI-only — not readable by this PAT — and its working proof is the bot-opened weekly pull request from the next Sunday lane.)_
 3. ~~`secrets.MAINTENANCE_PAT` references~~ — RESOLVED by night-independent-7 (2026-12-11): every active reference retired; the workflows ride the per-run `github.token` only (the remaining PAT mentions document the retirement, they no longer read any secret).
 
 ## 6. The zero-secret weekly lane (night-independent-7, the zylaxion law ported)
