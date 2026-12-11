@@ -45,10 +45,19 @@ jobs:
         with:
           node-version: 26
 
+      - name: Read .tool-versions pins
+        id: tool-versions
+        run: echo "deno=$(awk '$1 == "deno" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+
       - name: Setup Deno
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5, SHA pin
         with:
           cache: true
+          # Pinned to .tool-versions (the same file scripts/build.sh
+          # fail-closes on): a floating latest drifted to 2.9.9 while the
+          # pin held 2.9.8 and the gate correctly refused - one bump
+          # surface, no drift (the zejtron explicit-toolchain law).
+          deno-version: ${{ steps.tool-versions.outputs.deno }}
 
       - name: Install dependencies
         run: deno install --frozen
@@ -82,10 +91,19 @@ jobs:
         with:
           node-version: 26
 
+      - name: Read .tool-versions pins
+        id: tool-versions
+        run: echo "deno=$(awk '$1 == "deno" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+
       - name: Setup Deno
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5, SHA pin
         with:
           cache: true
+          # Pinned to .tool-versions (the same file scripts/build.sh
+          # fail-closes on): a floating latest drifted to 2.9.9 while the
+          # pin held 2.9.8 and the gate correctly refused - one bump
+          # surface, no drift (the zejtron explicit-toolchain law).
+          deno-version: ${{ steps.tool-versions.outputs.deno }}
 
       - name: Re-read the tier table out of the tree
         run: deno task audit:proof-manifest

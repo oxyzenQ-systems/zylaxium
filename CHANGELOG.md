@@ -1330,3 +1330,11 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
+
+### Added
+
+- **Contributor Code of Conduct (night-independent-1).** `CODE_OF_CONDUCT.md` lands at the repository root: the Boring-and-Serious behavior contract adapted from Contributor Covenant 2.0, wrapped with the house SPDX header and the bottom disclaimer block, cross-referenced from the README documentation index, the `docs/README.md` governance table, and the `.github/CONTRIBUTING.md` participation clause. The enterprise triad (LICENSE, SECURITY.md, CODE_OF_CONDUCT.md) is now complete for the fiscal-host review.
+
+### Fixed
+
+- **CI Deno pin drift (night-independent-1).** The first CI run on `main` failed before the gate could start: the floating `denoland/setup-deno` install resolved Deno 2.9.9 while `.tool-versions` pins 2.9.8, and `scripts/build.sh` correctly fail-closed on the mismatch. Every workflow that installs Deno (ci, gate-keepers, proofs, release, maintenance, runtime-proof, security-audit, axp1-znq — nine setup blocks across eight files) now reads the pin out of `.tool-versions` in a dedicated step and feeds it to `setup-deno`'s `deno-version` input, so the CI install and the build.sh pin can never drift apart again — one bump surface, one owner (the zejtron explicit-toolchain law). No version was bumped: the workflows ride the existing 2.9.8 pin.
