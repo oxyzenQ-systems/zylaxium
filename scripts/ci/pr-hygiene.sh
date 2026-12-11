@@ -147,22 +147,35 @@ while IFS=$'\t' read -r number head_ref age_hours; do
     [ -n "$number" ] || continue
     comment="The weekly PR expiry law (night-independent-8): this pull request sat un-merged for ${age_hours}h past its opening (the window is ${PR_HYGIENE_EXPIRY_HOURS:-$DEFAULT_EXPIRY_HOURS}h), so the hygiene sweep closes it and deletes its branch. Nothing is lost: the next Sunday lane re-opens a fresh pull request carrying the week's fresh drift - the open queue stays the live review queue. The law is the method, never the actor."
     body="$(printf '%s' "{\"body\": $(printf '%s' "$comment" | jq -Rs .)}")"
-    if api POST "/repos/${GITHUB_REPOSITORY:-oxyzenQ-systems/zylaxium}/issues/${number}/comments" "$body" \
-        && [ "$API_STATUS" = "201" ]; then
-        if api DELETE "/repos/${GITHUB_REPOSITORY:-oxyzenQ-systems/zylaxium}/pulls/${number}" \
-            && { [ "$API_STATUS" = "200" ] || [ "$API_STATUS" = "405" ]; }; then
-            echo -e "  ${C_RED}closed #${number}${C_NC} (${head_ref}, age ${age_hours}h) - branch deleted"
-            closed=$((closed + 1))
-            continue
-        fi
+    if ! api POST "/repos/${GITHUB_REPOSITORY:-oxyzenQ-systems/zylaxium}/issues/${number}/comments" "$body" \
+        || [ "$API_STATUS" != "201" ]; then
+        echo -e "  ${C_YELLOW}skip #${number}${C_NC} - the comment answered HTTP ${API_STATUS}, nothing written"
+        failed=$((failed + 1))
+        continue
+    fi
+    # The close itself is PATCH state=closed (the REST shape the
+    # first live proof corrected: DELETE /pulls/:number answers
+    # 404 - there is no delete-a-pull-request endpoint, closing is
+    # a state transition).
+    if ! api PATCH "/repos/${GITHUB_REPOSITORY:-oxyzenQ-systems/zylaxium}/pulls/${number}" '{"state":"closed"}' \
+        || [ "$API_STATUS" != "200" ]; then
         # The close failed: the comment already landed, the PR stays
         # open for the next sweep (or the owner's own merge).
         echo -e "  ${C_YELLOW}skip #${number}${C_NC} - the close answered HTTP ${API_STATUS} (comment landed, PR stays for the next sweep)"
         failed=$((failed + 1))
         continue
     fi
-    echo -e "  ${C_YELLOW}skip #${number}${C_NC} - the comment answered HTTP ${API_STATUS}, nothing written"
-    failed=$((failed + 1))
+    # The branch delete rides its own endpoint, the ref spelled
+    # URL-encoded (the slash in the branch name must survive the
+    # path). A missing branch (already deleted by hand) is a win,
+    # not a failure - the queue entry is gone either way.
+    ref_path="/repos/${GITHUB_REPOSITORY:-oxyzenQ-systems/zylaxium}/git/refs/heads/$(printf '%s' "$head_ref" | sed 's[/[%2F[g')"
+    if api DELETE "$ref_path" && { [ "$API_STATUS" = "204" ] || [ "$API_STATUS" = "200" ]; }; then
+        echo -e "  ${C_RED}closed #${number}${C_NC} (${head_ref}, age ${age_hours}h) - branch deleted"
+    else
+        echo -e "  ${C_RED}closed #${number}${C_NC} (${head_ref}, age ${age_hours}h) - branch delete answered HTTP ${API_STATUS} (already gone or protected; the queue entry is closed)"
+    fi
+    closed=$((closed + 1))
 done < <(printf '%s' "$candidates_json" | jq -r '.[] | [.number, .head_ref, .age_hours] | @tsv')
 
 echo "pr-hygiene: ${closed} closed, ${failed} skipped (see above)"
