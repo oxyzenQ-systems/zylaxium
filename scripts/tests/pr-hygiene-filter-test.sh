@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+#
 # pr-hygiene jq filter unit tests (night-independent-8, the honest
 # proof battery): five synthetic queue shapes against the exact
 # filter the sweep carries, plus the comment-JSON construction.

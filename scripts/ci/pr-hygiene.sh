@@ -128,7 +128,6 @@ candidates_json="$(printf '%s' "$API_BODY" | jq --argjson now "$NOW" --argjson e
     ) | {number, head_ref: .head.ref, created_at, age_hours: (($now - (.created_at | sub("\\.[0-9]+Z$"; "Z") | fromdate)) / 3600 | floor)}]')"
 
 count="$(printf '%s' "$candidates_json" | jq 'length')"
-kept=$((total_open - count))
 if [ "$count" = "0" ]; then
     echo -e "  ${C_GREEN}no expired weekly PRs - ${total_open} open, all inside the window or outside the namespace${C_NC}"
     exit 0
