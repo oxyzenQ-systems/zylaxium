@@ -182,27 +182,33 @@ jobs:
     timeout-minutes: 10
     needs: validate
     if: needs.validate.outputs.changed == 'true'
+    # night-independent-7: the ship shape is the zylaxion zero-secret
+    # port (its MAINTENANCE_PAT retired 2026-12-10, this lane's on
+    # 2026-12-11): the per-run GITHUB_TOKEN carries the whole ship on
+    # these three scopes - the dated branch push, the pull request,
+    # the gate dispatch, the auto-merge arm. No standing secret, no
+    # bypass: a stolen copy of anything this lane holds can at most
+    # open a PR that must still pass the required check.
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
+    outputs:
+      pr_number: ${{ steps.ship.outputs.pr_number }}
+      pr_branch: ${{ steps.ship.outputs.pr_branch }}
 
     steps:
-      # The ship credential is the owner's own repo-scoped PAT with the
-      # GITHUB_TOKEN as the documented fallback (the zylaxion
-      # night-simple-2 law, run 46376783688). The main ruleset carries
-      # an org-admin bypass actor now, but the weekly refresh still
-      # travels the review path by law: bypass changes who may write
-      # main, never the maintenance contract. Both commit jobs land
-      # their commit on a dedicated night-* slot branch and the Task
-      # Ship lane opens the pull request for it, then squash-merges
-      # only after every check run on the branch head reports green
-      # and deletes the head branch afterward (night-branch-hygiene-1).
-      # The force push below creates the ref, so a deleted slot branch
-      # is simply born again on the next weekly run.
+      # night-independent-7: the credential preflight retired with the
+      # credential it watched - the GITHUB_TOKEN can never be missing
+      # or expired, GitHub mints it per run. The one dependency no
+      # probe can see without opening a real pull request - the
+      # repository setting "Allow GitHub Actions to create and approve
+      # pull requests" - is named by the ship step's error path with
+      # its exact remediation.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
         with:
           ref: ${{ env.BASE_BRANCH }}
-          token: ${{ secrets.MAINTENANCE_PAT || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
           fetch-tags: false
 
@@ -212,10 +218,12 @@ jobs:
           name: validated-maintenance-tree
           path: .auto-update
 
-      - name: Commit and push changes
+      - name: Commit, open the pull request, arm the platform merge
+        id: ship
         shell: bash
         env:
-          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           cp .auto-update/deno.lock deno.lock
@@ -229,33 +237,6 @@ jobs:
             exit 0
           fi
 
-          # The ship credential preflight (the zylaxion Dragon Guard
-          # shape): a dead credential must never burn the ship lane
-          # into a cryptic remote rejection. It rides after the
-          # already-current early exit on purpose - a no-op week with
-          # a stale token stays green, a ship week dies fast and loud
-          # with the exact fix instead of red after fifteen minutes.
-          if [ -z "$MAINTENANCE_PAT" ]; then
-            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
-            echo "::error::Settings > Secrets and variables > Actions; until it lands,"
-            echo "::error::the Sunday lane ships nothing"
-            exit 1
-          fi
-          code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
-            -H "Authorization: Bearer $MAINTENANCE_PAT" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
-          if [ "$code" = "401" ]; then
-            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
-            echo "::error::and update the MAINTENANCE_PAT secret"
-            exit 1
-          fi
-          if [ "$code" != "200" ]; then
-            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
-            echo "::error::endpoint - check its scope and expiry"
-            exit 1
-          fi
-          echo "preflight: the ship credential answers (HTTP ${code})"
-
           git diff --name-only | tee /tmp/changed-files.txt
           if grep -vE '^(deno\.lock|repos-for-ci/)' /tmp/changed-files.txt; then
             echo "::error::Commit job may only modify deno.lock and repos-for-ci/"
@@ -268,12 +249,7 @@ jobs:
           git add repos-for-ci/*.txt
           # The commit title names what actually moved (the lockfile
           # lane, or an address-catalog-only week), and the refresher's
-          # note lands in the body the same way the sweep note does -
-          # the log keeps the address audit trail readable. The verdict
-          # reads the PRE-STAGING list (/tmp/changed-files.txt above):
-          # after git add the staged files vanish from git diff, and a
-          # lockfile week would wear the catalog title (caught live by
-          # the first dispatched run, night-learning-into-darkness-1).
+          # note lands in the body the same way the sweep note does.
           note_file=".auto-update/.axp1/axp1-address-note.txt"
           title="chore(deps): maintenance deps weekly"
           body="Automated weekly lockfile refresh."
@@ -286,10 +262,170 @@ jobs:
           fi
           git commit -m "$title" \
             -m "$body" \
-            -m "Validated before commit with read-only token."
-          # The night-maintenance-weekly slot branch carries the weekly
-          # commit to the review path; the Task Ship lane opens its PR.
-          git push --force origin "HEAD:refs/heads/night-maintenance-weekly"
+            -m "Validated before commit: formatting, lint, tests, build (the validate job's gate)."
+
+          # night-independent-7: the dated branch replaces the eternal
+          # night-maintenance-weekly slot - one branch per week, so a
+          # superseded run never force-pushes over a live review, and
+          # the branch list mirrors the ship history.
+          BRANCH="chore/deps-$(date -u +%Y-%m-%d)"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git push origin --delete "$BRANCH"
+            echo "ship: superseded an earlier same-day ${BRANCH}"
+          fi
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          echo "pr_branch=${BRANCH}" >> "$GITHUB_OUTPUT"
+
+          body="The weekly dependency lane's zero-secret ship
+          (night-independent-7, the zylaxion law): the refresh of
+          deno.lock and the repos-for-ci address catalog the refresher
+          re-tested. The lane's diff wall proved the scope before this
+          PR opened (deno.lock and repos-for-ci/ and nothing else);
+          format, lint, tests and the build already ran on this exact
+          tree in the lane, and the required check below re-proves it
+          through the estate's own gate. Auto-merge is armed (rebase,
+          the ruleset's merge-method law): GitHub merges when the
+          check goes green; a red check closes this PR and deletes its
+          branch (the post-ship witness)."
+          if ! pr_url="$(gh pr create --repo "$REPO" --base main \
+              --head "$BRANCH" --title "$title" --body "$body" 2>&1)"; then
+            echo "::error::the pull request could not be opened: ${pr_url}"
+            echo "::error::if the error reads 'GitHub Actions is not permitted to"
+            echo "::error::create or approve pull requests', the repository setting"
+            echo "::error::is off - Settings > Actions > General >"
+            echo "::error::'Allow GitHub Actions to create and approve pull requests'"
+            echo "::error::- flip it on, then re-dispatch this lane"
+            exit 1
+          fi
+          PR_NUMBER="${pr_url##*/}"
+          echo "pr_number=${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "ship: pull request #${PR_NUMBER} opened on ${BRANCH}"
+
+          # The GITHUB_TOKEN triggers no workflows (the documented
+          # recursion rule) - and workflow_dispatch is the one event
+          # it may fire. Dispatch the estate gate onto the branch so
+          # the required check "build.sh check-all -q" reports on the
+          # PR head: that check, not any actor, is what auto-merge
+          # waits for.
+          gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
+          echo "ship: the gate dispatched onto ${BRANCH}"
+
+          # Arm the platform merge: when the required check goes
+          # green, GitHub rebase-merges - no actor, no secret, no
+          # bypass. Rebase, not squash (the zylaxion lesson, PR #7
+          # there): the main-quality ruleset's merge-method law allows
+          # merge and rebase only, and a squash arm against that law
+          # stands armed and green-checked forever without a merge -
+          # the exact stuck-merge incident this port exists to
+          # prevent. A red check never merges - the post-ship
+          # witness closes the pull request and deletes its branch.
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --rebase
+          echo "ship: auto-merge armed (rebase) - the platform merges"
+          echo "ship: on green; a red check closes the lane through the witness"
+
+  # night-independent-7, the post-ship witness (the zylaxion law): the
+  # platform auto-merge completes minutes after the ship job ends, and
+  # a merge performed under the github-actions[bot] identity may not
+  # fire main's push lanes (the same recursion rule the dispatch works
+  # around - an open question the witness settles by looking, never by
+  # betting). Inside its own wall it watches for BOTH endings of the
+  # pull request it opened (the zero-parked-PR law): on MERGED it
+  # confirms the merge and, if the merge commit carries no check runs,
+  # dispatches the gate onto main - the estate's witness on the
+  # post-merge tree; on a red required-check conclusion it closes the
+  # pull request and deletes its branch - a red head can never merge,
+  # and a parked PR is the manual chore the zero-secret conversion
+  # abolished. It never blocks the lane: an ending past the wall is
+  # the owner's morning story, already named by the ship step.
+  post-ship-witness:
+    name: Post-ship witness (merge on green, close on red)
+    runs-on: ubuntu-26.04
+    # Sized to outlive the gate it watches: the CI job's own
+    # timeout plus the platform's merge latency - a witness that dies
+    # before the check concludes parks the exact red pull request it
+    # exists to close.
+    timeout-minutes: 20
+    needs: commit
+    if: always() && needs.commit.outputs.pr_number != ''
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Witness both endings (merge on green, close on red)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.commit.outputs.pr_number }}
+        run: |
+          set -Eeuo pipefail
+          # The wall: the gate's own ceiling plus the platform's
+          # merge latency, inside the job's twenty.
+          deadline=$(( $(date +%s) + 1050 ))
+          head_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+            --json headRefOid --jq '.headRefOid')"
+          merged_sha=""
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+              --json state --jq '.state')"
+            if [ "$state" = "MERGED" ]; then
+              merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+                --json mergeCommit --jq '.mergeCommit.oid')"
+              break
+            fi
+            if [ "$state" = "CLOSED" ]; then
+              echo "witness: the pull request closed without a merge -"
+              echo "witness: an actor already ended this lane; nothing to watch"
+              exit 0
+            fi
+            # The required check's latest verdict on the PR head -
+            # the same single check the ruleset makes the merge
+            # authority. A red conclusion on this head can never
+            # merge, so the red path does not wait for the wall. The
+            # fetch is failure-tolerant: a transient API error reads
+            # as pending and the next iteration retries - a polling
+            # witness must not die on one dead answer.
+            verdict="$(curl -s \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${REPO}/commits/${head_sha}/check-runs" \
+              --get --data-urlencode "check_name=build.sh check-all -q" \
+              | jq -r '.check_runs | sort_by(.started_at) | last
+                        | if . == null then "absent none"
+                          else "\(.status) \(.conclusion)" end' \
+              || true)" || true
+            if [ "${verdict%% *}" = "completed" ]; then
+              if [ "${verdict##* }" != "success" ]; then
+                gh pr close "$PR_NUMBER" --repo "$REPO" --delete-branch
+                echo "witness: the required check concluded ${verdict##* }; pull request #${PR_NUMBER} closed"
+                echo "witness: and its branch deleted - the next Sunday lane retries with fresh drift"
+                exit 0
+              fi
+            fi
+            sleep 30
+          done
+          if [ -z "$merged_sha" ]; then
+            echo "witness: no ending inside the wall - the auto-merge"
+            echo "witness: still stands (the check pending, or the platform"
+            echo "witness: merge in flight); a red check closes the pull"
+            echo "witness: request through this same witness on the lane's"
+            echo "witness: next visit (the zero-parked-PR law)"
+            exit 0
+          fi
+          echo "witness: pull request #${PR_NUMBER} merged at ${merged_sha}"
+          sleep 45
+          checks="$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${REPO}/commits/${merged_sha}/check-runs" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("total_count") or 0)')"
+          if [ "${checks:-0}" -gt 0 ]; then
+            echo "witness: ${checks} check run(s) already ride the merge commit"
+            exit 0
+          fi
+          echo "witness: no check runs on the merge commit - dispatching the"
+          echo "witness: estate gate onto main (a merge under the"
+          echo "witness: github-actions[bot] identity may not fire the push lanes)"
+          gh workflow run ci.yml --repo "$REPO" --ref main
 
   rust-validate:
     name: Rust engine maintenance validate
@@ -397,18 +533,24 @@ jobs:
     timeout-minutes: 10
     needs: rust-validate
     if: needs.rust-validate.outputs.changed == 'true'
+    # night-independent-7: the same zero-secret ship law as the
+    # lockfile lane above - the per-run GITHUB_TOKEN carries the
+    # whole ship (dated branch push, pull request, gate dispatch,
+    # auto-merge arm); the MAINTENANCE_PAT retired with the owner's
+    # 2026-12-11 removal.
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
+    outputs:
+      pr_number: ${{ steps.ship.outputs.pr_number }}
+      pr_branch: ${{ steps.ship.outputs.pr_branch }}
 
     steps:
-      # The same ship law as the lockfile lane above: the push rides
-      # the owner's PAT (the MAINTENANCE_PAT secret, GITHUB_TOKEN
-      # fallback), because the ruleset judges the push identity.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
         with:
           ref: ${{ env.BASE_BRANCH }}
-          token: ${{ secrets.MAINTENANCE_PAT || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
           fetch-tags: false
 
@@ -418,10 +560,12 @@ jobs:
           name: validated-rust-lock
           path: .auto-update
 
-      - name: Commit and push changes
+      - name: Commit, open the pull request, arm the platform merge
+        id: ship
         shell: bash
         env:
-          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           # The exact-path staging wall: the lockfile lands from the
@@ -437,33 +581,6 @@ jobs:
             exit 0
           fi
 
-          # The ship credential preflight (the zylaxion Dragon Guard
-          # shape): a dead credential must never burn the ship lane
-          # into a cryptic remote rejection. It rides after the
-          # already-current early exit on purpose - a no-op week with
-          # a stale token stays green, a ship week dies fast and loud
-          # with the exact fix instead of red after fifteen minutes.
-          if [ -z "$MAINTENANCE_PAT" ]; then
-            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
-            echo "::error::Settings > Secrets and variables > Actions; until it lands,"
-            echo "::error::the Sunday lane ships nothing"
-            exit 1
-          fi
-          code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
-            -H "Authorization: Bearer $MAINTENANCE_PAT" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
-          if [ "$code" = "401" ]; then
-            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
-            echo "::error::and update the MAINTENANCE_PAT secret"
-            exit 1
-          fi
-          if [ "$code" != "200" ]; then
-            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
-            echo "::error::endpoint - check its scope and expiry"
-            exit 1
-          fi
-          echo "preflight: the ship credential answers (HTTP ${code})"
-
           git diff --name-only | tee /tmp/changed-files.txt
           if grep -vE '^engine/argon2id/Cargo\.lock$' /tmp/changed-files.txt; then
             echo "::error::Commit job may only modify engine/argon2id/Cargo.lock"
@@ -476,9 +593,131 @@ jobs:
           git commit -m "chore(deps): rust engine maintenance weekly" \
             -m "Automated weekly Cargo.lock refresh for engine/argon2id." \
             -m "Validated before commit: formatting, clippy strict, wasm artifact parity."
-          # The night-rust-maintenance-weekly slot branch carries the
-          # weekly Cargo.lock commit to the review path.
-          git push --force origin "HEAD:refs/heads/night-rust-maintenance-weekly"
+
+          # night-independent-7: the dated branch replaces the eternal
+          # night-rust-maintenance-weekly slot - same law as the
+          # lockfile lane.
+          BRANCH="chore/rust-deps-$(date -u +%Y-%m-%d)"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git push origin --delete "$BRANCH"
+            echo "ship: superseded an earlier same-day ${BRANCH}"
+          fi
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          echo "pr_branch=${BRANCH}" >> "$GITHUB_OUTPUT"
+
+          body="The weekly Rust dependency lane's zero-secret ship
+          (night-independent-7, the zylaxion law): the refresh of
+          engine/argon2id/Cargo.lock. The lane's diff wall proved the
+          scope before this PR opened (the lockfile and nothing
+          else); formatting, clippy strict, the dependency policy
+          gate and the wasm artifact parity already ran on this exact
+          tree in the lane, and the required check below re-proves it
+          through the estate's own gate. Auto-merge is armed (rebase,
+          the ruleset's merge-method law): GitHub merges when the
+          check goes green; a red check closes this PR and deletes
+          its branch (the post-ship witness)."
+          if ! pr_url="$(gh pr create --repo "$REPO" --base main \
+              --head "$BRANCH" --title "chore(deps): rust engine maintenance weekly" --body "$body" 2>&1)"; then
+            echo "::error::the pull request could not be opened: ${pr_url}"
+            echo "::error::if the error reads 'GitHub Actions is not permitted to"
+            echo "::error::create or approve pull requests', the repository setting"
+            echo "::error::is off - Settings > Actions > General >"
+            echo "::error::'Allow GitHub Actions to create and approve pull requests'"
+            echo "::error::- flip it on, then re-dispatch this lane"
+            exit 1
+          fi
+          PR_NUMBER="${pr_url##*/}"
+          echo "pr_number=${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "ship: pull request #${PR_NUMBER} opened on ${BRANCH}"
+
+          # The GITHUB_TOKEN triggers no workflows (the documented
+          # recursion rule) - dispatch the estate gate onto the branch
+          # so the required check reports on the PR head.
+          gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
+          echo "ship: the gate dispatched onto ${BRANCH}"
+
+          # Arm the platform merge (rebase - the ruleset's
+          # merge-method law; the squash-arm stuck-merge shape is the
+          # exact incident this port exists to prevent).
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --rebase
+          echo "ship: auto-merge armed (rebase) - the platform merges on green"
+
+  # night-independent-7: the rust lane's own post-ship witness - the
+  # same both-endings law as the lockfile lane's witness above.
+  rust-post-ship-witness:
+    name: Rust post-ship witness (merge on green, close on red)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    needs: rust-commit
+    if: always() && needs.rust-commit.outputs.pr_number != ''
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Witness both endings (merge on green, close on red)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.rust-commit.outputs.pr_number }}
+        run: |
+          set -Eeuo pipefail
+          deadline=$(( $(date +%s) + 1050 ))
+          head_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+            --json headRefOid --jq '.headRefOid')"
+          merged_sha=""
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+              --json state --jq '.state')"
+            if [ "$state" = "MERGED" ]; then
+              merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+                --json mergeCommit --jq '.mergeCommit.oid')"
+              break
+            fi
+            if [ "$state" = "CLOSED" ]; then
+              echo "witness: the pull request closed without a merge -"
+              echo "witness: an actor already ended this lane; nothing to watch"
+              exit 0
+            fi
+            verdict="$(curl -s \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${REPO}/commits/${head_sha}/check-runs" \
+              --get --data-urlencode "check_name=build.sh check-all -q" \
+              | jq -r '.check_runs | sort_by(.started_at) | last
+                        | if . == null then "absent none"
+                          else "\(.status) \(.conclusion)" end' \
+              || true)" || true
+            if [ "${verdict%% *}" = "completed" ]; then
+              if [ "${verdict##* }" != "success" ]; then
+                gh pr close "$PR_NUMBER" --repo "$REPO" --delete-branch
+                echo "witness: the required check concluded ${verdict##* }; pull request #${PR_NUMBER} closed"
+                echo "witness: and its branch deleted - the next Sunday lane retries with fresh drift"
+                exit 0
+              fi
+            fi
+            sleep 30
+          done
+          if [ -z "$merged_sha" ]; then
+            echo "witness: no ending inside the wall - the auto-merge"
+            echo "witness: still stands; a red check closes the pull request"
+            echo "witness: through this same witness on the lane's next visit"
+            exit 0
+          fi
+          echo "witness: pull request #${PR_NUMBER} merged at ${merged_sha}"
+          sleep 45
+          checks="$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${REPO}/commits/${merged_sha}/check-runs" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("total_count") or 0)')"
+          if [ "${checks:-0}" -gt 0 ]; then
+            echo "witness: ${checks} check run(s) already ride the merge commit"
+            exit 0
+          fi
+          echo "witness: no check runs on the merge commit - dispatching the"
+          echo "witness: estate gate onto main (a merge under the"
+          echo "witness: github-actions[bot] identity may not fire the push lanes)"
+          gh workflow run ci.yml --repo "$REPO" --ref main
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

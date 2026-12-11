@@ -80,7 +80,14 @@ jobs:
       - name: Open the task pull request (idempotent)
         if: github.event_name == 'push' || inputs.mode == 'open'
         env:
-          GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          # night-independent-7: the PAT fell back to github.token for
+          # good (the secret is retired) - for HUMAN-pushed night-*
+          # heads (attributed commits) the default token opens and
+          # merges under the ruleset without the unattributed-changes
+          # wall; the weekly BOT lanes no longer ride this workflow at
+          # all (the maintenance lane ships itself now, the zylaxion
+          # zero-secret law).
+          GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
@@ -102,7 +109,10 @@ jobs:
       - name: Squash-merge once every workflow run is green
         if: github.event_name == 'push' || inputs.mode == 'merge'
         env:
-          GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          # night-independent-7: the default token, same law as the
+          # open step above - human-pushed night-* heads merge clean;
+          # the weekly bot lanes ship inside maintenance.yml itself.
+          GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
@@ -191,21 +201,24 @@ jobs:
                 MERGE)
                   subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
                   body="$(git log --format=%B origin/main..HEAD)"
-                  # night-ship-auto-1: the merge needs a bypass actor - the
-                  # ruleset's require_extra_approval_for_unattributed_changes
-                  # holds the merge away from github.token whenever the head
-                  # commits are bot-authored (every weekly maintenance
-                  # branch), and only the OrganizationAdmin PAT cuts
-                  # through. A missing or expired MAINTENANCE_PAT silently
-                  # degrades to the fallback token and surfaces as a bare
-                  # "base branch policy prohibits the merge" - name the
-                  # real cause instead of making the owner decode it.
+                  # night-independent-7: this lane rides the default
+                  # github.token (the MAINTENANCE_PAT secret is retired,
+                  # 2026-12-11). For HUMAN-pushed night-* heads the token
+                  # merges clean - the ruleset's
+                  # require_extra_approval_for_unattributed_changes only
+                  # holds bot-authored heads away, and the weekly bot
+                  # lanes no longer travel this workflow (maintenance.yml
+                  # ships them itself, the zylaxion zero-secret law). The
+                  # named-cause error below keeps its shape for the one
+                  # residual case: a bot-authored night-* head pushed by
+                  # hand - the fix there is the owner's own merge, not a
+                  # restored secret.
                   if ! gh pr merge "$BRANCH" --squash --subject "$subject" --body "$body" 2>merge_err.txt; then
                     if grep -q "base branch policy prohibits" merge_err.txt; then
                       echo "::error::the merge was prohibited by the base branch policy - this run is not a bypass actor."
-                      echo "::error::GH_TOKEN fell back to github.token because secrets.MAINTENANCE_PAT is missing, expired, or is not an OrganizationAdmin PAT."
                       echo "::error::the ruleset never allows github.token to land unattributed (bot-authored) commits."
-                      echo "::error::restore MAINTENANCE_PAT with a fresh OrganizationAdmin PAT, then re-run this job; the verdict already proved every lane green."
+                      echo "::error::this head is bot-authored; merge it as the owner (or push the branch under your own identity)"
+                      echo "::error::- the MAINTENANCE_PAT restore path is retired by law; the verdict already proved every lane green."
                     else
                       cat merge_err.txt >&2
                     fi
