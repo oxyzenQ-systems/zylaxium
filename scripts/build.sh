@@ -181,8 +181,8 @@ doctor() {
     health=1
   fi
   if bash scripts/gates/check-actions-pins.sh >/tmp/bmi-doctor-pins.log 2>&1; then
-    if grep -q "WARNING" /tmp/bmi-doctor-pins.log; then
-      doctor_warn "Actions pins: $(grep -c FAIL /tmp/bmi-doctor-pins.log) tag pin(s) - heal with scripts/ci/actions-version-sweep.sh --apply"
+    if grep -q "stale pins found" /tmp/bmi-doctor-pins.log; then
+      doctor_warn "Actions pins: behind their releases - heal with scripts/gates/check-actions-pins.sh --apply"
     else
       doctor_ok "Actions pins: every version pin is a 40-hex SHA"
     fi

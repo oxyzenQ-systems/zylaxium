@@ -183,13 +183,13 @@ else
         fail "dependency ban check" "a tracked Cargo.lock carries the serde family above - the ban is the owner's law, remove the dependency"
 fi
 
-# ── [8] actions-pin shape ───────────────────────────────────────────────────
+# ── [8] actions-pin health (the zylaxion engine, night-independent-7) ─────────
 
-header "[8] Actions-Pin Shape (strict)"
+header "[8] Actions-Pin Health (strict)"
 if BMI_ACTIONS_HEALTH=strict bash scripts/gates/check-actions-pins.sh; then
-        pass "every actions version pin is a 40-hex SHA"
+        pass "every actions pin sits at a 40-hex SHA on its latest release commit (or an honest skip)"
 else
-        fail "actions pins" "floating pins above (heal: scripts/ci/actions-version-sweep.sh --apply)"
+        fail "actions pins" "known-stale pins above (heal: bash scripts/gates/check-actions-pins.sh --apply)"
 fi
 
 # ── [9] version surfaces ────────────────────────────────────────────────────
