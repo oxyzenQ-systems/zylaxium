@@ -22,6 +22,13 @@
 #   carries a floor: the five review lanes (CI, Docs, Gate-keepers,
 #   Proofs, CodeQL) must all be present and green, because runs can
 #   register late - one lucky lane never stands in for the battery;
+# - night-independent-4, the owner's closed-queue law: a RED verdict
+#   never waits for a human - the lane closes the pull request with the
+#   failed lanes named in the close comment and deletes the head branch,
+#   so the open queue stays the live review queue and a failed weekly
+#   refresh self-cleans the same hour. The slot branches are recreated
+#   by the maintenance bot's next force-push, so closing costs nothing
+#   but the stale entry;
 # - a workflow_dispatch with mode=open only ensures the pull request
 #   exists (the manual review flow); mode=merge runs the same
 #   wait-then-merge on demand;
@@ -141,6 +148,16 @@ jobs:
                 end')"
               case "$verdict" in
                 FAIL)
+                  # night-independent-4, the owner's closed-queue law: a red
+                  # branch never waits for a human. The lane closes the pull
+                  # request (with the failed lanes named in the close
+                  # comment as the record) and deletes the head branch, so
+                  # the open queue stays the live review queue - a failed
+                  # weekly refresh self-cleans the same hour instead of
+                  # lingering for the owner to close between coffees. The
+                  # slot branches are recreated by the maintenance bot's
+                  # next force-push, so nothing is lost except the stale
+                  # entry.
                   echo "::error::a workflow run failed - the lane never merges red:"
                   gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                     .workflow_runs[]
@@ -148,6 +165,27 @@ jobs:
                     | select(.conclusion == "failure" or .conclusion == "timed_out" or
                              .conclusion == "action_required" or .conclusion == "startup_failure")
                     | "  - \(.name): \(.conclusion) (run \(.id))"' || true
+                  {
+                    echo "Automated close (night-independent-4): the review lanes reported red on this head - the lane never merges red, and the owner's queue law closes it automatically."
+                    echo
+                    echo "Failed lanes:"
+                    gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
+                      .workflow_runs[]
+                      | select(.name != "zylaxium Guard - Task Ship")
+                      | select(.conclusion == "failure" or .conclusion == "timed_out" or
+                               .conclusion == "action_required" or .conclusion == "startup_failure")
+                      | "  - \(.name): \(.conclusion) (run \(.id))"' || true
+                  } > close_comment.md
+                  if gh pr close "$BRANCH" --comment "$(cat close_comment.md)"; then
+                    echo "the pull request for $BRANCH was closed automatically (red head)"
+                  else
+                    echo "::warning::could not close the pull request for $BRANCH (inspect the token scopes)"
+                  fi
+                  if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1; then
+                    echo "head branch $BRANCH deleted after the close"
+                  else
+                    echo "::warning::head branch $BRANCH could not be deleted after the close (inspect the token scopes)"
+                  fi
                   exit 1
                   ;;
                 MERGE)
