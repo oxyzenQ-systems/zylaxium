@@ -35,6 +35,15 @@ name: zylaxium Guard - CI
 on:
   push:
   pull_request:
+  # workflow_dispatch is the seat the maintenance lanes' zero-secret
+  # ships depend on (night-independent-7): a GITHUB_TOKEN push triggers
+  # no workflows (the recursion rule), so both ship jobs dispatch this
+  # gate onto the dated branch - that is what puts the required check
+  # "build.sh check-all -q" on the weekly PR head - and the post-ship
+  # witnesses dispatch it onto main when the merge commit carries no
+  # check runs. The trigger was missing until the live 422 of 2026-12-11
+  # caught it; without it the weekly ship is dead-on-arrival.
+  workflow_dispatch: {}
 
 permissions:
   contents: read
