@@ -9,7 +9,7 @@
 #
 # - push to a night-* branch opens the pull request if none exists yet
 #   (idempotent; the CI checks run on the branch head either way), then
-#   squash-merges it once EVERY check run on the branch head reports
+#   rebase-merges it once EVERY check run on the branch head reports
 #   green;
 # - the green verdict polls the real workflow runs on the branch head,
 #   never the PR mergeStateStatus: an org-admin bypass actor reads that
@@ -32,10 +32,13 @@
 # - a workflow_dispatch with mode=open only ensures the pull request
 #   exists (the manual review flow); mode=merge runs the same
 #   wait-then-merge on demand;
-# - the squash carries the task commit's message and Signed-off-by
-#   trailer byte-for-byte into the squashed main commit;
+# - the rebase lands each task commit on main byte-for-byte (message
+#   and Signed-off-by trailer included) - the ruleset's merge-method
+#   law allows merge and rebase only, and a squash arm against that
+#   law stands armed and green-checked forever without a merge (the
+#   zylaxion stuck-merge shape);
 # - night-branch-hygiene-1: the merged head branch is deleted right
-#   after the squash lands. The weekly slot branches are recreated by
+#   after the merge lands. The weekly slot branches are recreated by
 #   the maintenance bot's next force-push, so the remote branch list
 #   mirrors the open review queue instead of growing merged garbage
 #   that could reopen a ghost pull request (the duplicate squash of
@@ -50,7 +53,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'open = ensure the task pull request exists; merge = wait for green checks, then squash-merge'
+        description: 'open = ensure the task pull request exists; merge = wait for green checks, then rebase-merge'
         required: false
         default: 'open'
         type: choice
@@ -199,21 +202,26 @@ jobs:
                   exit 1
                   ;;
                 MERGE)
-                  subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
-                  body="$(git log --format=%B origin/main..HEAD)"
                   # night-independent-7: this lane rides the default
                   # github.token (the MAINTENANCE_PAT secret is retired,
                   # 2026-12-11). For HUMAN-pushed night-* heads the token
-                  # merges clean - the ruleset's
-                  # require_extra_approval_for_unattributed_changes only
-                  # holds bot-authored heads away, and the weekly bot
-                  # lanes no longer travel this workflow (maintenance.yml
-                  # ships them itself, the zylaxion zero-secret law). The
-                  # named-cause error below keeps its shape for the one
-                  # residual case: a bot-authored night-* head pushed by
-                  # hand - the fix there is the owner's own merge, not a
-                  # restored secret.
-                  if ! gh pr merge "$BRANCH" --squash --subject "$subject" --body "$body" 2>merge_err.txt; then
+                  # merges clean - the ruleset's unattributed-changes rule
+                  # (when the owner arms it) only holds bot-authored heads
+                  # away, and the weekly bot lanes no longer travel this
+                  # workflow (maintenance.yml ships them itself, the
+                  # zylaxion zero-secret law). The named-cause error below
+                  # keeps its shape for the residual case: a bot-authored
+                  # night-* head pushed by hand - the fix there is the
+                  # owner's own merge, not a restored secret.
+                  # The merge method is REBASE, the ruleset's own
+                  # merge-method law (merge and rebase only, squash
+                  # removed by the owner's 2026-12-11 pass): a squash
+                  # arm would stand armed and green-checked forever
+                  # without a merge - the zylaxion stuck-PR shape. The
+                  # rebase lands each task commit byte-for-byte,
+                  # message and Signed-off-by trailer included - what
+                  # the squash used to synthesize.
+                  if ! gh pr merge "$BRANCH" --rebase 2>merge_err.txt; then
                     if grep -q "base branch policy prohibits" merge_err.txt; then
                       echo "::error::the merge was prohibited by the base branch policy - this run is not a bypass actor."
                       echo "::error::the ruleset never allows github.token to land unattributed (bot-authored) commits."
