@@ -31,6 +31,24 @@ yanked = "deny"
 # Duplicate versions in a 16-crate tree mean something sneaked in twice.
 multiple-versions = "deny"
 wildcards = "deny"
+# night-independent-5, deliberate and bounded: the keystore seat's
+# HMAC-SHA256 rides the digest-0.10 majors while argon2 0.6's blake2
+# rides digest 0.11. Exactly four ecosystem crates exist twice as a
+# result - each side exact-pinned via Cargo.lock, no_std, and the
+# engine is a single-crate seat (no workspace mixing). The skip list is
+# the honest record of that trade; anything else duplicating fails.
+#
+# Placement law (the CI lesson of the same change): the skip keys stay
+# ABOVE the [[bans.deny]] blocks - after an array-of-tables entry, a
+# bare key belongs to the LAST array element, not the [bans] parent,
+# and cargo-deny's schema rejects the stray member key. TOML parses
+# either way; the schema is the only honest witness.
+skip = [
+	{ name = "digest" },
+	{ name = "block-buffer" },
+	{ name = "cpufeatures" },
+	{ name = "crypto-common" },
+]
 # night-independent-5, the owner's serde law made mechanical: serde is
 # banned from the engine tree entirely - the wasm seat does KDF/HMAC/
 # AES-GCM over bytes, and no crate may exist in the tree only to move
@@ -54,19 +72,6 @@ reason = "serde's split core package; banned with its host crate"
 [[bans.deny]]
 name = "serde_derive"
 reason = "serde's proc-macro half; banned with its host crate"
-
-# night-independent-5, deliberate and bounded: the keystore seat's
-# HMAC-SHA256 rides the digest-0.10 majors while argon2 0.6's blake2
-# rides digest 0.11. Exactly four ecosystem crates exist twice as a
-# result - each side exact-pinned via Cargo.lock, no_std, and the
-# engine is a single-crate seat (no workspace mixing). The skip list is
-# the honest record of that trade; anything else duplicating fails.
-skip = [
-	{ name = "digest" },
-	{ name = "block-buffer" },
-	{ name = "cpufeatures" },
-	{ name = "crypto-common" },
-]
 
 [sources]
 unknown-registry = "deny"
