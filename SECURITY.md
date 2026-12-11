@@ -135,7 +135,7 @@ Used for all new encryptions. The device-tier ladder (night-frontier-Z4) keeps e
 
 The envelope records the writer's rung, and decrypt honors the recorded rung on any device (night-frontier-Z4); read-side caps (256 MiB / t 8 / p 4) refuse absurd parameters fail-closed.
 
-Implementation: the digest-verified Rust wasm engine (`engine/argon2id`, RFC 9106 through RustCrypto, provenance-checked in CI) is the primary derivation seat; `@noble/hashes/argon2.js` is the byte-identical JavaScript fallback — auditable source, minimal bundle.
+Implementation: the digest-verified Rust wasm engine (`engine/argon2id`, RFC 9106 through RustCrypto, provenance-checked in CI) is the primary derivation seat; `@noble/hashes/argon2.js` is the byte-identical JavaScript fallback — auditable source, minimal bundle. The engine tree stays serde-free by law, not by accident: the whole serde family (`serde`, `serde_json`, `serde_core`, `serde_derive`) is denied in `engine/argon2id/deny.toml` and re-checked by `scripts/gates/check-dep-bans.sh` over every tracked `Cargo.lock` (night-independent-5) — a dependency refresh can never quietly reintroduce it.
 
 ### PBKDF2 (Legacy KDF)
 

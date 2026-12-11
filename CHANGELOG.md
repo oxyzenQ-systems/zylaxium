@@ -1333,6 +1333,8 @@ _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` ta
 
 ### Added
 
+- **The serde ban made mechanical (night-independent-5, the zejtron dep-bans seat).** The owner's independence law - serde may never enter the engine tree, "just for JSON" is bloat - was enforced only in memory: the tree is clean (31 lockfile entries, zero serde anywhere, the only grep hits live in gitignored `node_modules` READMEs), but nothing stopped a weekly refresh or a hand-edit from reintroducing it. Now the whole serde family (`serde`, `serde_json`, `serde_core`, `serde_derive` - the split packages carry their own names since serde 1.0.228, so banning `serde` alone leaves them reachable) is denied in `engine/argon2id/deny.toml` via `[[bans.deny]]` blocks AND re-checked by the new tool-free gate `scripts/gates/check-dep-bans.sh`, which reads every tracked `Cargo.lock` with plain grep and fails on any banned crate with no exceptions and no carve-outs. The gate rides three lanes: `scripts/build.sh check-all` (audit:dep-bans), the gate-keepers lane (section 8), and the pre-commit commit gate. Negative-tested: a scratch lockfile carrying `name = "serde"` fails the gate; the deny.toml TOML parses with all four family blocks.
+
 - **Contributor Code of Conduct (night-independent-1).** `CODE_OF_CONDUCT.md` lands at the repository root: the Boring-and-Serious behavior contract adapted from Contributor Covenant 2.0, wrapped with the house SPDX header and the bottom disclaimer block, cross-referenced from the README documentation index, the `docs/README.md` governance table, and the `.github/CONTRIBUTING.md` participation clause. The enterprise triad (LICENSE, SECURITY.md, CODE_OF_CONDUCT.md) is now complete for the fiscal-host review.
 
 ### Fixed

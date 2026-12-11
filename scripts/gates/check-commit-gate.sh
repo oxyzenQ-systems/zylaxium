@@ -40,6 +40,11 @@ echo "commit gate:"
 
 run_gate "scripts loc cap (1000)" bash scripts/gates/check-scripts-loc.sh
 run_gate "permissions (644/755)" bash scripts/gates/check-permissions.sh
+# night-independent-5: the serde-family ban rides the commit gate too -
+# tool-free, so it runs wherever git works (no Deno or cargo needed).
+if [ -f scripts/gates/check-dep-bans.sh ]; then
+	run_gate "dependency bans (serde family)" bash scripts/gates/check-dep-bans.sh
+fi
 
 if [ -f scripts/gates/check-name-case.py ] && command -v python3 >/dev/null 2>&1; then
 	run_gate "name-case law" python3 scripts/gates/check-name-case.py

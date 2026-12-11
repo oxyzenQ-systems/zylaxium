@@ -205,6 +205,7 @@ check_all() {
   run_step "format:check"      deno task format:check
   run_step "audit:deps"        deno task audit:deps
   run_step "audit:supply-chain" deno task audit:supply-chain
+  run_step "audit:dep-bans"    bash scripts/gates/check-dep-bans.sh
   run_step "audit:loc"         deno task audit:loc
   run_step "audit:scripts-loc" bash scripts/gates/check-scripts-loc.sh
   run_step "audit:headers"     deno task audit:headers

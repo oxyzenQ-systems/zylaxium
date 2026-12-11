@@ -31,7 +31,31 @@ yanked = "deny"
 # Duplicate versions in a 16-crate tree mean something sneaked in twice.
 multiple-versions = "deny"
 wildcards = "deny"
-# night-frontier-Z6, deliberate and bounded: the keystore seat's
+# night-independent-5, the owner's serde law made mechanical: serde is
+# banned from the engine tree entirely - the wasm seat does KDF/HMAC/
+# AES-GCM over bytes, and no crate may exist in the tree only to move
+# JSON. The whole family is named explicitly (serde_core and
+# serde_derive are split packages with their own names since serde
+# 1.0.228, so banning serde alone leaves them reachable). No carve-out
+# exists and none may ever be added: a future "just this once" seat for
+# serde in engine/argon2id fails the CI lane and this file together.
+[[bans.deny]]
+name = "serde"
+reason = "the engine moves bytes, not JSON; banned by the owner's independence law"
+
+[[bans.deny]]
+name = "serde_json"
+reason = "no JSON seat exists in the engine; banned with its host crate"
+
+[[bans.deny]]
+name = "serde_core"
+reason = "serde's split core package; banned with its host crate"
+
+[[bans.deny]]
+name = "serde_derive"
+reason = "serde's proc-macro half; banned with its host crate"
+
+# night-independent-5, deliberate and bounded: the keystore seat's
 # HMAC-SHA256 rides the digest-0.10 majors while argon2 0.6's blake2
 # rides digest 0.11. Exactly four ecosystem crates exist twice as a
 # result - each side exact-pinned via Cargo.lock, no_std, and the

@@ -45,30 +45,31 @@ before relying on a specific number, path, or symbol name.
 
 ## The gates (scripts/)
 
-| Gate                                         | What it enforces                                                                                    |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `scripts/gates/check-loc.ts`                 | 1000 hard cap + the 600-line ratchet                                                                |
-| `scripts/gates/check-scripts-loc.sh`         | 1000 cap for scripts/** with the `# LOC_EXEMPT:` IOU                                                |
-| `scripts/gates/check-headers.ts`             | Copyright/SPDX headers on every core file                                                           |
-| `scripts/gates/check-branding.ts`            | No retired logo/screenshot assets come back                                                         |
-| `scripts/gates/check-signature.ts`           | The provenance depth matrix: BLAKE3-pinned masked words + every recorded surface                    |
-| `scripts/gates/check-pwa-offline-shell.ts`   | The offline app-shell contract in the service worker                                                |
-| `scripts/gates/audit-deps.ts`                | Dependency advisories against the expiring allowlist                                                |
-| `scripts/gates/check-version-sync.ts`        | The version parity law (package.json, DORMANT, README + the family Cargo.toml surfaces, section 38) |
-| `scripts/gates/check-proof-manifest.ts`      | The proof census guard: the for-all tier table re-read out of the tree                              |
-| `scripts/gates/check-name-case.py`           | zylaxium / zbmi name casing over every tracked file (the retired name policed too)                  |
-| `scripts/gates/check-signature-assets.sh`    | BLAKE3 digests of the brand images (`assets/signature.b3sum`)                                       |
-| `scripts/gates/check-actions-pins.sh`        | Every `uses:` pin is a 40-hex SHA; `--apply` heals stale release pins                               |
-| `scripts/gates/check-permissions.sh`         | 644 files, 755 shebang executables                                                                  |
-| `scripts/gates/check-commit-gate.sh`         | The fast pre-commit lane (the hook shim's engine)                                                   |
-| `scripts/gates/axp1-znq.ts`                  | The AXP1-ZnQ defense verdict engine: the weekly dangerous-advisory classification                   |
-| `scripts/gates/check-artifact-provenance.ts` | The built-bundle provenance gate: the depth matrix proven on the artifact bytes                     |
-| `scripts/gates/check-release-ledger.ts`      | The release-line completeness gate: every ledger section carries its own release line               |
-| `scripts/gates/check-rust-version-sync.sh`   | The Rust toolchain version parity across the toolchain, CI, and documentation surfaces              |
-| `scripts/gates/check-supply-chain.ts`        | The supply-chain manifest gate: the digest-pinned dependency policy for the Rust seat               |
-| `scripts/gates/inject-disclaimer.sh`         | The disclaimer injector: keeps the documentation disclaimer the last block of every living markdown |
-| `scripts/gate-keepers.sh`                    | The wholesale non-code lane (one section per concern)                                               |
-| `scripts/ci/actions-version-sweep.sh`        | The tag-to-SHA heal engine (dry-run / apply)                                                        |
+| Gate                                         | What it enforces                                                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `scripts/gates/check-loc.ts`                 | 1000 hard cap + the 600-line ratchet                                                                  |
+| `scripts/gates/check-scripts-loc.sh`         | 1000 cap for scripts/** with the `# LOC_EXEMPT:` IOU                                                  |
+| `scripts/gates/check-headers.ts`             | Copyright/SPDX headers on every core file                                                             |
+| `scripts/gates/check-branding.ts`            | No retired logo/screenshot assets come back                                                           |
+| `scripts/gates/check-signature.ts`           | The provenance depth matrix: BLAKE3-pinned masked words + every recorded surface                      |
+| `scripts/gates/check-pwa-offline-shell.ts`   | The offline app-shell contract in the service worker                                                  |
+| `scripts/gates/audit-deps.ts`                | Dependency advisories against the expiring allowlist                                                  |
+| `scripts/gates/check-version-sync.ts`        | The version parity law (package.json, DORMANT, README + the family Cargo.toml surfaces, section 38)   |
+| `scripts/gates/check-proof-manifest.ts`      | The proof census guard: the for-all tier table re-read out of the tree                                |
+| `scripts/gates/check-name-case.py`           | zylaxium / zbmi name casing over every tracked file (the retired name policed too)                    |
+| `scripts/gates/check-signature-assets.sh`    | BLAKE3 digests of the brand images (`assets/signature.b3sum`)                                         |
+| `scripts/gates/check-actions-pins.sh`        | Every `uses:` pin is a 40-hex SHA; `--apply` heals stale release pins                                 |
+| `scripts/gates/check-permissions.sh`         | 644 files, 755 shebang executables                                                                    |
+| `scripts/gates/check-commit-gate.sh`         | The fast pre-commit lane (the hook shim's engine)                                                     |
+| `scripts/gates/axp1-znq.ts`                  | The AXP1-ZnQ defense verdict engine: the weekly dangerous-advisory classification                     |
+| `scripts/gates/check-artifact-provenance.ts` | The built-bundle provenance gate: the depth matrix proven on the artifact bytes                       |
+| `scripts/gates/check-release-ledger.ts`      | The release-line completeness gate: every ledger section carries its own release line                 |
+| `scripts/gates/check-rust-version-sync.sh`   | The Rust toolchain version parity across the toolchain, CI, and documentation surfaces                |
+| `scripts/gates/check-supply-chain.ts`        | The supply-chain manifest gate: the digest-pinned dependency policy for the Rust seat                 |
+| `scripts/gates/check-dep-bans.sh`            | The serde-family ban: no banned crate may exist in any tracked Cargo.lock (the zejtron dep-bans seat) |
+| `scripts/gates/inject-disclaimer.sh`         | The disclaimer injector: keeps the documentation disclaimer the last block of every living markdown   |
+| `scripts/gate-keepers.sh`                    | The wholesale non-code lane (one section per concern)                                                 |
+| `scripts/ci/actions-version-sweep.sh`        | The tag-to-SHA heal engine (dry-run / apply)                                                          |
 
 ## The workflow lanes (.github/workflows/)
 

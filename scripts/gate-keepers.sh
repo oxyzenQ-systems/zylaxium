@@ -167,6 +167,22 @@ else
         fail "scripts loc" "over-cap scripts above (split, or the honest # LOC_EXEMPT: IOU)"
 fi
 
+# ── [8] dependency ban check ─────────────────────────────────────────────────
+
+# night-independent-5, the zejtron dep-bans seat: the serde family is
+# banned from every tracked Cargo.lock (the owner's independence law,
+# enforced belt-and-suspenders with the [[bans.deny]] blocks in
+# engine/argon2id/deny.toml). Tool-free by design - the read works
+# wherever git works, no cargo needed, so the lane can never skip for
+# a missing tool.
+
+header "[8] Dependency Ban Check (check-dep-bans.sh)"
+if bash scripts/gates/check-dep-bans.sh 2>&1; then
+        pass "the serde family is absent from every tracked Cargo.lock"
+else
+        fail "dependency ban check" "a tracked Cargo.lock carries the serde family above - the ban is the owner's law, remove the dependency"
+fi
+
 # ── [8] actions-pin shape ───────────────────────────────────────────────────
 
 header "[8] Actions-Pin Shape (strict)"
