@@ -32,7 +32,10 @@ on:
         type: string
 
 permissions:
-  contents: read
+  # contents:write is the branch-delete seat (DELETE /git/refs/...)
+  # and pull-requests:write is the close-and-comment seat; both are
+  # the per-run GITHUB_TOKEN's own scopes, no secret beside it.
+  contents: write
   pull-requests: write
 
 concurrency:
