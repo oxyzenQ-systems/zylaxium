@@ -393,6 +393,7 @@ the honest edges live in [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md).
 - [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) — the White-Label Focus licensing ladder for use beyond the AGPL bargain
 - [BRANDING.md](BRANDING.md) — brand identity, logo files, color system
 - [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) — contributor workflow and coding standards
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the contributor behavior contract: the Boring-and-Serious standards and the enforcement ladder
 - [.github/RELEASE.md](.github/RELEASE.md) — release checklist, tag rules, artifacts, rollback
 
 ## Test Results

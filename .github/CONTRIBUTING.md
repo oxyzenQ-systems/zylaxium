@@ -7,6 +7,8 @@
 
 Thank you for considering a contribution. This guide covers how to set up, develop, test, and submit changes that preserve zylaxium's core promises: correct health math, local-first privacy, smooth mobile interaction, accessible UI, and a polished dark premium identity.
 
+By participating in this project — issues, pull requests, reviews, or any official representation of it — you agree to uphold the [Code of Conduct](../CODE_OF_CONDUCT.md): the Boring-and-Serious engineering standards and the four-step enforcement ladder it defines.
+
 ## Table of Contents
 
 - [Getting Started](#getting-started)

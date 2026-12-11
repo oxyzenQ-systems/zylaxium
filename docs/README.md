@@ -11,18 +11,19 @@ before relying on a specific number, path, or symbol name.
 
 ## Governance and discipline (repository root)
 
-| Document                                            | Purpose                                                                        |
-| --------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [README.md](../README.md)                           | The project front page: demo, quick start, scripts, versioning, packaging note |
-| [RULES.md](../RULES.md)                             | Engineering rules: the three-tier LOC law and the scripts/ layout contract     |
-| [BRANDING.md](../BRANDING.md)                       | Brand identity, name-usage law, logo, palette, typography, tone                |
-| [DORMANT.md](../DORMANT.md)                         | The wake-up checklist for a quiet period of 1-5 years                          |
-| [SECURITY.md](../SECURITY.md)                       | Security policy and the hardening ledger (CSP, crypto, storage)                |
-| [TRADEMARK.md](../TRADEMARK.md)                     | Trademark policy: the Marks are not covered by the AGPL                        |
-| [COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md)   | The dual-license commercial terms                                              |
-| [AI_AGENTS_READ_THIS.md](../AI_AGENTS_READ_THIS.md) | The AI agent contract: what to refuse, what stays welcome                      |
-| [LICENSE](../LICENSE)                               | AGPL-3.0-only, the full text                                                   |
-| [CHANGELOG.md](../CHANGELOG.md)                     | The release ledger (Keep a Changelog), fed by scripts/dev/version-to.sh        |
+| Document                                            | Purpose                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [README.md](../README.md)                           | The project front page: demo, quick start, scripts, versioning, packaging note  |
+| [RULES.md](../RULES.md)                             | Engineering rules: the three-tier LOC law and the scripts/ layout contract      |
+| [BRANDING.md](../BRANDING.md)                       | Brand identity, name-usage law, logo, palette, typography, tone                 |
+| [DORMANT.md](../DORMANT.md)                         | The wake-up checklist for a quiet period of 1-5 years                           |
+| [SECURITY.md](../SECURITY.md)                       | Security policy and the hardening ledger (CSP, crypto, storage)                 |
+| [TRADEMARK.md](../TRADEMARK.md)                     | Trademark policy: the Marks are not covered by the AGPL                         |
+| [COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md)   | The dual-license commercial terms                                               |
+| [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md)         | The contributor behavior contract: Boring-and-Serious standards and enforcement |
+| [AI_AGENTS_READ_THIS.md](../AI_AGENTS_READ_THIS.md) | The AI agent contract: what to refuse, what stays welcome                       |
+| [LICENSE](../LICENSE)                               | AGPL-3.0-only, the full text                                                    |
+| [CHANGELOG.md](../CHANGELOG.md)                     | The release ledger (Keep a Changelog), fed by scripts/dev/version-to.sh         |
 
 ## Long-form documents (this directory)
 
