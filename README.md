@@ -469,7 +469,7 @@ descendants; discovery is dynamic, and `deno task audit:version-sync`
 polices the parity on every commit, so no version surface can go
 stale.
 
-Current release: `v80.8.1`.
+Current release: `v80.8.2`.
 
 The npm package is private (`private: true`): zylaxium ships as a
 Vercel-deployed web app and nothing is published to the npm registry.
