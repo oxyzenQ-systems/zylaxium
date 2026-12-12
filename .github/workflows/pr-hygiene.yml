@@ -18,6 +18,19 @@
 # maintenance sweep and before the weekly audit; on weekdays it
 # is the pure expiry sweep. Honesty rules: an unreachable or
 # unparsable queue is an honest skip, nothing touched.
+#
+# night-independent-8 follow-through (the second seat): the daily
+# anchor is the law's first seat, not its only one - the first
+# daily anchor after this lane landed (2026-12-12 03:30 UTC) never
+# fired, and the zejtron reference's janitor missed its first
+# anchor the same morning (zero schedule-event runs in either repo
+# at observation time - the registration-lag shape). The weekly
+# maintenance workflow therefore runs the same engine
+# (scripts/ci/pr-hygiene.sh --apply) as an always-on queue reset
+# on every run, so no lane pull request can outlive the next
+# Sunday even on a scheduler-silent day. One engine, two trigger
+# seats - the law holds day-by-day when the clock is alive, and
+# week-by-week when it is not.
 name: zylaxium Guard - PR Hygiene
 
 on:
