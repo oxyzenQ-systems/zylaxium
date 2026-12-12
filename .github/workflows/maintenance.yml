@@ -176,6 +176,46 @@ jobs:
             .axp1
           if-no-files-found: error
 
+  # night-independent-8, the weekly queue reset (the supersede law's
+  # second seat): the daily PR Hygiene anchor is the law's first
+  # seat, but a schedule GitHub has not yet registered cannot be the
+  # only one - both this estate and the zejtron reference missed
+  # the first daily anchor after their janitor lanes landed (the
+  # 2026-12-12 03:30 UTC anchor never fired; zero schedule-event
+  # runs in either repo at observation time). This job therefore
+  # runs the same engine (scripts/ci/pr-hygiene.sh --apply, the
+  # default 24-hour window) over the open queue on EVERY run of
+  # this workflow - changed week or no-change week alike - so a
+  # lane pull request the owner never blessed closes here and the
+  # queue resets weekly even on a scheduler-silent day. It is never
+  # a ship precondition (the ship jobs do not need it and run in
+  # parallel), the fresh pull request this run may open is minutes
+  # old and inside the window by construction, and a sweep that
+  # fails its own law (candidates existed, nothing closed) fails
+  # this job red - the failure names itself, the ship is untouched.
+  queue-reset:
+    name: Weekly queue reset (the supersede law)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      # The close-and-comment and branch-delete seats - the same
+      # scopes the daily lane rides.
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          ref: ${{ env.BASE_BRANCH }}
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Sweep the open queue (close the expired lane PRs)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/pr-hygiene.sh --apply
+
   commit:
     name: Maintenance deps weekly commit
     runs-on: ubuntu-26.04
