@@ -294,9 +294,18 @@ else
         fail "rust version sync" "rust-toolchain.toml, Cargo.toml rust-version, and the maintenance workflow disagree above - bump all three in the same change"
 fi
 
-# ── [15] documentation disclaimer ──────────────────────────────────────
+# ── [15] Vite CVE-2026-140097 ──────────────────────────────────────────
 
-header "[14] Documentation Disclaimer (inject-disclaimer.sh)"
+header "[15] Vite CVE-2026-140097"
+if deno task audit:vite-cve; then
+        pass "Vite fixed version, lock resolution, and server exposure settings"
+else
+        fail "Vite CVE-2026-140097" "run deno task audit:vite-cve and fix the findings"
+fi
+
+# ── [16] documentation disclaimer ──────────────────────────────────────
+
+header "[16] Documentation Disclaimer (inject-disclaimer.sh)"
 # The bottom-block law (night-dragon-2S, the zejtron port): every
 # living .md carries the stale-data disclaimer as its final block -
 # PLACEMENT is the verdict, marker presence never was. A misplaced

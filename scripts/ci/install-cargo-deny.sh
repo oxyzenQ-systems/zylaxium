@@ -26,7 +26,7 @@ TARGET="x86_64-unknown-linux-musl"
 BIN_DIR="${CARGO_HOME:-$HOME/.cargo}/bin"
 BIN="$BIN_DIR/cargo-deny"
 
-if "$BIN" --version 2>/dev/null | grep -q "$CARGO_DENY_VERSION"; then
+if "$BIN" --version 2>/dev/null | grep "$CARGO_DENY_VERSION" >/dev/null; then
 	echo "cargo-deny ${CARGO_DENY_VERSION} already present"
 	exit 0
 fi

@@ -169,7 +169,7 @@ api_get() {
 
 # ── version math (the zelynic shapes, verbatim) ──────────────────────────
 is_semver() {
-    printf '%s' "$1" | grep -Eq '^v?[0-9]+(\.[0-9]+)*$'
+    [[ "$1" =~ ^v?[0-9]+(\.[0-9]+)*$ ]]
 }
 
 version_tuple() {

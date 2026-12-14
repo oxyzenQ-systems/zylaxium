@@ -298,10 +298,10 @@ jobs:
           set -euo pipefail
           STAGE="release-source"
           rm -rf "$STAGE" && mkdir -p "$STAGE"
-          cp -r src "$STAGE/" && cp -r static "$STAGE/" && cp -r scripts "$STAGE/"
-          cp -r .github "$STAGE/" 2>/dev/null || true
-          cp -r docs "$STAGE/" 2>/dev/null || true
-          cp -r assets "$STAGE/" 2>/dev/null || true
+          cp -R src "$STAGE/" && cp -R static "$STAGE/" && cp -R scripts "$STAGE/"
+          cp -R .github "$STAGE/" 2>/dev/null || true
+          cp -R docs "$STAGE/" 2>/dev/null || true
+          cp -R assets "$STAGE/" 2>/dev/null || true
           # night-netrunner-1 (the F1 fix): the source zip must be a
           # self-verifying tree, so every file the verify suite reads
           # ships inside it - the config dotfiles first (.prettierrc,
@@ -324,7 +324,7 @@ jobs:
               exit 1
             fi
           done
-          cp -r .githooks "$STAGE/"
+          cp -R .githooks "$STAGE/"
           cp package.json "$STAGE/"
           cp deno.lock "$STAGE/" 2>/dev/null || true
           cp svelte.config.js "$STAGE/" 2>/dev/null || true
@@ -410,9 +410,9 @@ jobs:
           # layout: unzip it and serve the build/ directory statically,
           # no node server required.
           if [ -d build ]; then
-            cp -r build/. "$STAGE/build/"
+            cp -R build/. "$STAGE/build/"
           elif [ -d .vercel/output/static ]; then
-            cp -r .vercel/output/static/. "$STAGE/build/"
+            cp -R .vercel/output/static/. "$STAGE/build/"
           else
             echo "FATAL: no app payload found (build/ or .vercel/output/static)" >&2
             exit 1
@@ -432,7 +432,7 @@ jobs:
           cp LICENSE "$STAGE/"
           cp README.md "$STAGE/"
           if [ -d docs ]; then
-            cp -r docs "$STAGE/"
+            cp -R docs "$STAGE/"
           fi
           cd "$STAGE" && zip -qr "../zylaxium-build-${TAG}.zip" . && cd ..
           # Post-zip content gate: read the archive back and require
@@ -954,7 +954,7 @@ jobs:
             payload/zylaxium-build-${{ github.ref_name }}.zip
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5, SHA pin
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.5, SHA pin
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}

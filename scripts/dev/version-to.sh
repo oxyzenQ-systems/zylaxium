@@ -103,7 +103,7 @@ current_version() {
 }
 
 validate_version() {
-        if ! printf '%s' "$1" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$'; then
+        if [[ ! "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]]; then
                 die "invalid version '$1' - expected X.Y.Z or X.Y.Z-<suffix> (or the patch|minor|major bump words)"
         fi
 }
@@ -773,7 +773,7 @@ else
                                 *) sec="Changed" ;;
                                 esac
                                 bullet="${subj}"
-                                if printf '%s' "${subj}" | grep -qE '^[A-Za-z]+(\([^)]*\))?:[[:space:]]'; then
+                                if printf '%s' "${subj}" | grep -E '^[A-Za-z]+(\([^)]*\))?:[[:space:]]' >/dev/null; then
                                         bullet="$(printf '%s' "${subj}" | sed -E 's/^[A-Za-z]+(\([^)]*\))?:[[:space:]]+//')"
                                 fi
                                 printf '%s\t- **%s** _(%s)_\n' "${sec}" "${bullet}" "${sha}"

@@ -57,7 +57,7 @@ while IFS= read -r manifest; do
 	echo "== workspace: ${manifest#"$ROOT"/} =="
 	if [ "$MODE" = "--check" ]; then
 		# The no-write verdict twin: --dry-run reports what would move.
-		if cargo update --dry-run 2>&1 | grep -qE '^ *Updating|^ *Adding|^ *Removing'; then
+		if cargo update --dry-run 2>&1 | grep -E '^ *Updating|^ *Adding|^ *Removing' >/dev/null; then
 			echo "   pending updates (this is the --check verdict)"
 			CHANGED=1
 		else

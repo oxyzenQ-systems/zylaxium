@@ -25,7 +25,7 @@ while read -r mode _hash _stage path; do
 	case "$mode" in
 	100644 | 120000) ;; # the legal file default; symlinks pass
 	100755)
-		if [ -f "$path" ] && ! head -c 2 "$path" | grep -q '#!'; then
+		if [ -f "$path" ] && ! head -c 2 "$path" | grep '#!' >/dev/null; then
 			echo "FAIL ${path}: mode 755 without a shebang (files stay 644; executables carry a #! line)"
 			FAILED=$((FAILED + 1))
 		fi

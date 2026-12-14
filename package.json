@@ -1,13 +1,13 @@
 {
 	"name": "zylaxium",
 	"private": true,
-	"version": "80.8.2",
+	"version": "80.8.3",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev --host",
+		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"start": "vite preview --host",
+		"start": "vite preview",
 		"prepare": "svelte-kit sync",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -33,6 +33,7 @@
 		"audit:signature": "deno run --allow-read=. --no-prompt scripts/gates/check-signature.ts",
 		"audit:artifact": "deno run --allow-read=. --no-prompt scripts/gates/check-artifact-provenance.ts",
 		"audit:deps": "deno run --allow-read=. --allow-run=deno --allow-env=GITHUB_STEP_SUMMARY --no-prompt scripts/gates/audit-deps.ts",
+		"audit:vite-cve": "deno run --allow-read=. --no-prompt scripts/gates/check-vite-cve.ts",
 		"audit:supply-chain": "deno run --allow-read=. --no-prompt scripts/gates/check-supply-chain.ts",
 		"audit:proof-manifest": "deno run --allow-read=. --no-prompt scripts/gates/check-proof-manifest.ts",
 		"audit:axp1-znq": "deno run --allow-read=.,/tmp --allow-write=/tmp --allow-run=deno --no-prompt scripts/gates/axp1-znq.ts",
@@ -74,7 +75,7 @@
 		"svelte-check": "^4.7.5",
 		"typescript": "6.0.3",
 		"typescript-eslint": "^8.60.1",
-		"vite": "8.3.5",
+		"vite": "8.3.7",
 		"vitest": "5.1.0"
 	},
 	"keywords": [
@@ -130,7 +131,7 @@
 		"esbuild": "0.28.2",
 		"undici": "^7.29.1",
 		"tar": "^8.1.3",
-		"vite": "8.3.5",
+		"vite": "8.3.7",
 		"postcss": "^8.5.25",
 		"brace-expansion": "^5.0.12",
 		"devalue": "^5.9.3",

@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.8.3
 v80.8.2
 v80.8.1
 v80.8.0
@@ -44,10 +45,18 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.8.3]
+
+### Fixed
+
+- Upgrade Vite to 8.3.7 for CVE-2026-140097 and bind the development and start scripts to localhost by default.
+- Add a CI gate that verifies the fixed Vite pin, lockfile resolution, and network exposure settings.
+
 ## [80.8.2]
 
 ### Changed
 
+- **release v80.8.2 so long horizon stars.** _(e783e28)_
 - **Internal research: night-independent-3 [the 2026-12-12 fresh sweep - the PolinRider report re-verified one day later]** _(ebbdef3)_
 - **Internal research: night-independent-8 [the weekly queue reset - the expiry law gains a scheduler-independent seat]** _(aa2fc7d)_
 - **Internal research: night-independent-7 [the estate gate carries its dispatch seat - the live 422 lesson]** _(24f9a70)_

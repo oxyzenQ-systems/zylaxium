@@ -469,10 +469,21 @@ descendants; discovery is dynamic, and `deno task audit:version-sync`
 polices the parity on every commit, so no version surface can go
 stale.
 
-Current release: `v80.8.2`.
+Current release: `v80.8.3`.
 
 The npm package is private (`private: true`): zylaxium ships as a
 Vercel-deployed web app and nothing is published to the npm registry.
+
+## Development server security
+
+Vite is pinned to the fixed 8.3.7 release for CVE-2026-140097, and
+`dev` binds to localhost by default. Avoid exposing the development
+server to untrusted networks. `deno task audit:vite-cve` checks the
+manifest, Deno lockfile, scripts, and Vite server host configuration;
+the same gate runs in `gate-keepers` CI. A patched dependency does not
+establish whether a previously exposed machine was compromised; assess
+host activity separately if the server was reachable from an untrusted
+network.
 
 > [!IMPORTANT]
 > Always use `deno task zylaxium-update-version <version>` to update the

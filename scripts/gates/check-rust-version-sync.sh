@@ -40,6 +40,7 @@ msrv="$(sed -n 's/^[[:space:]]*rust-version[[:space:]]*=[[:space:]]*["\x27]\([^"
 # The workflow surface must be the env value itself, not a ${{ }} reference:
 # both quote styles and any indentation are tolerated (prettier rewrites the
 # quoting when it formats the workflow).
+# shellcheck disable=SC2016 # The single-quoted sed program intentionally matches both quote types.
 workflow="$(sed -n 's/^[[:space:]]*RUST_VERSION:[[:space:]]*["\x27]\([^"${}]*\)["\x27].*$/\1/p' "$WORKFLOW" | head -1)"
 
 echo "rust-toolchain.toml channel:   ${toolchain:-(missing)}"
