@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.8.4
 v80.8.3
 v80.8.2
 v80.8.1
@@ -44,6 +45,24 @@ v80.0.1
 v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
+
+## [80.8.4]
+
+### Changed
+
+- **Internal research: night-maintenance-witness merge green PRs directly** _(990b842)_
+- **** _(gpg: Signature made Mon 14 Dec 2026 05:59:00 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-cve-140097 align Vite gate formatting** _(9c6f3ef)_
+- **** _(gpg: Signature made Mon 14 Dec 2026 05:57:26 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-cve-140097 patch Vite dev server exposure** _(31f8c1e)_
+
+### Chore
+
+- **maintenance deps weekly** _(0b830a3)_
 
 ## [80.8.3]
 
@@ -1370,7 +1389,3 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
-
-### Fixed
-
-- Make both dependency maintenance witnesses merge green PRs directly through repository rulesets; fail visibly when the merge is refused or the witness window expires.
