@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.8.5
 v80.8.4
 v80.8.3
 v80.8.2
@@ -46,10 +47,22 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.8.5]
+
+### Changed
+
+- **Internal research: night-signature-1 — the logo's detached signature lane documented** _(5ae8fba)_
+- **Internal research: night-depth-cleanup-Z-1 — sync the living docs and the manifest to the renamed master plate** _(db84c4e)_
+- **** _(gpg: Signature made Tue 15 Dec 2026 03:15:27 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **add sign logo asset** _(6423d02)_
+
 ## [80.8.4]
 
 ### Changed
 
+- **release v80.8.4 long-horizon stars.** _(2930f07)_
 - **Internal research: night-maintenance-witness merge green PRs directly** _(990b842)_
 - **** _(gpg: Signature made Mon 14 Dec 2026 05:59:00 PM WIB)_
 - **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
