@@ -68,6 +68,37 @@ file. `scripts/gates/check-signature-assets.sh` enforces both
 directions in the gate-keepers lane: a modified or unlisted image
 fails the gate, and so does a listed file that vanished.
 
+## the logo's detached signature (assets/zbmi-original-logo-2026.png.asc)
+
+The master logo carries a detached OpenPGP signature that the signed
+set does not and cannot own: a signature over the logo is evidence
+ABOUT the PNG, not an image or a trust anchor, and the manifest pins
+file bytes, not OpenPGP armor (the gate scans image extensions only,
+so the `.asc` needs no row and adds none). It was made by the owner's
+local signing subkey
+(`825D1B98FC8233A21FDF33266CB3A1E31A796990`, the 2-year-cycle local
+signing subkey of the pinned master, expiring 2028-12-01 — the same
+identity `.github/RELEASE.md` documents for the release-archive
+lanes). Verification needs only the repo-pinned key, no keyserver
+trip:
+
+```bash
+gpg --import .github/keys/oxyzenq-lts-public.asc
+gpg --verify assets/zbmi-original-logo-2026.png.asc \
+             assets/zbmi-original-logo-2026.png
+```
+
+A `Good signature from "rezky_nightky [oxyzenQ master]
+<oxyzenQ@proton.me>"` line with the primary fingerprint
+`42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` confirms the
+logo's provenance end to end — the same trust anchor the tag
+verification and the release archives use. The signature was cut at
+the owner's console on 2026-12-15 (commit 6423d02) with
+`gpg --local-user '825D1B98FC8233A21FDF33266CB3A1E31A796990!' --armor
+--detach-sign`; re-signing is the same command, and a re-encoded logo
+needs a fresh signature in the same commit as its new manifest row or
+the old `.asc` fails verification exactly as it should.
+
 <!-- BMI-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
