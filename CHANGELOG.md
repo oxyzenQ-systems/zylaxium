@@ -1402,3 +1402,7 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
+
+### Added
+
+- **Internal research: night-frontier-Z11 — the continuity verdict made visible, the seal-all pass, and the eighth for-all theorem** — the ledger continuity audit gained its user-facing surface (`ContinuityBanner.svelte` in the gauge section: verified / violated / unanchored with the vault's verdict / locked, with honest silence while there is nothing to verify, i18n-complete in all four locales); a proven unlock now immediately seals every still-plaintext health key (`at-rest-seal-all.ts`, wired at the cold-load unlock door: one ledger-lock section, already-sealed values skipped byte-identical, the witness untouched by construction); and the for-all proof tier gained the ledger chain tamper theorem (`proofs/ledger-chain-tamper-for-all.test.ts`: 379 cases over the bounded edit / truncation / permutation / replay / insertion domain plus the stride-boundary window, 2274 identity proofs against an independent raw-WebCrypto reference in plain and keyed modes on the cold, pristine-primed, and warm cache paths — 315 flips, 64 no-ops, under a second). Deepening only: no new CLI flags, no new product surfaces beyond the banner, no format changes, no version-family movement.

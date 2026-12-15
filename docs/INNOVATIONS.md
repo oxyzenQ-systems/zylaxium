@@ -572,6 +572,32 @@ domain-separated over the SAME raw output. One 64 MiB burn, two
 purposes, no extra cost, tier-stable through the verifier rung, and the
 witness key installs (engine keystore first, wipeable-JS fallback) at
 every passphrase-proven registration and wipes at every lock.
+Night-frontier-Z11 sharpening — the seal-all pass: the one honest limit
+that still stood ("coverage is progressive — plaintext values seal on
+their next write during an unlocked session, not retroactively") is
+retired. `at-rest-seal-all.ts` runs after a proven unlock: inside one
+`withLedgerLock` section (the commitImportedRecords law) every health
+key whose PERSISTED value is still plaintext rewrites once through the
+ordinary `storageSet` seal path (fresh IV per value, the mirror
+sequence token, the guarded IndexedDB enqueue — the same machinery
+every sealed write already rides), while already-sealed values are
+skipped byte-identical. The decision reads the localStorage MIRROR,
+never the cache — after an unlock refresh the cache holds plaintext
+for sealed values too, the same raw-read lesson
+`isHistorySealedOpaque` records. The witness is untouched by
+construction (the chain head binds the logical records, not their
+envelope), an unreadable mirror is counted, never guessed, and a locked
+call is an honest no-op that never writes. The door contract, stated
+honestly: the cold-load unlock door wires it (`attemptLedgerUnlock`),
+the dormant `enableEncryption` surface (no UI caller — the audit's
+dormant-surfaces ledger) carries the same contract for the future
+enable UI, and rotation needs no pass because its Z9 section already
+re-seals every captured value. Verification: the
+`at-rest-seal-all.test.ts` node-env battery (seven tests — the locked
+no-op, the full plaintext pass with the open-path round-trip into both
+persistence layers, the mixed state with the byte-identical skip, the
+witness-untouched law, the unreadable-mirror census, and the door end
+to end including the refused-passphrase route).
 
 **26. The Runtime Proof Harness — a measurement, not a promise
 (night-frontier-Z1).** The last gap between the static gates and the
@@ -996,6 +1022,26 @@ never violated) — pre-Z9 data and unknown shapes keep the exact same
 behavior, compat is free, and the marker never blocks recovery (the
 next legit save re-anchors through it, the vault consult still
 guarding).
+Night-frontier-Z11 sharpening — the verdict made visible: the audit's
+user-facing surface, the named next step since Z3, exists.
+`ContinuityBanner.svelte` (mounted in the gauge section beside the
+snapshot) renders `auditLedgerContinuity()` directly: ok (with the
+attested record count), violated (the frozen-witness recovery wording),
+unanchored (with the vault's verdict when the second home can speak —
+agrees, disagrees, or silence), both locked-opaque states, and the
+typed `sealDegraded` note — i18n-complete in all four locales, a pure
+read that never mutates anything, re-auditing on mount and on the
+ledger's refresh token. Two honest design laws: honest silence (a
+ledger with nothing to verify — no records, no live witness, no vault
+evidence, no degraded seal — renders nothing at all, so a fresh device
+never meets a vacuous claim or a false reassurance), and no new
+runtime P-claim (`scripts/proof/run-proof.ts` sits at the 1000-line
+hard cap, and the banner reads the same audit the P10/P11 claims
+already prove live through the real save path — the component battery
+carries the rendering verdict instead). Verification: the
+`ContinuityBanner.test.ts` battery (thirteen tests — every state's
+text and tone, both opaque states, the three honest-silence cases, and
+the mount-time audit call).
 
 **30. The OPFS flush() Vault Tier — a second durable home with a real
 fsync (night-frontier-Z4).** `durability: 'strict'` on IndexedDB
@@ -1210,7 +1256,7 @@ turn a named law into a machine-checked verdict over ALL inputs in
 its stated domain. The include law holds the proofs to the bytes the
 app runs: every harness imports the same source modules through
 relative paths — no copies, no re-implementations, so a law the
-proofs verify is a law the app bundles. Seven theorems ride the tier:
+proofs verify is a law the app bundles. Eight theorems ride the tier:
 the BMI classifier (the four-interval step function over [0, 1000],
 decided by totality plus monotonicity plus one-ulp boundary
 exactness — a monotone step function cannot change category between
@@ -1225,7 +1271,16 @@ laws), the hostile-envelope KDF gate (every integer on each axis plus
 the conjunction lattice — deciding all 8,388,608 triples of
 [1, 262144] x [1, 8] x [1, 4], because separable axis gates cannot
 interact), and the KDF ladder floor (the OWASP floor and caps for
-every tier, the clamp idempotence, the legacy posture). The census
+every tier, the clamp idempotence, the legacy posture), joined since
+night-frontier-Z11 by the ledger chain tamper law (every single-field
+edit, truncation, permutation, replay, foreign insertion, and
+equal-timestamp swap over the bounded adversarial-corpora domain
+(N <= 4) plus the stride-boundary window flips the head exactly when
+the canonical ledger changes and never otherwise — plain and keyed
+modes both quantified, with cold, pristine-primed, and warm cache
+paths each equal to an independent raw-WebCrypto reference: 379
+cases, 2274 identity proofs, 315 flips, 64 no-ops, decided in under a
+second). The census
 records the honest NOs with their reasons: symbolic execution
 (no pinned SMT executor for TypeScript — literal quantification over
 the stated finite domain is the stronger verdict at the same cost),

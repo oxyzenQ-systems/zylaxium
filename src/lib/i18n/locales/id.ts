@@ -347,6 +347,26 @@ const id: TranslationDict = {
 	'snapshot.regression': 'Di atas BMI terbaik Anda tercatat sebesar {n}',
 	'snapshot.empty': 'Hitung BMI Anda untuk melihat cuplikan kesehatan Anda',
 
+	// ── Ledger continuity (night-frontier-Z11) ──
+	'continuity.verified': 'Kontinuitas terverifikasi',
+	'continuity.verified_detail': 'Semua catatan cocok dengan witness tersegel \u2014 {n} terbukti.',
+	'continuity.violated': 'Riwayat berubah di luar aplikasi',
+	'continuity.violated_detail':
+		'Witness integritas membekukan bukti. Pulihkan dengan mengimpor cadangan Anda sendiri atau menghapus ledger.',
+	'continuity.unanchored': 'Witness kontinuitas belum terjangkar',
+	'continuity.unanchored_detail': 'Simpanan sah berikutnya akan menjangkarkan ledger.',
+	'continuity.unanchored_vault_agrees':
+		'Cadangan vault dapat menjamin catatan ini sampai simpanan sah berikutnya menjangkar ulang.',
+	'continuity.unanchored_vault_disagrees':
+		'Cadangan vault tidak cocok dengan riwayat tersimpan \u2014 pulihkan dengan sengaja.',
+	'continuity.seal_degraded': 'Seal witness terakhir gagal \u2014 terdegradasi, bukan senyap.',
+	'continuity.sealed_title': 'Ledger tersegel',
+	'continuity.sealed_detail':
+		'Riwayat tersegel at rest. Buka kunci ledger untuk memverifikasi kontinuitas.',
+	'continuity.locked_title': 'Witness terkunci',
+	'continuity.locked_detail':
+		'Witness berkunci membutuhkan passphrase untuk mengattestasi ledger. Buka kunci untuk memverifikasi.',
+
 	// ── Sparkline ──
 	'sparkline.title': 'Tren Riwayat',
 	'sparkline.stable': 'Stabil',

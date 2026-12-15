@@ -9,6 +9,8 @@
 		typeof import('#lib/components/BodyFatEstimate.svelte').default;
 	type BmiGoalTrackerComponentType = typeof import('#lib/components/BmiGoalTracker.svelte').default;
 
+	import ContinuityBanner from '#lib/components/ContinuityBanner.svelte';
+
 	interface Props {
 		BmiRadialGaugeComponent: BmiRadialGaugeComponentType | null;
 		BmiHealthRiskComponent: BmiHealthRiskComponentType | null;
@@ -78,6 +80,11 @@
 				<div class="skeleton skeleton-line w-80 h-sm"></div>
 			</div>
 		{/if}
+
+		<!-- night-frontier-Z11: the continuity audit made visible - the same
+		     verdict the runtime harness proves, rendered beside the snapshot
+		     it vouches for (silent while there is nothing to verify). -->
+		<ContinuityBanner refreshKey={resultsRunId} />
 
 		{#if BodyFatEstimateComponent}
 			<BodyFatEstimateComponent

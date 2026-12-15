@@ -56,6 +56,17 @@
 			"source": "src/lib/utils/kdf-ladder.ts",
 			"laws": ["resolveKdfOptionsForTier", "KDF_LADDER", "OWASP_FLOOR", "KDF_CAPS"],
 			"theorem": "the OWASP floor and caps hold for every tier in the complete ladder domain; the clamp is idempotent and fixpoint-stable; legacy envelopes still validate"
+		},
+		{
+			"file": "ledger-chain-tamper-for-all.test.ts",
+			"source": "src/lib/utils/ledger-chain.ts",
+			"laws": [
+				"computeChainSync",
+				"canonicalRecordJson",
+				"ledgerGenesisHex",
+				"_checkpointStrideForTesting"
+			],
+			"theorem": "the chain head binds the logical ledger and nothing else: every single-field edit, truncation, permutation, replay, foreign insertion, and equal-timestamp swap over the bounded adversarial-corpora domain (N <= 4 plus the stride-boundary window) flips the head exactly when the canonical ledger changes and never otherwise, in plain and keyed modes alike, with cold, pristine-primed, and warm cache paths all equal to an independent raw-WebCrypto reference - 379 cases, 2274 identity proofs, 315 flips, 64 no-ops"
 		}
 	],
 	"census": [

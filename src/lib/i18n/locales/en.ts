@@ -346,6 +346,27 @@ const en: TranslationDict = {
 	'snapshot.regression': 'Above your best recorded BMI by {n}',
 	'snapshot.empty': 'Calculate your BMI to see your health snapshot',
 
+	// ── Ledger continuity (night-frontier-Z11) ──
+	'continuity.verified': 'Continuity verified',
+	'continuity.verified_detail':
+		'Every record matches the sealed witness \u2014 {n} record(s) attested.',
+	'continuity.violated': 'History changed outside the app',
+	'continuity.violated_detail':
+		'The integrity witness froze the evidence. Recover by importing your own backup or clearing the ledger.',
+	'continuity.unanchored': 'Continuity witness not anchored',
+	'continuity.unanchored_detail': 'The next legitimate save anchors the ledger.',
+	'continuity.unanchored_vault_agrees':
+		'The vault backup vouches for these records until the next save re-anchors.',
+	'continuity.unanchored_vault_disagrees':
+		'The vault backup disagrees with the stored history \u2014 recover deliberately.',
+	'continuity.seal_degraded': 'The last witness seal failed \u2014 degraded, not silent.',
+	'continuity.sealed_title': 'Ledger sealed',
+	'continuity.sealed_detail':
+		'The history is sealed at rest. Unlock the ledger to verify continuity.',
+	'continuity.locked_title': 'Witness locked',
+	'continuity.locked_detail':
+		'The keyed witness needs the passphrase to attest the ledger. Unlock to verify.',
+
 	// ── Sparkline ──
 	'sparkline.title': 'History Trend',
 	'sparkline.stable': 'Stable',

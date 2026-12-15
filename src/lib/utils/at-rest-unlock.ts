@@ -15,6 +15,7 @@
 import { isAtRestHealthKey, isAtRestTagged } from './at-rest-state';
 import { isAtRestUnlocked } from './at-rest';
 import { unlockAtRestSessionIfVerified } from './crypto';
+import { sealAllAtRestValues } from './at-rest-seal-all';
 import { STORAGE_KEYS, storageGetRaw } from './storage';
 
 /**
@@ -40,7 +41,15 @@ export function detectLockedSealedLedger(
  * against the stored verifier before a seat installs, and a proven
  * unlock refreshes the read cache internally, so sealed values return
  * to the app the moment this resolves true.
+ *
+ * Night-frontier-Z11: a proven unlock immediately seals every
+ * plaintext-persisted health value (the seal-all pass) - coverage is
+ * no longer progressive, waiting for each key's next write. The door is
+ * the honest moment: the session can finally seal, and the same door
+ * can re-present the passphrase on the next cold load.
  */
 export async function attemptLedgerUnlock(passphrase: string): Promise<boolean> {
-	return unlockAtRestSessionIfVerified(passphrase);
+	const unlocked = await unlockAtRestSessionIfVerified(passphrase);
+	if (unlocked) await sealAllAtRestValues();
+	return unlocked;
 }

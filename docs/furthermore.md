@@ -297,6 +297,22 @@ attestation key. The audit surfaces the second home's verdict as
 `vaultEvidence` on the unanchored path — the tombstone-escape signature
 is visible, not buried.
 
+**The verdict made visible (night-frontier-Z11).** Every state the audit
+can read was already provable — through the runtime harness (P10/P11)
+and the test batteries — but no production surface ever showed it to
+the user. The continuity banner (`ContinuityBanner.svelte`, mounted in
+the gauge section beside the snapshot) renders `auditLedgerContinuity()`
+directly: `ok` (green, with the attested record count), `violated` (red,
+the frozen-witness recovery wording), `unanchored` (amber, with the
+vault's verdict when the second home can speak — agrees, disagrees, or
+silence), the two locked-opaque states (neutral), and the typed
+`sealDegraded` note. Two honest design laws: honest silence — a ledger
+with nothing to verify (no records, no live witness, no vault evidence,
+no degraded seal) renders nothing at all, so a fresh device never sees a
+false reassurance or a scary vacuous claim; and pure read — the banner
+never mutates anything, it only re-audits on mount and on the ledger's
+refresh token. i18n-complete in all four locales.
+
 Honest limits: for a PLAINTEXT ledger (no passphrase ever presented)
 there is no key, so a party who can rewrite both the history and the
 meta store can re-seal the unkeyed witness — the witness against that
@@ -359,8 +375,19 @@ refuses to overwrite a sealed value (the purge guard), `initStorage`
 treats sealed envelopes as intact rather than corrupted, backups snapshot
 raw so a locked ledger backs up sealed, and restore re-opens it once
 unlocked. Sealing failure falls back to plaintext persistence (data
-preservation beats encryption coverage). Coverage is progressive:
-plaintext values seal on their next write during an unlocked session.
+preservation beats encryption coverage). Since night-frontier-Z11
+coverage is immediate, not progressive: a proven unlock runs the
+seal-all pass (`at-rest-seal-all.ts`) — inside one ledger-lock section,
+every health key whose persisted value is still plaintext rewrites once
+through the ordinary sealed-write path (fresh IV, mirror sequence token,
+guarded IndexedDB enqueue), already-sealed values are skipped
+byte-identical, and the decision reads the localStorage mirror, never
+the cache (after an unlock refresh the cache holds plaintext for sealed
+values too). The witness is untouched by construction — the chain head
+binds the logical records, not their envelope. The dormant
+`enableEncryption()` surface (no UI caller) carries the same door
+contract for the future enable UI; rotation needs no pass because its
+Z9 section already re-seals every captured value.
 
 ### Micro-Tier: Eviction Resistance, Strict Durability, Key Zeroization
 
