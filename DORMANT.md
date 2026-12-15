@@ -39,6 +39,43 @@ This runs the full chain (format:check → the eleven audits → check → lint 
 5. If `audit:deps` fails because new advisories were published against pinned transitive deps during the dormant period, bump the relevant `overrides` in `package.json` (do not weaken crypto deps). If no fixed release exists within the pinned major, add a temporary entry with a reason and an expiry to `scripts/audit-allowlist.json` instead of weakening the gate. Re-run `deno update --compatible --lockfile-only`, then `deno install --frozen` and `./scripts/build.sh check-all`.
 6. If CI fails only because GitHub Actions runners/actions changed, update workflow actions without touching app behavior.
 
+## Platform Watchlist
+
+The standing triggers for out-of-band deepening — each names the platform
+move that would fire it, so a wake-up checks the world before it checks
+the tree. Last verified 2026-12-15 (the full record, with the fair-peer
+measurements taken the same day, lives in
+[docs/ecosystem-depth-hadal-2.md](docs/ecosystem-depth-hadal-2.md)):
+
+- **Storage Buckets API (per-bucket eviction)** — fires if a second
+  engine ships it. Verified: Chromium-only (Chrome/Edge 122+, ~75%
+  global usage; Firefox and Safari unsupported —
+  caniuse.com/wf-storage-buckets, Nov 2026 data). No action while the
+  product stays cross-browser: the IndexedDB + `persist()` path
+  remains the law.
+- **OPFS sync-handle standardization** — fires if the WHATWG File
+  System spec moves sync access handles or the engine matrix shifts.
+  Verified: `FileSystemSyncAccessHandle` is spec'd in the WHATWG File
+  System Living Standard (fs.spec.whatwg.org) and the vault's
+  `flush()` lane already rides it. No action.
+- **WebCrypto key zeroization API** — fires if an engine ships an
+  active destroy/zeroize for CryptoKey (the Z8 WebCrypto fallback
+  physics could then retire its documented GC limitation). Verified:
+  absent from Web Crypto Level 2 (w3.org/TR/webcrypto-2) and from the
+  WICG modern-algorithms proposal (wicg.github.io/webcrypto-modern-algos,
+  updated Oct 2026 — algorithms, not key lifecycle). Keep watching.
+- **Vite / Deno / SvelteKit majors** — fires on a major the tree has
+  not absorbed. Verified: the tree already rides the current majors
+  (Vite 8.3.7 — Vite 8.0 stable shipped 2026-03-12, Rolldown-based;
+  SvelteKit 3.4.1 with Svelte 5.59.2; Deno 2.9.8), so the weekly
+  dependency lane owns the residual patch deltas, not a deepening
+  task. No action.
+- **SLSA / attestation evolution** — fires if the provenance
+  framework's changes affect the D3 Ed25519 lane's format or
+  verification posture. Verified: SLSA v1.1 is the current spec
+  (slsa.dev/spec/v1.1) with no format break for a self-built,
+  in-repo attestation lane. No action.
+
 ## CI During Dormancy
 
 - Scheduled guardians run weekly on Sunday, WIB-morning anchored: dependency maintenance (Sunday 10:00 WIB — the `deno.lock` + AXP1-ZnQ address lane and the Rust engine lockfile lane each ship their own dated pull request), CodeQL (Sunday 10:00 WIB), the security audit (Sunday 10:30 WIB, 30 minutes after maintenance so it audits refreshed lockfiles), and the runtime proof harness (Sunday 11:00 WIB, nineteen fail-closed runtime claims in a pinned browser). The PR Hygiene sweep runs daily (10:30 WIB) closing un-blessed weekly pull requests past their 24-hour window.

@@ -62,6 +62,8 @@ Challenger Deep is a claim about **relative** depth inside a sampled
 niche of dead tutorial repositories. It is the truthful floor of that
 niche — but for question 2 the fair peer set is not BMI calculators at
 all, and outside the niche the metaphor does not transfer automatically.
+That fair peer set — the local-first vault class — is measured in
+[ecosystem-depth-hadal-2.md](ecosystem-depth-hadal-2.md) (2026-12-15).
 
 ## 3. Cross-check: what this repository verified on its own tree
 
