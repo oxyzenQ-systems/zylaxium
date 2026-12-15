@@ -12,7 +12,7 @@ does not re-derive them.
 ## rounded corners for the PWA logo derivatives
 
 The master logo ships 1254x1254 at
-[`assets/bmi-original-logo-2026.png`](bmi-original-logo-2026.png);
+[`assets/zbmi-original-logo-2026.png`](zbmi-original-logo-2026.png);
 the manifest and `src/app.html` render the derivatives at 128-1024. Cut
 the rounded alpha mask once at the master size (68 px corner radius, the
 same recipe as the sibling zelynic notes) and resize afterwards, so every
@@ -22,7 +22,7 @@ committed master is idempotent — `-alpha off` makes CopyOpacity replace
 the alpha channel, so the output bytes come out stable.
 
 ```sh
-magick assets/bmi-original-logo-2026.png \
+magick assets/zbmi-original-logo-2026.png \
         \( -size 1254x1254 xc:none -fill white -draw 'roundrectangle 0,0 1253,1253 68,68' \) \
         -alpha off -compose CopyOpacity -composite /tmp/bmi-stellar-round-1254.png
 
@@ -54,9 +54,9 @@ itself (the emblem's rounded corners composite over the background, so
 the alpha channel stays at 255 everywhere):
 
 ```sh
-bg=$(magick assets/bmi-original-logo-2026.png -format '%[pixel:p{127,2}]' info:)
+bg=$(magick assets/zbmi-original-logo-2026.png -format '%[pixel:p{127,2}]' info:)
 magick -size 512x512 xc:"$bg" \
-        \( assets/bmi-original-logo-2026.png -filter Lanczos -resize 368x368 \) \
+        \( assets/zbmi-original-logo-2026.png -filter Lanczos -resize 368x368 \) \
         -gravity center -composite -strip -depth 8 \
         static/assets/bmi-logo-masters-512-maskable.png
 ```

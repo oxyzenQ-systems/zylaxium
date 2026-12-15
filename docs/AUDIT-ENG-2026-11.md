@@ -102,9 +102,11 @@ sweeps:** zero occurrences.
   shipping payload. Install icons stay pixel-identical because all
   web-facing derivatives (192–1024) are untouched. (Sync note,
   2026-11-17: the master has since relocated to
-  `assets/bmi-original-logo-2026.png` at the repository root per
+  `assets/zbmi-original-logo-2026.png` at the repository root per
   BRANDING 3.1 and assets/signature-assets.md; the service-worker
-  precache still covers `static/` only.)
+  precache still covers `static/` only. The master's file was renamed
+  from `assets/bmi-original-logo-2026.png` on 2026-12-15 with the
+  bytes unchanged — the recorded BLAKE3 digest still matches.)
 - **Measured state:** 1.1 MB immutable client (raw; roughly a third over
   the wire), largest chunk 440 KB (minified app/vendor code — no
   accidental library pulls: zero lucide/i18n string markers in the

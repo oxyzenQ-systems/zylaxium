@@ -9,7 +9,7 @@
 > terms with the owner; nothing between.
 
 <div align="center">
-  <img src="assets/bmi-original-logo-2026.png" alt="zylaxium logo" width="260">
+  <img src="assets/zbmi-original-logo-2026.png" alt="zylaxium logo" width="260">
 
   <h1>zylaxium</h1>
 

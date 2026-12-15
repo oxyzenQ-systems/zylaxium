@@ -32,7 +32,7 @@ b3sum assets/*.png static/assets/*.png static/images/*.webp | sort -k2
 
 | file                                            | bytes   | blake3                                                             |
 | ----------------------------------------------- | ------- | ------------------------------------------------------------------ |
-| assets/bmi-original-logo-2026.png               | 1203437 | `ba271d4e9b84915a1831072d8a0b29b3e79c92020ab2dcde935990b300064517` |
+| assets/zbmi-original-logo-2026.png              | 1203437 | `ba271d4e9b84915a1831072d8a0b29b3e79c92020ab2dcde935990b300064517` |
 | assets/demo-zylaxium-gauge-active.png           | 234260  | `dcf325c0218b60b0c48fe4f2db137c49eea55271540a68cca6b1bb87831840be` |
 | assets/demo-zylaxium-gauge.png                  | 239965  | `3247dc6e9a18f3ff27323b4c41ef57e5eaed2ac4d0da88eee910ac022f581110` |
 | assets/demo-zylaxium-home-page.png              | 231643  | `9980d8a2ba53dcb9e6db79843b9e7ee1f71cab0e2fa1017b9e93e141aa239948` |
@@ -56,7 +56,7 @@ directory: the web-facing PWA derivatives live in `static/assets/` and
 the shipped web images live in `static/images/`, and a substituted icon
 or background ships to every installed client exactly like a
 substituted demo capture would. The master plate itself lives at the
-repository root, `assets/bmi-original-logo-2026.png`, beside its
+repository root, `assets/zbmi-original-logo-2026.png`, beside its
 signature manifest — the same layout and naming pattern the sibling
 zelynic project uses (`zelynic-original-logo-2026.png`) — kept out of
 the deployed client on purpose because the service worker precaches

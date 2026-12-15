@@ -93,13 +93,18 @@ organization; the retired personal host URL redirects there.
 
 ### 3.1. Logo file
 
-The official logo is located at [`assets/bmi-original-logo-2026.png`](assets/bmi-original-logo-2026.png) at the repository root — the same layout and naming pattern the sibling zelynic project uses (`zelynic-original-logo-2026.png`). The web-facing derivatives sized for the PWA (128, 180, 192, 216, 256, 512, 512-maskable, 1024) live in `static/assets/`; the full-resolution master is kept out of the deployed client so it does not enter the service-worker precache. Every brand image, including the master, carries a BLAKE3 digest in `assets/signature.b3sum` enforced by the signature-assets gate.
+The official logo is located at [`assets/zbmi-original-logo-2026.png`](assets/zbmi-original-logo-2026.png) at the repository root — the same layout and naming pattern the sibling zelynic project uses (`zelynic-original-logo-2026.png`). The web-facing derivatives sized for the PWA (128, 180, 192, 216, 256, 512, 512-maskable, 1024) live in `static/assets/`; the full-resolution master is kept out of the deployed client so it does not enter the service-worker precache. Every brand image, including the master, carries a BLAKE3 digest in `assets/signature.b3sum` enforced by the signature-assets gate.
 
-The asset FILE names keep the `bmi-` prefix by design: the master is
-frozen artwork (sections 3.2 and 8), the filename is part of its frozen
-lineage, and the single word `bmi` is not the brand (2.3). The demo
-screenshots carry the `demo-zylaxium-*.png` names adopted with the
-rebrand; the master plate and the PWA derivatives keep their original
+The asset FILE names split by role since the 2026-12-15 rename: the
+master plate carries the estate short name (`zbmi-original-logo-2026.png`
+— the same alignment the sibling zelynic master shows, its bytes proven
+unchanged against the recorded BLAKE3 digest at rename time), while the
+web-facing derivative filenames keep the `bmi-` prefix by design: the
+derivatives are frozen artwork (sections 3.2 and 8), their filenames are
+part of the frozen lineage, and the single word `bmi` is not the brand
+(2.3). The demo screenshots carry the `demo-zylaxium-*.png` names
+adopted with the rebrand; the master plate and the PWA derivatives keep
+their original
 bytes, while the five demo captures are refreshed periodically from
 the running client and their rows in `assets/signature-assets.md`
 move in the same commit as the new bytes.
@@ -175,7 +180,7 @@ The owner's Master Logo & Asset Governance applies to this repository with
 the standard **immutable master · production-peak · LTS**:
 
 - **Immutability.** The selected master at
-  [`assets/bmi-original-logo-2026.png`](assets/bmi-original-logo-2026.png)
+  [`assets/zbmi-original-logo-2026.png`](assets/zbmi-original-logo-2026.png)
   is permanently frozen for the lifetime of the project — no redesign,
   regeneration, replacement, or reinterpretation. Only technically
   necessary asset conversions are permitted, and every exported asset must
