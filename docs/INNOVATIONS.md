@@ -1517,6 +1517,39 @@ commit's subject verbatim and short SHA in the exact autofill shape,
 is idempotent, warns without writing on every path it cannot prove,
 and the bookkeeping subject never reports itself as a bullet.
 
+**41. The Build-Time Git Changelog Window (night-mclaren-720s).** The
+floating changelog used to serve the CHANGELOG.md splice, and the
+splice is written before the release commit exists - so the panel
+shipped one release behind the repository (the owner watched
+"release v80.8.5" live on GitHub while the panel still opened on
+v80.8.4's history: the one-release-late gap, the second time it bit).
+The redesign reads the truth instead: `vite.config.ts`'s
+`changelogLatest()` plugin now shells out to git at build time
+(`for-each-ref` for the tag list, `log prevTag..tag` for each range)
+and `src/lib/utils/git-changelog.ts` folds the material into the
+shipped payload. The design laws: (1) a sliding window of the last
+ten `v*` release tags - the owner's mitigation rule, the panel never
+dumps the whole history - and below the well sits a "see all release
+tags on GitHub" link (the `truncated` flag drives it, the i18n key
+`changelog.all_tags` in all four locales), the one list that can
+never go stale in the bundle; when the repo grows past the window the
+oldest section slides out by itself, no manual intervention. (2) A
+current-version lead section: package.json sits ahead of the newest
+tag (a release just cut, its tag not pushed yet) opens a section of
+the untold HEAD commits under the current version - the exact fix for
+the gap that birthed the redesign. (3) The identity law rides the git
+path too: commit authors and dates never enter the payload, every
+subject walks the same mechanical redaction the ledger parser
+enforces, and a subject a redaction cannot clear (the squash
+trailer that folded `Acked-by: <handle>` into a subject line) drops
+whole - the artifact provenance gate stays green because the bundle
+never carries it. (4) Fail-closed fallback: a checkout with no git
+(the extracted release zip) falls back to the CHANGELOG.md extractor,
+so the panel never renders empty-by-construction. Pinned by
+`git-changelog.test.ts` (sixteen cases: the tag sort with
+pre-releases below their release, the window cap and truncation flag,
+the lead section, the fallback, the leak check).
+
 ## Reading order for a new maintainer
 
 `AI_AGENTS_READ_THIS.md` -> `README.md` -> `docs/furthermore.md` ->

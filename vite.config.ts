@@ -10,6 +10,7 @@ import { execFileSync } from 'child_process';
 import { readFileSync } from 'node:fs';
 import path from 'path';
 import { extractChangelogHistory } from './src/lib/utils/changelog.ts';
+import { buildGitChangelog } from './src/lib/utils/git-changelog.ts';
 
 /**
  * Pins resolution for @noble/hashes/argon2.js whose exports field
@@ -41,16 +42,48 @@ function pinCryptoDeps(): Plugin {
 }
 
 /**
- * Serves the Keep-a-Changelog section for the current app version as a
- * virtual module (night-cafe-6). Every build re-reads CHANGELOG.md, so
- * the bundled section can never go stale and no generated artifact
- * needs syncing; the release ledger's "latest commit" churn stays out
- * of the UI. The section is resolved at build time and shipped offline
- * - the floating window needs no network and fetches nothing.
+ * Serves the floating changelog's payload as a virtual module
+ * (night-cafe-6, rebuilt night-mclaren-720s). The panel used to read
+ * the CHANGELOG.md splice - written before the release commit exists,
+ * so the newest release always showed one release late. It now reads
+ * the git truth at build time: the last ten `v*` tag ranges (the
+ * owner's sliding window), with a current-version lead section while
+ * package.json sits ahead of the newest tag, and the CHANGELOG.md
+ * extractor as the no-git fallback (an extracted release zip). The
+ * subject redaction follows the artifact provenance identity law
+ * (src/lib/utils/git-changelog.ts); authors and dates never enter the
+ * payload. Every build re-runs git, so the served history is the
+ * repository's own record, never a generated artifact that can go
+ * stale.
  */
 function changelogLatest(): Plugin {
 	const VIRTUAL_ID = 'virtual:changelog-latest';
 	const RESOLVED_ID = '\0' + VIRTUAL_ID;
+	/**
+	 * Read git safely at build time. Every command runs with stdio
+	 * guards and a try/catch fail-closed to null - a checkout with no
+	 * git (an extracted zip) falls back to the ledger, a shallow
+	 * checkout with no tags falls back the same way. The commands are
+	 * read-only queries; no fetch, no mutation, no network.
+	 */
+	function gitLines(args: string[]): string[] | null {
+		try {
+			const out = execFileSync('git', args, {
+				encoding: 'utf-8',
+				stdio: ['ignore', 'pipe', 'ignore'],
+				cwd: process.cwd()
+			});
+			return out.split('\n').filter((line) => line.length > 0);
+		} catch {
+			return null;
+		}
+	}
+	/** Subjects (newest first) for one tag range; guards the range
+	 *  start so a shallow cut reports history honestly. */
+	function subjectsFor(tag: string, previousTag: string | null): string[] {
+		const range = previousTag ? `${previousTag}..${tag}` : tag;
+		return gitLines(['log', range, '--format=%s']) ?? [];
+	}
 	return {
 		name: 'changelog-latest',
 		resolveId(id) {
@@ -62,10 +95,14 @@ function changelogLatest(): Plugin {
 				'./package.json'
 			) as { version: string };
 			const markdown = readFileSync(path.resolve(process.cwd(), 'CHANGELOG.md'), 'utf-8');
-			const payload = {
+			const tags = gitLines(['for-each-ref', '--format=%(refname)', 'refs/tags']);
+			const payload = buildGitChangelog({
+				tags: tags ?? [],
+				subjectsFor,
 				version: version.version,
-				history: extractChangelogHistory(markdown)
-			};
+				ledgerMarkdown: markdown,
+				fallbackExtractor: extractChangelogHistory
+			});
 			return `export const changelogLatest = ${JSON.stringify(payload)};`;
 		}
 	};

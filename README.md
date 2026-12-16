@@ -377,7 +377,7 @@ the honest edges live in [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md).
 
 ## Documentation
 
-- [CHANGELOG.md](CHANGELOG.md) — release history v21.0 → v80.6.2, the Released ledger, and the in-progress Unreleased section
+- [CHANGELOG.md](CHANGELOG.md) — release history v21.0 → v80.8.5, the Released ledger, the in-progress Unreleased section, and the build-time git fallback record behind the floating changelog (night-mclaren-720s)
 - [docs/README.md](docs/README.md) — the documentation map
 - [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md) — the AXP1-ZnQ (Architect's eXecution Protocol 1) contract: the repos-for-ci address catalog, the failover resolver and the Sunday refresher
 - [docs/furthermore.md](docs/furthermore.md) — the architectural deep dive: CSS cascade, pager, crypto, PWA, share image (the flagship reference)

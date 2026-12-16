@@ -571,6 +571,7 @@ const zh: TranslationDict = {
 	'about.changelog_btn': '\u7248\u672c\u66f4\u65b0\u5185\u5bb9',
 	'changelog.title': '\u672c\u6b21\u7248\u672c\u7684\u66f4\u65b0\u5185\u5bb9',
 	'changelog.empty': '\u672a\u627e\u5230\u6b64\u7248\u672c\u7684\u66f4\u65b0\u8bb0\u5f55\u3002',
+	'changelog.all_tags': '\u5728 GitHub \u4e0a\u67e5\u770b\u6240\u6709\u53d1\u5e03\u6807\u7b7e',
 	'about.signature': '\u7b7e\u540d',
 	'about.contact': '\u8054\u7cfb\u65b9\u5f0f',
 

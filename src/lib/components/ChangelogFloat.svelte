@@ -20,13 +20,21 @@
 		return _t(key);
 	}
 
-	// Resolved at build time from CHANGELOG.md: every release section
-	// the ledger records, newest first. The panel serves each entry's
-	// commit-title lead only (`entry.title`) - the full wrapped ledger
-	// text stays in the data, never in the UI (the dump law). No
-	// network, works offline.
+	// Resolved at build time (night-mclaren-720s): the git tag
+	// ranges themselves - the last ten `v*` tags newest-first with the
+	// current-version lead section while package.json sits ahead of
+	// the newest tag, the CHANGELOG.md extractor as the no-git
+	// fallback. The panel serves each entry's commit-title lead only
+	// (`entry.title`) - the full wrapped ledger text stays in the
+	// data, never in the UI (the dump law). No network, works offline.
 	const history = changelogLatest.history;
 	const versionTag = `v${changelogLatest.version}`;
+	// The sliding window's honest edge: the repo holds more tags than
+	// the panel reads (the owner's ten-tag mitigation), so the reader
+	// who wants the full record gets the GitHub tags page - the one
+	// list that can never go stale in the bundle.
+	const tagsUrl = 'https://github.com/oxyzenQ-systems/zylaxium/tags';
+	const truncated = changelogLatest.truncated;
 
 	// Scroll-edge fades: the history dissolves into the well near its
 	// rounded ends instead of being cut off hard mid-line. Each fade
@@ -89,20 +97,20 @@
 										{#each group.entries as entry, j (j)}
 											<li class="changelog-entry">
 												<!-- The commit-title law (night-ux-2): the
-                                                                                                                     floating window serves the ledger's
-                                                                                                                     title lead only - one scan-friendly
-                                                                                                                     line per entry, the digest pills
-                                                                                                                     carry the provenance - and never the
-                                                                                                                     full wrapped ledger text (the dump
-                                                                                                                     the panel used to pour out). -->
+	                                                                                                                     floating window serves the ledger's
+	                                                                                                                     title lead only - one scan-friendly
+	                                                                                                                     line per entry, the digest pills
+	                                                                                                                     carry the provenance - and never the
+	                                                                                                                     full wrapped ledger text (the dump
+	                                                                                                                     the panel used to pour out). -->
 												<span class="changelog-entry-text">{entry.title}</span>
 												{#if entry.shas.length > 0}
 													<span class="changelog-entry-shas">
 														<!-- Index key: the ledger may record the
-                                                                                                                     same digest twice in one slot
-                                                                                                                     (a paste artifact that stays
-                                                                                                                     visible - nothing hidden), and
-                                                                                                                     a sha key would crash on it. -->
+	                                                                                                                     same digest twice in one slot
+	                                                                                                                     (a paste artifact that stays
+	                                                                                                                     visible - nothing hidden), and
+	                                                                                                                     a sha key would crash on it. -->
 														{#each entry.shas as sha, k (k)}
 															<span class="changelog-entry-sha">
 																<GitCommitHorizontal size={13} aria-hidden="true" />
@@ -127,6 +135,16 @@
 			</div>
 		{:else}
 			<p class="changelog-empty">{t('changelog.empty')}</p>
+		{/if}
+
+		{#if truncated}
+			<!-- The window's honest edge (night-mclaren-720s): the panel
+				     reads the last ten tags by design, the full tag list lives
+				     where it can never go stale - GitHub. One quiet link under
+				     the history, never a second panel. -->
+			<a class="changelog-tags-link" href={tagsUrl} target="_blank" rel="noopener noreferrer">
+				{t('changelog.all_tags')}
+			</a>
 		{/if}
 
 		<div class="changelog-actions">
@@ -386,6 +404,22 @@
 		color: var(--w-50);
 		text-align: center;
 		margin: 0;
+	}
+	.changelog-tags-link {
+		/* The window's honest edge: one quiet underlined link under the
+	           scrolling history - metadata, never a second panel. It sits
+	           outside the well so it never scrolls away with the history. */
+		align-self: center;
+		font-size: var(--text-sm);
+		color: var(--violet-300-solid);
+		text-decoration: underline;
+		text-underline-offset: 0.2rem;
+		text-decoration-color: var(--violet-300-solid);
+		flex-shrink: 0;
+	}
+	.changelog-tags-link:hover,
+	.changelog-tags-link:focus-visible {
+		text-decoration-color: currentColor;
 	}
 	.changelog-actions {
 		display: flex;

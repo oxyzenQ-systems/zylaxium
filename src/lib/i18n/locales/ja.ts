@@ -609,6 +609,8 @@ const ja: TranslationDict = {
 	'about.changelog_btn': '\u30ea\u30ea\u30fc\u30b9\u5185\u5bb9',
 	'changelog.title': '\u3053\u306e\u30ea\u30ea\u30fc\u30b9\u306e\u5909\u66f4\u70b9',
 	'changelog.empty': '\u5909\u66f4\u8a18\u9332\u306f\u3042\u308a\u307e\u305b\u3093\u3002',
+	'changelog.all_tags':
+		'GitHub \u3067\u3059\u3079\u3066\u306e\u30ea\u30ea\u30fc\u30b9\u30bf\u30b0\u3092\u898b\u308b',
 	'about.signature': '\u7f72\u540d',
 	'about.contact': '\u9023\u7d61\u5148',
 

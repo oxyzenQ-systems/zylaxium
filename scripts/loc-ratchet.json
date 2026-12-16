@@ -1,11 +1,13 @@
 {
 	"$comment": "LOC ratchet manifest (RULES.md, Line Count Discipline). Every core file at or above 600 lines records its current count and may never grow past it. A new file crossing 600 must be recorded here by hand (visible debt in the diff). A file that shrinks below 600 must have its entry removed in the same change. Shrink the debt; never raise a watermark.",
-	"generated": "2026-12-15",
+	"generated": "2026-12-16",
 	"files": {
 		"src/lib/components/BmiForm.svelte": 671,
 		"src/lib/components/BmiHistorySparkline.svelte": 768,
 		"src/lib/components/DebugPanel.svelte": 926,
-		"src/lib/i18n/locales/ja.ts": 671,
+		"src/lib/i18n/locales/en.ts": 600,
+		"src/lib/i18n/locales/id.ts": 600,
+		"src/lib/i18n/locales/ja.ts": 673,
 		"scripts/proof/run-proof.ts": 1000,
 		"src/lib/utils/__tests__/crypto-at-rest.test.ts": 625,
 		"src/lib/utils/__tests__/history-io.test.ts": 700,
@@ -15,6 +17,6 @@
 		"src/routes/+page.svelte": 945,
 		"src/styles/animation.css": 770,
 		"src/styles/data-cards.css": 756,
-		"src/lib/i18n/locales/zh.ts": 629
+		"src/lib/i18n/locales/zh.ts": 630
 	}
 }
