@@ -45,7 +45,7 @@ name: zylaxium Guard - Lane Janitor
 # expiry override input makes the same click the instant expiry
 # lever, a forensic close of every aged lane pull request.
 
-"on":
+'on':
   schedule:
     - cron: '30 3 * * *'
   workflow_dispatch:
