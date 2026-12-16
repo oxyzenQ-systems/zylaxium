@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.9.0
 v80.9.0-rc.1
 v80.8.5
 v80.8.4
@@ -48,10 +49,39 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.9.0]
+
+### Changed
+
+- **** _(gpg: Signature made Wed 16 Dec 2026 11:17:03 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **test infra deps bot** _(da812f4)_
+- **Internal research: night-cla-dco fix live temp cleanup trap** _(fc1b8a0)_
+- **** _(gpg: Signature made Wed 16 Dec 2026 10:51:55 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **test infra deps bot** _(7fb736d)_
+- **Internal research: night-master-hardening-1 - the legal foundation hardened to the zelynic reference** _(5c596ee)_
+- **Internal research: night-depth-cleanup-Z-2 - end-to-end docs depth clean, source code is the truth** _(2326c73)_
+- **Internal research: night-master-infra-1 - prettier format sync for the janitor lane and docs** _(2dc71fb)_
+- **Internal research: night-master-infra-1 - maintenance bot infra ported to the zejtron reference architecture** _(507b7b4)_
+- **Internal research: night-changelog-mirror** _(aee69b4)_
+- **** _(gpg: Signature made Wed 16 Dec 2026 01:57:17 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+
+### Chore
+
+- **maintenance deps weekly** _(c567ba5)_
+- **maintenance deps weekly** _(c5333aa)_
+- **maintenance deps weekly** _(81473c3)_
+
 ## [80.9.0-rc.1]
 
 ### Changed
 
+- **release v80.9.0-rc.1** _(a57cc97)_
 - **Internal research: night-mclaren-720s the changelog plugin deepens its own clone when the build container carries no tags** _(b18a296)_
 - **Internal research: night-mclaren-720s remove the two dead declarations CodeQL flagged** _(23b0abf)_
 - **Internal research: night-mclaren-720s the floating changelog reads git tag ranges at build time** _(1e05ac2)_
@@ -1415,9 +1445,3 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
-
-### Chore
-
-- **night-master-infra-1** — the maintenance bot infra ported to the zejtron reference architecture. The ship arms server-side auto-merge (REBASE) on every weekly lane pull request: the 2026-12-16 lane proved live that the old witness's single-poll direct merge races the duplicated check-run reports on one head (the dispatch run and the pull_request run share the check name) and lands BLOCKED while GitHub's own evaluation is still pending, stranding the lane. The post-ship witness becomes the shared `scripts/ci/lane-watchdog.sh` engine (dedup-safe verdict over every check run of the required name, a three-green-poll direct-merge fallback, the branch delete on the observed merge, and a parked lane that fails visibly). The daily `zylaxium Guard - Lane Janitor` workflow (`.github/workflows/lane-janitor.yml`, 03:30 UTC) runs `scripts/ci/lane-expiry.sh` (the 24-hour expiry law, now a TTL in seconds with the draft parking brake) plus `scripts/ci/lane-janitor.sh` (the branch sweep owning every lane branch no open pull request claims - the merged-lane linger fix, GitHub's auto-delete setting never fires for a job-token merge); the weekly maintenance queue reset rides the same two scripts as the second seat. The retired `pr-hygiene` engine and workflow are removed, the family battery moved to `scripts/tests/lane-expiry-family-test.sh`, and it is wired into `gate-keepers.sh` section [17].
-- **night-depth-cleanup-Z-2** — the end-to-end docs depth clean (source code = truth, one engine named once): the CI Time Budget law in `RULES.md` now states the two-seat design the tree actually runs (the compute seats inside ten minutes; the three waiter seats - `ci.yml` full-chain 15, the two maintenance watchdog jobs 20, the `pr-ship` merge seat 45 - with the watched windows they buy), innovation 22 carries the same shape instead of the stale flat law, DORMANT.md names the Lane Janitor and the armed auto-merge ship law, the root README's layout and workflow enumeration match the tree (`scripts/ci/`, `scripts/tests/`, `pr-ship`, `lane-janitor`) and the changelog range reads v21.0 → v80.9.0-rc.1, the furthermore workflow table carries the lane janitor row and the watchdog, innovation 21's maintenance paragraph describes the lane pull request wall (deps + addresses + engine lock, no direct push), and the maintenance ship step's stale witness comment reads the armed auto-merge law. Frozen audit records and the changelog's Released ledger stay as written - the disclaimer and the dated addenda own their history.
-- **night-master-hardening-1** — the legal foundation hardened to the zelynic reference (the zelynic estate's own hardening revision, ported). `CLA.md` lands (the relicensing grant that backs the commercial offer, DCO-style acceptance, owner/bot/cla-exempt exemptions) with its enforcement: `scripts/ci/cla-dco-gate.sh` (the verdict engine, proven rootless by an 11-case self-test matrix) rides the new `zylaxium Guard - CLA/DCO Gate` workflow on every pull request, so a contribution can never merge without accepting the CLA - the chain-of-title hole is closed. `TRADEMARK.md` becomes versioned policy 1.0 (2026-12-16): the commercial/trademark separation, the two-door fork contract (contribution forks keep the Marks unchanged and are mechanically checkable via the asset evidence set; non-contribution forks need owner discussion, a different name and branding), the AI-assisted logo provenance, the not-for-sale line, and real enforcement teeth (DMCA takedowns, legal action). `NOTICE` gains its versioned revision line. `COMMERCIAL_LICENSE.md` gains the who-needs/who-does-not doors, the unauthorized-use statement, the self-declaration good-faith law, and the 48-hour verification process, keeping zylaxium's own grant tables, terms, warranty, and AGPL relationship. The brand surface evidence lock becomes three-lane: BLAKE3 + SHA-512 + SHAKE256-64B sidecars over the identical 18-path signed set, enforced by the upgraded `check-signature-assets.sh` (set contract + magic-byte sweep). `SECURITY.md` gains the private-reporting routes, the 90-day coordinated disclosure law, and the good-faith immunity. `AI_AGENTS_READ_THIS.md` states the two seats and the direct licensing contact. `CONTRIBUTING.md` carries the CLA section and the Signed-off-by commit law.
