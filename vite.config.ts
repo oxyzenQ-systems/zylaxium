@@ -47,9 +47,13 @@ function pinCryptoDeps(): Plugin {
  * the CHANGELOG.md splice - written before the release commit exists,
  * so the newest release always showed one release late. It now reads
  * the git truth at build time: the last ten `v*` tag ranges (the
- * owner's sliding window), with a current-version lead section while
- * package.json sits ahead of the newest tag, and the CHANGELOG.md
- * extractor as the no-git fallback (an extracted release zip). The
+ * owner's sliding window, the oldest shown section bounded by the
+ * next tag in the full list - never the beginning of history), with
+ * a current-version lead section while package.json sits ahead of
+ * the newest tag (read to HEAD, never to the root), and the
+ * CHANGELOG.md extractor as the fail-closed fallback: a checkout
+ * with no git, or one where any range cannot resolve, serves the
+ * ledger - never a half-read window. The
  * subject redaction follows the artifact provenance identity law
  * (src/lib/utils/git-changelog.ts); authors and dates never enter the
  * payload. Every build re-runs git, so the served history is the
@@ -104,11 +108,14 @@ function changelogLatest(): Plugin {
 			gitLines(['fetch', '--unshallow', '--quiet', '--no-recurse-submodules']);
 		}
 	}
-	/** Subjects (newest first) for one tag range; guards the range
-	 *  start so a shallow cut reports history honestly. */
-	function subjectsFor(tag: string, previousTag: string | null): string[] {
-		const range = previousTag ? `${previousTag}..${tag}` : tag;
-		return gitLines(['log', range, '--format=%s']) ?? [];
+	/** Subjects (newest first) for one range string: `lower..tag`
+	 *  walks a release window, `tag..HEAD` walks the current lead, a
+	 *  bare tag is the oldest window of a small repo. A null return
+	 *  passes through untouched - the module's fail-closed law sinks
+	 *  the whole payload to the ledger rather than serving a half-read
+	 *  window. */
+	function subjectsFor(range: string): string[] | null {
+		return gitLines(['log', range, '--format=%s']);
 	}
 	return {
 		name: 'changelog-latest',

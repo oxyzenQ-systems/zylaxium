@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	buildGitChangelog,
+	headSubjectsFor,
 	redactSubject,
 	sortTags,
 	TAG_WINDOW,
@@ -17,6 +18,13 @@ describe('redactSubject', () => {
 		expect(redactSubject('add sign logo asset')).toBe('add sign logo asset');
 	});
 
+	it('ships the release ritual line (the GitHub mirror law)', () => {
+		// The release commit is the first subject of its range and the
+		// repository's own record: the panel mirrors the GitHub commit
+		// list, it does not editorialize the line away.
+		expect(redactSubject('release v80.9.0-rc.1')).toBe('release v80.9.0-rc.1');
+	});
+
 	it('redacts the builder identity mechanically', () => {
 		expect(redactSubject('Internal research: night-1 by rezky_nightky (oxyzenQ)')).toBe(
 			'Internal research: night-1 by the builder'
@@ -27,10 +35,6 @@ describe('redactSubject', () => {
 		// Fail-closed: the surviving needle means the bundle never
 		// carries the subject (the artifact provenance law).
 		expect(redactSubject('signed off as oxyzenQ) in prose')).toBeNull();
-	});
-
-	it('drops the release ritual line under its own release', () => {
-		expect(redactSubject('release v80.8.5 long-horizon stars.')).toBeNull();
 	});
 
 	it('drops an empty subject', () => {
@@ -67,8 +71,23 @@ describe('versionOfTag', () => {
 	});
 });
 
+describe('headSubjectsFor', () => {
+	it('reads the lead through newest tag..HEAD, never to the root', () => {
+		// The lead answers "what is new since the newest release": its
+		// range must end at HEAD. A bare-tag read would fold the whole
+		// repository history into the current-version section.
+		const seen: string[] = [];
+		const subjects = headSubjectsFor('v80.8.5', (range: string): string[] | null => {
+			seen.push(range);
+			return ['Internal research: night-next-1 docs sweep'];
+		});
+		expect(seen).toEqual(['v80.8.5..HEAD']);
+		expect(subjects).toEqual(['Internal research: night-next-1 docs sweep']);
+	});
+});
+
 describe('windowToSection', () => {
-	it('folds subjects into one group and nulls an all-ritual window', () => {
+	it('folds subjects into one group and nulls an all-dropped window', () => {
 		const section = windowToSection({
 			tag: 'v80.8.5',
 			version: '80.8.5',
@@ -76,34 +95,45 @@ describe('windowToSection', () => {
 			subjects: ['release v80.8.5 long-horizon stars.', 'add sign logo asset']
 		});
 		expect(section?.groups).toHaveLength(1);
-		expect(section?.groups[0].entries.map((e) => e.title)).toEqual(['add sign logo asset']);
-		// A window that dissolves into the ritual line alone is no
-		// section: no version heading over a blank body.
+		// The release line ships first - the range's own newest commit.
+		expect(section?.groups[0].entries.map((e) => e.title)).toEqual([
+			'release v80.8.5 long-horizon stars.',
+			'add sign logo asset'
+		]);
+		// A window whose every subject drops (identity only, since the
+		// release line ships) is no section: no version heading over a
+		// blank body.
 		expect(
 			windowToSection({
 				tag: 'v80.8.5',
 				version: '80.8.5',
 				previousTag: 'v80.8.4',
-				subjects: ['release v80.8.5 long-horizon stars.']
+				subjects: ['signed off as oxyzenQ) in prose']
 			})
 		).toBeNull();
 	});
 });
 
 describe('buildGitChangelog', () => {
-	// A miniature repo shaped like the owner's defect: v80.8.4 is the
-	// newest tag while package.json already says 80.8.5.
+	// A miniature repo shaped like the owner's defect: v80.8.5 is the
+	// newest tag while package.json rides beside it. Every range the
+	// module may read is keyed by its range string; an unkeyed range
+	// is a fixture bug and fails closed (null) - the same law the
+	// real fetcher obeys.
 	const fixtures = () => {
+		const requested: string[] = [];
 		const ranges: Record<string, string[]> = {
 			// Commits between v80.8.4 and v80.8.5 - the exact range the
-			// floating window used to miss (the one-release-late gap).
+			// floating window used to miss (the one-release-late gap),
+			// opening with the release ritual line.
 			'v80.8.4..v80.8.5': [
 				'release v80.8.5 long-horizon stars.',
 				'Internal research: night-signature-1 lane documented',
 				'add sign logo asset'
 			],
-			// HEAD is already two commits past the newest tag.
-			'v80.8.5': ['Internal research: night-next-1 docs sweep', 'bump assets'],
+			// HEAD is already two commits past the newest tag: the
+			// current lead reads newest tag..HEAD, never to the root.
+			'v80.8.5..HEAD': ['Internal research: night-next-1 docs sweep', 'bump assets'],
 			'v80.8.3..v80.8.4': [
 				'release v80.8.4 long-horizon stars.',
 				'Internal research: night-cve-140097 patch Vite dev server exposure',
@@ -111,6 +141,8 @@ describe('buildGitChangelog', () => {
 			],
 			'v80.8.0..v80.8.3': ['release v80.8.3', 'docs: fix link'],
 			'v80.7.9..v80.8.0': ['release v80.8.0', 'feat: the well'],
+			// The oldest window of a small repo: no lower tag exists,
+			// the range is the bare tag itself.
 			'v80.7.9': []
 		};
 		return {
@@ -121,33 +153,39 @@ describe('buildGitChangelog', () => {
 				'refs/tags/v80.8.0',
 				'refs/tags/v80.7.9'
 			],
-			subjectsFor: (tag: string, previousTag: string | null) =>
-				ranges[previousTag ? `${previousTag}..${tag}` : tag] ?? [],
+			subjectsFor: (range: string): string[] | null => {
+				requested.push(range);
+				return ranges[range] ?? null;
+			},
+			requested,
 			version: '80.8.5',
 			ledgerMarkdown: '# Changelog\n',
 			fallbackExtractor: extractChangelogHistory
 		};
 	};
 
-	it('shows the newest tagged release complete, fixing the one-release-late gap', () => {
-		const payload = buildGitChangelog(fixtures());
-		// package.json equals the newest tag: no lead section, and the
-		// v80.8.5 section carries every non-ritual commit in range.
+	it('shows the newest tagged release complete, release line first', () => {
+		const input = fixtures();
+		const payload = buildGitChangelog(input);
+		// package.json equals the newest tag: no lead section.
+		expect(input.requested).not.toContain('v80.8.5..HEAD');
 		const versions = payload.history.map((s) => s.version);
 		expect(versions).toEqual(['80.8.5', '80.8.4', '80.8.3', '80.8.0']);
 		const v8085 = payload.history[0];
 		expect(v8085.groups[0].entries.map((e) => e.title)).toEqual([
+			'release v80.8.5 long-horizon stars.',
 			'Internal research: night-signature-1 lane documented',
 			'add sign logo asset'
 		]);
 	});
 
-	it('opens a current lead section when package.json sits ahead of the newest tag', () => {
+	it('opens a current lead section bounded by HEAD when package.json sits ahead', () => {
 		const input = fixtures();
 		input.version = '80.8.6';
 		const payload = buildGitChangelog(input);
 		// The just-cut release the tag list cannot know yet: the lead
 		// section is the HEAD commits since v80.8.5 under v80.8.6.
+		expect(input.requested).toContain('v80.8.5..HEAD');
 		expect(payload.history[0].version).toBe('80.8.6');
 		expect(payload.history[0].groups[0].entries.map((e) => e.title)).toEqual([
 			'Internal research: night-next-1 docs sweep',
@@ -162,28 +200,72 @@ describe('buildGitChangelog', () => {
 		]);
 	});
 
-	it('caps the window at TAG_WINDOW tags and flags the truncation', () => {
+	it('caps the window at TAG_WINDOW and bounds the oldest shown window by the 11th tag', () => {
 		// Eleven tags: the window reads ten, the eleventh stays behind
-		// the link.
+		// the link - and bounds the oldest shown window, so truncation
+		// can never fold the rest of history into its last section.
 		const tags: string[] = [];
 		for (let i = 1; i <= 11; i++) {
 			tags.push(`v80.${i}.0`);
 		}
+		const requested: string[] = [];
 		const payload = buildGitChangelog({
 			tags,
-			subjectsFor: () => ['feat: entry'],
-			version: 'v80.11.0'.replace(/^v/, ''),
+			subjectsFor: (range: string): string[] | null => {
+				requested.push(range);
+				return ['feat: entry'];
+			},
+			version: '80.11.0',
 			ledgerMarkdown: '',
 			fallbackExtractor: () => []
 		});
 		expect(payload.shown).toBe(TAG_WINDOW);
 		expect(payload.truncated).toBe(true);
 		expect(payload.history).toHaveLength(TAG_WINDOW);
+		// The newest window reads from the second tag as before.
+		expect(requested).toContain('v80.10.0..v80.11.0');
+		// The boundary law: the oldest shown window (v80.2.0) reads
+		// down to the 11th tag (v80.1.0), never to the root.
+		expect(requested).toContain('v80.1.0..v80.2.0');
+		expect(requested).not.toContain('v80.2.0');
+	});
+
+	it('reads the oldest window of a small repo as the bare tag itself', () => {
+		const input = fixtures();
+		buildGitChangelog(input);
+		// Five tags, all inside the window: the oldest (v80.7.9) has
+		// no lower tag, so its range is the bare tag - the range
+		// honestly ends at the beginning of history there.
+		expect(input.requested).toContain('v80.7.9');
 	});
 
 	it('does not flag truncation when every tag fits the window', () => {
 		const payload = buildGitChangelog(fixtures());
 		expect(payload.truncated).toBe(false);
+		expect(payload.shown).toBe(5);
+	});
+
+	it('fails closed to the ledger when any range cannot resolve', () => {
+		const ledger = [
+			'## [80.8.5]',
+			'',
+			'### Changed',
+			'- **add sign logo asset** _(6423d02)_',
+			''
+		].join('\n');
+		const input = fixtures();
+		input.ledgerMarkdown = ledger;
+		// One unresolvable range (the exact defect a corrupted clone
+		// produces: a missing object fails the revision walk) sinks the
+		// whole git path - the payload ships the ledger whole, never a
+		// partial window.
+		input.subjectsFor = (range: string): string[] | null =>
+			range === 'v80.8.4..v80.8.5' ? null : ['feat: entry'];
+		const payload = buildGitChangelog(input);
+		expect(payload.shown).toBe(0);
+		expect(payload.truncated).toBe(false);
+		expect(payload.history[0].version).toBe('80.8.5');
+		expect(payload.history[0].groups[0].entries[0].title).toBe('add sign logo asset');
 	});
 
 	it('falls back to the CHANGELOG.md record when the checkout has no tags', () => {

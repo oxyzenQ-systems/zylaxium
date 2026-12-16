@@ -12,14 +12,18 @@
  *
  *  - a sliding window of the last N reachable `v*` tags, each
  *    section holding the commits between the previous reachable tag
- *    and the tag itself;
+ *    and the tag itself - the oldest shown window is bounded by the
+ *    next tag in the full list (the 11th when the window caps), never
+ *    by the beginning of history;
  *  - a leading "current" section when package.json's version sits
- *    AHEAD of the newest tag (commits since that tag, still untold) -
- *    the honest place where a just-cut release shows before its tag
- *    exists;
+ *    AHEAD of the newest tag (commits since that tag, read to HEAD,
+ *    never to the root) - the honest place where a just-cut release
+ *    shows before its tag exists;
  *  - a fail-closed fallback to the CHANGELOG.md extractor when the
- *    checkout carries no git at all (a downloaded zip), so the panel
- *    never renders empty-by-construction.
+ *    checkout carries no git at all (a downloaded zip), or when any
+ *    range git cannot resolve sinks the whole path: a half-read
+ *    window would be a lie about history, so the panel never serves
+ *    one.
  *
  * Authors and dates never enter the payload: the artifact provenance
  * gate (scripts/gates/check-artifact-provenance.ts) bans plaintext
@@ -64,16 +68,6 @@ export const TAG_WINDOW = 10;
 
 const TAG_RE = /^v\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?$/;
 
-/** The subjects the panel never serves even inside git history. */
-const SKIP_SUBJECTS = [
-	// The release ritual commit is provenance noise under its own
-	// version heading: a "release v80.8.5" line inside the v80.8.5
-	// section tells the reader nothing the heading has not already
-	// said - and it is the FIRST subject of every range, so without
-	// this law the panel opens every section with its own echo.
-	/^release v\d+\.\d+\.\d+/i
-];
-
 /**
  * The ship-path identity law (changelog.ts's, kept in step by hand):
  * the needles match scripts/gates/check-artifact-provenance.ts
@@ -104,14 +98,17 @@ const IDENTITY_REDACTIONS: [RegExp, string][] = [
 
 /**
  * Redact one raw git subject for shipping. Returns null when the
- * subject carries identity a redaction cannot clear (fail-closed),
- * when it is ritual noise (a release line under its own release),
+ * subject carries identity a redaction cannot clear (fail-closed)
  * or when it is empty after trimming. The caller drops whole.
+ *
+ * The release ritual line deliberately SHIPS: `release v80.8.5` is
+ * the first subject of its range and the repository's own record -
+ * the panel mirrors the GitHub commit list, it does not
+ * editorialize the line away.
  */
 export function redactSubject(raw: string): string | null {
 	const subject = raw.trim();
 	if (!subject) return null;
-	if (SKIP_SUBJECTS.some((re) => re.test(subject))) return null;
 	const redacted = IDENTITY_REDACTIONS.reduce(
 		(carry, [pattern, replacement]) => carry.replace(pattern, replacement),
 		subject
@@ -177,11 +174,25 @@ export function versionOfTag(tag: string): string {
 }
 
 /**
+ * The current lead's read direction: commits since the newest tag,
+ * bounded by HEAD - never by the beginning of history. The lead
+ * answers "what is new since the newest release", so its range must
+ * end at the working tree's HEAD; a bare-tag read would dump the
+ * repository's whole history into the current-version section.
+ */
+export function headSubjectsFor(
+	newestTag: string,
+	subjectsFor: (range: string) => string[] | null
+): string[] | null {
+	return subjectsFor(`${newestTag}..HEAD`);
+}
+
+/**
  * Fold one window's subjects into the shipped section: every subject
  * walks the redaction law, and a window whose every subject drops
- * (ritual or identity) is no section - the same honest-empty law the
- * CHANGELOG.md extractor follows (a version heading over a blank
- * body never ships).
+ * (identity only - the release line ships) is no section - the same
+ * honest-empty law the CHANGELOG.md extractor follows (a version
+ * heading over a blank body never ships).
  */
 export function windowToSection(window: TagWindow): ChangelogSection | null {
 	const entries: ChangelogEntry[] = [];
@@ -204,17 +215,28 @@ export function windowToSection(window: TagWindow): ChangelogSection | null {
  * fallback for a checkout with no git (an extracted release zip).
  *
  * The sliding window: the last TAG_WINDOW tags newest-first, each
- * window spanning previous-tag..tag. `version` ahead of the newest
- * tag opens a current lead section (subjects since that tag) - the
- * gap that birthed this module. A version already tagged (or one
- * that only exists in the ledger) never duplicates a tagged window.
+ * window spanning previous-tag..tag - the previous tag comes from
+ * the FULL tag list, so a capped window's oldest section is bounded
+ * by the next tag (the 11th), never by the beginning of history.
+ * `version` ahead of the newest tag opens a current lead section
+ * (subjects from that tag to HEAD) - the gap that birthed this
+ * module. A version already tagged (or one that only exists in the
+ * ledger) never duplicates a tagged window.
+ *
+ * Fail-closed: a fetcher null means git could not resolve a range at
+ * all, and one unresolvable range sinks the WHOLE git path to the
+ * ledger fallback - a window some of whose sections cannot be read
+ * must never ship half-read.
  */
 export function buildGitChangelog(input: {
 	/** Every tag ref the repo holds (`refs/tags/v80.8.5` or `v80.8.5`). */
 	tags: string[];
-	/** Subjects (newest first) for the range `previousTag..tag`; a
-	 *  null previousTag reads from the beginning of history. */
-	subjectsFor: (tag: string, previousTag: string | null) => string[];
+	/** Subjects (newest first) for one range string: `lower..tag`
+	 *  walks a release window, `tag..HEAD` walks the current lead,
+	 *  a bare tag is the oldest window of a small repo. A null return
+	 *  means the range could not be resolved - the caller fails
+	 *  closed, it never substitutes an empty read. */
+	subjectsFor: (range: string) => string[] | null;
 	/** The current package.json version, no `v`. */
 	version: string;
 	/** The CHANGELOG.md text for the no-git fallback. */
@@ -223,43 +245,59 @@ export function buildGitChangelog(input: {
 	 *  module stays pure and unit-testable without node:fs). */
 	fallbackExtractor: (markdown: string) => ChangelogSection[];
 }): GitChangelog {
+	/** The fail-closed sink: no git truth, or one unresolvable range,
+	 *  ships the ledger whole (shown 0, honest ledger record) - never
+	 *  a partial window. */
+	const ledger = (): GitChangelog => ({
+		version: input.version,
+		history: input.fallbackExtractor(input.ledgerMarkdown),
+		shown: 0,
+		truncated: false
+	});
 	const tags = sortTags(input.tags);
 	if (tags.length === 0) {
 		// No git truth at all (an extracted zip): the ledger the repo
 		// ships is the fallback, honestly flagged as the full record.
-		return {
-			version: input.version,
-			history: input.fallbackExtractor(input.ledgerMarkdown),
-			shown: 0,
-			truncated: false
-		};
+		return ledger();
 	}
 	const history: ChangelogSection[] = [];
 	// The current-version lead: package.json sits ahead of the newest
 	// tag (the just-cut release whose tag does not exist yet, or the
-	// commits already landing for the next one). Both cases show the
-	// untold commits under the current version heading - the fix for
-	// the one-release-late gap.
+	// commits already landing for the next one). The lead reads
+	// newest tag..HEAD - "what is new since the newest release" -
+	// never the bare tag, which would fold the whole history into the
+	// current-version heading.
 	const newest = tags[0];
 	const currentLead = versionOfTag(newest) !== input.version;
 	if (currentLead) {
+		const subjects = headSubjectsFor(newest, input.subjectsFor);
+		if (subjects === null) return ledger();
 		const section = windowToSection({
 			tag: `v${input.version}`,
 			version: input.version,
 			previousTag: newest,
-			subjects: input.subjectsFor(newest, null)
+			subjects
 		});
 		if (section) history.push(section);
 	}
 	const window = tags.slice(0, TAG_WINDOW);
 	for (let i = 0; i < window.length; i++) {
 		const tag = window[i];
-		const previousTag = i + 1 < window.length ? window[i + 1] : null;
+		// The boundary law: the lower bound comes from the FULL tag
+		// list, not the window slice - the oldest shown window of a
+		// capped repo reads down to the 11th tag, so truncation can
+		// never fold every older commit into its last section. Only a
+		// repo with no tag below its oldest window (a small repo)
+		// reads the bare tag, and there the range honestly ends at
+		// the beginning of history.
+		const lower = i + 1 < tags.length ? tags[i + 1] : null;
+		const subjects = input.subjectsFor(lower ? `${lower}..${tag}` : tag);
+		if (subjects === null) return ledger();
 		const section = windowToSection({
 			tag,
 			version: versionOfTag(tag),
-			previousTag,
-			subjects: input.subjectsFor(tag, previousTag)
+			previousTag: lower,
+			subjects
 		});
 		if (section) history.push(section);
 	}
