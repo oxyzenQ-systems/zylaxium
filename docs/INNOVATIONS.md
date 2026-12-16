@@ -1545,7 +1545,19 @@ trailer that folded `Acked-by: <handle>` into a subject line) drops
 whole - the artifact provenance gate stays green because the bundle
 never carries it. (4) Fail-closed fallback: a checkout with no git
 (the extracted release zip) falls back to the CHANGELOG.md extractor,
-so the panel never renders empty-by-construction. Pinned by
+so the panel never renders empty-by-construction. (5) The
+self-deepening law (the fix-up after the first ship went live
+unchanged): CI and Vercel build containers clone shallow and without
+tags, so the first implementation found zero tags and silently
+served the ledger fallback - the live panel showed no change at
+all. Before resolving, a clone with no tags now deepens itself:
+`git fetch --tags`, then an unshallow pass when the cut is shallow
+(the tag ranges cannot walk a depth-1 history). Both fetches are
+guarded and best-effort - a locked-down runner or an offline build
+keeps the ledger fallback, and a local clone that already holds its
+tags never pays the fetch. Verified in a simulated Vercel container
+(depth-1, zero tags): the plugin deepens, and the payload serves the
+ten-tag window with the truncation flag live. Pinned by
 `git-changelog.test.ts` (sixteen cases: the tag sort with
 pre-releases below their release, the window cap and truncation flag,
 the lead section, the fallback, the leak check).

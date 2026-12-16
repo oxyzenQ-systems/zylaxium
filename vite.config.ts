@@ -55,6 +55,16 @@ function pinCryptoDeps(): Plugin {
  * payload. Every build re-runs git, so the served history is the
  * repository's own record, never a generated artifact that can go
  * stale.
+ *
+ * The self-deepening law (night-mclaren-720s fix-up): CI and Vercel
+ * build containers clone shallow and WITHOUT tags, so a naive read
+ * finds zero tags and the plugin silently serves the ledger fallback
+ * - the "no change on the live site" failure. Before resolving, a
+ * clone with no tags deepens itself: `git fetch --tags --quiet` (and
+ * an unshallow pass when the repo is a shallow cut, so the tag ranges
+ * can actually resolve). Every fetch is guarded and best-effort: a
+ * locked-down runner or an offline build falls back to the ledger
+ * exactly as before - the panel never renders empty-by-construction.
  */
 function changelogLatest(): Plugin {
 	const VIRTUAL_ID = 'virtual:changelog-latest';
@@ -63,8 +73,9 @@ function changelogLatest(): Plugin {
 	 * Read git safely at build time. Every command runs with stdio
 	 * guards and a try/catch fail-closed to null - a checkout with no
 	 * git (an extracted zip) falls back to the ledger, a shallow
-	 * checkout with no tags falls back the same way. The commands are
-	 * read-only queries; no fetch, no mutation, no network.
+	 * checkout that cannot deepen falls back the same way. Range
+	 * queries are read-only; the one mutation is the guarded
+	 * self-deepening fetch below.
 	 */
 	function gitLines(args: string[]): string[] | null {
 		try {
@@ -76,6 +87,21 @@ function changelogLatest(): Plugin {
 			return out.split('\n').filter((line) => line.length > 0);
 		} catch {
 			return null;
+		}
+	}
+	/** The no-tags self-deepening: fetch the tag refs (and the history
+	 *  they point at) from the clone's own origin. CI tokens and
+	 *  Vercel's checkout carry auth in the remote URL; a runner that
+	 *  refuses stays on the ledger fallback. A repo that already holds
+	 *  tags (the local dev clone) never pays the fetch. */
+	function deepenIfTagless(): void {
+		const existing = gitLines(['for-each-ref', '--format=%(refname)', 'refs/tags']);
+		if (existing && existing.length > 0) return;
+		gitLines(['fetch', '--tags', '--quiet', '--no-recurse-submodules']);
+		// A shallow cut cannot walk `prevTag..tag` even with the refs in
+		// place - deepen once so the ranges resolve.
+		if (gitLines(['rev-parse', '--is-shallow-repository'])?.[0] === 'true') {
+			gitLines(['fetch', '--unshallow', '--quiet', '--no-recurse-submodules']);
 		}
 	}
 	/** Subjects (newest first) for one tag range; guards the range
@@ -95,6 +121,7 @@ function changelogLatest(): Plugin {
 				'./package.json'
 			) as { version: string };
 			const markdown = readFileSync(path.resolve(process.cwd(), 'CHANGELOG.md'), 'utf-8');
+			deepenIfTagless();
 			const tags = gitLines(['for-each-ref', '--format=%(refname)', 'refs/tags']);
 			const payload = buildGitChangelog({
 				tags: tags ?? [],
