@@ -151,9 +151,9 @@ trusted host with pinned digests beats an untrusted mirror that could
 serve different bytes - the supply-chain law works FOR those lanes,
 not against them, and their failure mode is a red lane, never a
 compromised tool. The GitHub API callers (the actions-pin health
-engine `scripts/gates/check-actions-pins.sh`, the weekly PR
-hygiene sweep `scripts/ci/pr-hygiene.sh`, the release
-attestations) talk to api.github.com itself, which has no alternate
+engine `scripts/gates/check-actions-pins.sh`, the lane janitor
+sweeps `scripts/ci/lane-expiry.sh` and `scripts/ci/lane-janitor.sh`,
+the release attestations) talk to api.github.com itself, which has no alternate
 address family. These
 are the open adoption surface: a lane adopts by adding its address
 family as a new `repos-for-ci/*.txt` and swapping its address for a

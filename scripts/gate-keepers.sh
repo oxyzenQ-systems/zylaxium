@@ -303,6 +303,15 @@ else
         fail "Vite CVE-2026-140097" "run deno task audit:vite-cve and fix the findings"
 fi
 
+# ── [17] lane family filter tests ──────────────────────────────────────
+
+header "[17] Lane Family Filter Tests (lane-expiry-family-test.sh)"
+if bash scripts/tests/lane-expiry-family-test.sh 2>&1; then
+        pass "the lane-expiry family predicate, age clock, and comment JSON hold"
+else
+        fail "lane family filter tests" "bash scripts/tests/lane-expiry-family-test.sh failed - the never-linger law's filter drifted from its proof battery"
+fi
+
 # ── [16] documentation disclaimer ──────────────────────────────────────
 
 header "[16] Documentation Disclaimer (inject-disclaimer.sh)"

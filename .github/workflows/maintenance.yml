@@ -177,31 +177,33 @@ jobs:
           if-no-files-found: error
 
   # night-independent-8, the weekly queue reset (the supersede law's
-  # second seat): the daily PR Hygiene anchor is the law's first
-  # seat, but a schedule GitHub has not yet registered cannot be the
-  # only one - both this estate and the zejtron reference missed
-  # the first daily anchor after their janitor lanes landed (the
-  # 2026-12-12 03:30 UTC anchor never fired; zero schedule-event
-  # runs in either repo at observation time). This job therefore
-  # runs the same engine (scripts/ci/pr-hygiene.sh --apply, the
-  # default 24-hour window) over the open queue on EVERY run of
-  # this workflow - changed week or no-change week alike - so a
-  # lane pull request the owner never blessed closes here and the
-  # queue resets weekly even on a scheduler-silent day. It is never
-  # a ship precondition (the ship jobs do not need it and run in
-  # parallel), the fresh pull request this run may open is minutes
-  # old and inside the window by construction, and a sweep that
-  # fails its own law (candidates existed, nothing closed) fails
-  # this job red - the failure names itself, the ship is untouched.
+  # second seat, night-master-infra-1's janitor engine): the daily
+  # Lane Janitor workflow is the law's first seat, but a schedule
+  # GitHub has not yet registered cannot be the only one - both this
+  # estate and the zejtron reference missed the first daily anchor
+  # after their janitor lanes landed (the 2026-12-12 03:30 UTC anchor
+  # never fired; zero schedule-event runs in either repo at
+  # observation time). This job therefore runs the same two passes
+  # (scripts/ci/lane-expiry.sh, then scripts/ci/lane-janitor.sh - the
+  # default one-day TTL) over the open queue on EVERY run of this
+  # workflow - changed week or no-change week alike - so a lane pull
+  # request the owner never blessed closes here and the queue resets
+  # weekly even on a scheduler-silent day. It is never a ship
+  # precondition (the ship jobs do not need it and run in parallel),
+  # the fresh pull request this run may open is minutes old and
+  # inside the TTL by construction, and a sweep whose enumeration is
+  # refused fails this job red - the failure names itself, the ship
+  # is untouched.
   queue-reset:
     name: Weekly queue reset (the supersede law)
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
-      # The close-and-comment and branch-delete seats - the same
-      # scopes the daily lane rides.
+      # The close-and-comment, branch-delete and expiry-comment
+      # seats - the same scopes the daily lane rides.
       contents: write
       pull-requests: write
+      issues: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
@@ -211,10 +213,18 @@ jobs:
           fetch-depth: 1
           fetch-tags: false
 
-      - name: Sweep the open queue (close the expired lane PRs)
+      # The expiry pass runs first, so a pull request it closes has
+      # its head branch swept by the branch pass in the same run -
+      # the branch is unclaimed the moment the pull request closes.
+      - name: Expire the lane pull requests the TTL leaves behind
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: bash scripts/ci/pr-hygiene.sh --apply
+        run: bash scripts/ci/lane-expiry.sh
+
+      - name: Sweep the lane branches no open pull request claims
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/lane-janitor.sh
 
   commit:
     name: Maintenance deps weekly commit
@@ -323,9 +333,13 @@ jobs:
           PR opened (deno.lock and repos-for-ci/ and nothing else);
           format, lint, tests and the build already ran on this exact
           tree in the lane, and the required check below re-proves it
-          through the estate's own gate. The post-ship witness merges
-          this PR with rebase after that required check turns green; a
-          red check closes the PR and deletes its branch."
+          through the estate's own gate. Auto-merge (REBASE) is armed
+          on this pull request the moment it opens: GitHub merges it
+          itself when that required check concludes green. The
+          post-ship watchdog is the fallback and the red seat - a red
+          check closes the PR and deletes its branch, and the merged
+          lane branch is deleted by the watchdog's own hand (GitHub's
+          auto-delete setting never fires for a job-token merge)."
           if ! pr_url="$(gh pr create --repo "$REPO" --base main \
               --head "$BRANCH" --title "$title" --body "$body" 2>&1)"; then
             echo "::error::the pull request could not be opened: ${pr_url}"
@@ -348,26 +362,48 @@ jobs:
           gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
           echo "ship: the gate dispatched onto ${BRANCH}"
 
-          echo "ship: the witness will rebase-merge on green; red closes the PR"
+          # night-master-infra-1 (the zejtron law): the merge rides
+          # server-side auto-merge, not a witness race. GitHub merges
+          # the pull request itself the moment its own ruleset
+          # evaluation passes - a manual merge attempt racing a
+          # duplicated check-run report (the dispatch run and the
+          # pull_request run share the check name on one head)
+          # answers BLOCKED while GitHub's own evaluation is still
+          # pending, the exact failure the 2026-12-16 lane proved
+          # live. A refused arming is loud, not fatal: the watchdog's
+          # three-green-poll direct merge is the fallback.
+          PR_NODE="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json id --jq .id)"
+          if gh api graphql \
+              -f query="mutation { enablePullRequestAutoMerge(input: {pullRequestId: \"$PR_NODE\", mergeMethod: REBASE}) { pullRequest { number autoMergeRequest { enabledAt } } } }" \
+              > /dev/null 2>&1; then
+            echo "ship: auto-merge armed (REBASE) - GitHub merges when its evaluation passes"
+          else
+            echo "::warning::auto-merge arming was refused - the watchdog direct-merge fallback owns the merge"
+          fi
+          echo "ship: the watchdog watches both endings; red closes the PR and deletes the branch"
 
-  # night-independent-7, the post-ship witness (the zylaxion law): the
-  # witness directly rebase-merges after the required check passes, and
-  # a merge performed under the github-actions[bot] identity may not
-  # fire main's push lanes (the same recursion rule the dispatch works
-  # around - an open question the witness settles by looking, never by
-  # betting). Inside its own wall it watches for BOTH endings of the
-  # pull request it opened (the zero-parked-PR law): on MERGED it
-  # confirms the merge and, if the merge commit carries no check runs,
-  # dispatches the gate onto main - the estate's witness on the
-  # post-merge tree; on a red required-check conclusion it closes the
-  # pull request and deletes its branch - a red head can never merge.
-  # A green head is merged directly through GitHub's ruleset checks;
-  # a merge refusal or timeout fails visibly instead of parking a PR.
+  # night-independent-7, the post-ship witness (the zylaxion law),
+  # night-master-infra-1 watchdog port: the merge itself rides the
+  # server-side auto-merge the ship armed - GitHub merges the green
+  # lane by its own ruleset evaluation. The watchdog (the shared
+  # scripts/ci/lane-watchdog.sh engine) is the fallback and the red
+  # seat, and it watches for BOTH endings of the pull request it
+  # opened (the zero-parked-PR law): on MERGED it deletes the lane
+  # branch by its own hand (GitHub's auto-delete setting never fires
+  # for a merge the job token performs - the merged-lane linger fix)
+  # and, if the merge commit carries no check runs, dispatches the
+  # gate onto main - the estate's witness on the post-merge tree; on
+  # a red required-check conclusion it closes the pull request and
+  # deletes its branch - a red head can never merge; on a window
+  # timeout it exits green only when auto-merge still stands armed
+  # server-side, and a lane neither armed nor ended fails visibly
+  # instead of parking a PR.
   post-ship-witness:
-    name: Post-ship witness (merge on green, close on red)
+    name: Post-ship witness (fallback merge, close on red)
     runs-on: ubuntu-26.04
-    # The CI job has its own timeout; this window bounds how long the
-    # witness waits for its required check before failing visibly.
+    # The CI job has its own timeout; the watchdog's wall bounds how
+    # long the fallback waits for its required check before the
+    # armed-and-standing verdict.
     timeout-minutes: 20
     needs: commit
     if: always() && needs.commit.outputs.pr_number != ''
@@ -377,112 +413,21 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Witness both endings (merge on green, close on red)
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          ref: ${{ env.BASE_BRANCH }}
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Watch both endings (fallback merge, close on red)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ needs.commit.outputs.pr_number }}
-        run: |
-          set -Eeuo pipefail
-          # The wall: the gate's own ceiling plus the platform's
-          # merge latency, inside the job's twenty.
-          deadline=$(( $(date +%s) + 1050 ))
-          head_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-            --json headRefOid --jq '.headRefOid')"
-          merged_sha=""
-          verdict="pending"
-          while [ "$(date +%s)" -lt "$deadline" ]; do
-            state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-              --json state --jq '.state')"
-            if [ "$state" = "MERGED" ]; then
-              merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                --json mergeCommit --jq '.mergeCommit.oid')"
-              break
-            fi
-            if [ "$state" = "CLOSED" ]; then
-              echo "witness: the pull request closed without a merge -"
-              echo "witness: an actor already ended this lane; nothing to watch"
-              exit 0
-            fi
-            head_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-              --json headRefOid --jq '.headRefOid')"
-            # The required check's latest verdict on the PR head -
-            # the same single check the ruleset makes the merge
-            # authority. A red conclusion on this head can never
-            # merge, so the red path does not wait for the wall. The
-            # fetch is failure-tolerant: a transient API error reads
-            # as pending and the next iteration retries - a polling
-            # witness must not die on one dead answer.
-            verdict="$(curl -s \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${REPO}/commits/${head_sha}/check-runs" \
-              --get --data-urlencode "check_name=build.sh check-all -q" \
-              | jq -r '.check_runs | sort_by(.started_at) | last
-                        | if . == null then "absent none"
-                          else "\(.status) \(.conclusion)" end' \
-              || true)" || true
-            if [ "${verdict%% *}" = "completed" ]; then
-              if [ "${verdict##* }" != "success" ]; then
-                gh pr close "$PR_NUMBER" --repo "$REPO" --delete-branch
-                echo "witness: the required check concluded ${verdict##* }; pull request #${PR_NUMBER} closed"
-                echo "witness: and its branch deleted - the next Sunday lane retries with fresh drift"
-                exit 0
-              fi
-              current_head="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                --json headRefOid --jq '.headRefOid')"
-              if [ "$current_head" != "$head_sha" ]; then
-                echo "witness: PR head changed while its check was running; waiting for the new head"
-                sleep 30
-                continue
-              fi
-              echo "witness: required check passed for ${head_sha}; requesting a ruleset-checked rebase merge"
-              if merge_output="$(gh pr merge "$PR_NUMBER" --repo "$REPO" --rebase 2>&1)"; then
-                echo "$merge_output"
-                state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                  --json state --jq '.state')"
-                if [ "$state" = "MERGED" ]; then
-                  merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                    --json mergeCommit --jq '.mergeCommit.oid')"
-                  break
-                fi
-                echo "::error::merge command returned but PR #${PR_NUMBER} is still ${state}"
-                exit 1
-              else
-                merge_state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                  --json state --jq '.state')"
-                if [ "$merge_state" = "MERGED" ]; then
-                  merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                    --json mergeCommit --jq '.mergeCommit.oid')"
-                  break
-                fi
-                echo "::error::required check passed but GitHub rejected the merge: ${merge_output}"
-                gh pr view "$PR_NUMBER" --repo "$REPO" \
-                  --json state,mergeable,mergeStateStatus,reviewDecision,autoMergeRequest
-                exit 1
-              fi
-            fi
-            sleep 30
-          done
-          if [ -z "$merged_sha" ]; then
-            echo "::error::no PR ending inside the witness window; last required-check verdict: ${verdict}"
-            gh pr view "$PR_NUMBER" --repo "$REPO" \
-              --json state,mergeable,mergeStateStatus,reviewDecision,autoMergeRequest
-            exit 1
-          fi
-          echo "witness: pull request #${PR_NUMBER} merged at ${merged_sha}"
-          sleep 45
-          checks="$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/${REPO}/commits/${merged_sha}/check-runs" \
-            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("total_count") or 0)')"
-          if [ "${checks:-0}" -gt 0 ]; then
-            echo "witness: ${checks} check run(s) already ride the merge commit"
-            exit 0
-          fi
-          echo "witness: no check runs on the merge commit - dispatching the"
-          echo "witness: estate gate onto main (a merge under the"
-          echo "witness: github-actions[bot] identity may not fire the push lanes)"
-          gh workflow run ci.yml --repo "$REPO" --ref main
+          PR_BRANCH: ${{ needs.commit.outputs.pr_branch }}
+        run: bash scripts/ci/lane-watchdog.sh
 
   rust-validate:
     name: Rust engine maintenance validate
@@ -669,9 +614,13 @@ jobs:
           else); formatting, clippy strict, the dependency policy
           gate and the wasm artifact parity already ran on this exact
           tree in the lane, and the required check below re-proves it
-          through the estate's own gate. The post-ship witness merges
-          this PR with rebase after that required check turns green; a
-          red check closes the PR and deletes its branch."
+          through the estate's own gate. Auto-merge (REBASE) is armed
+          on this pull request the moment it opens: GitHub merges it
+          itself when that required check concludes green. The
+          post-ship watchdog is the fallback and the red seat - a red
+          check closes the PR and deletes its branch, and the merged
+          lane branch is deleted by the watchdog's own hand (GitHub's
+          auto-delete setting never fires for a job-token merge)."
           if ! pr_url="$(gh pr create --repo "$REPO" --base main \
               --head "$BRANCH" --title "chore(deps): rust engine maintenance weekly" --body "$body" 2>&1)"; then
             echo "::error::the pull request could not be opened: ${pr_url}"
@@ -692,12 +641,35 @@ jobs:
           gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
           echo "ship: the gate dispatched onto ${BRANCH}"
 
-          echo "ship: the witness will rebase-merge on green; red closes the PR"
+          # night-master-infra-1 (the zejtron law): the merge rides
+          # server-side auto-merge, not a witness race. GitHub merges
+          # the pull request itself the moment its own ruleset
+          # evaluation passes - a manual merge attempt racing a
+          # duplicated check-run report (the dispatch run and the
+          # pull_request run share the check name on one head)
+          # answers BLOCKED while GitHub's own evaluation is still
+          # pending, the exact failure the 2026-12-16 lane proved
+          # live. A refused arming is loud, not fatal: the watchdog's
+          # three-green-poll direct merge is the fallback.
+          PR_NODE="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json id --jq .id)"
+          if gh api graphql \
+              -f query="mutation { enablePullRequestAutoMerge(input: {pullRequestId: \"$PR_NODE\", mergeMethod: REBASE}) { pullRequest { number autoMergeRequest { enabledAt } } } }" \
+              > /dev/null 2>&1; then
+            echo "ship: auto-merge armed (REBASE) - GitHub merges when its evaluation passes"
+          else
+            echo "::warning::auto-merge arming was refused - the watchdog direct-merge fallback owns the merge"
+          fi
+          echo "ship: the watchdog watches both endings; red closes the PR and deletes the branch"
 
   # night-independent-7: the rust lane's own post-ship witness - the
-  # same both-endings law as the lockfile lane's witness above.
+  # same both-endings law as the lockfile lane's witness above, and
+  # the same shared watchdog engine (scripts/ci/lane-watchdog.sh):
+  # the armed server-side auto-merge owns the merge, the watchdog is
+  # the fallback and the red seat, the merged branch goes by the
+  # watchdog's own hand, and a lane neither armed nor ended fails
+  # visibly instead of parking a PR.
   rust-post-ship-witness:
-    name: Rust post-ship witness (merge on green, close on red)
+    name: Rust post-ship witness (fallback merge, close on red)
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     needs: rust-commit
@@ -708,103 +680,21 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Witness both endings (merge on green, close on red)
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          ref: ${{ env.BASE_BRANCH }}
+          persist-credentials: false
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Watch both endings (fallback merge, close on red)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ needs.rust-commit.outputs.pr_number }}
-        run: |
-          set -Eeuo pipefail
-          deadline=$(( $(date +%s) + 1050 ))
-          head_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-            --json headRefOid --jq '.headRefOid')"
-          merged_sha=""
-          verdict="pending"
-          while [ "$(date +%s)" -lt "$deadline" ]; do
-            state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-              --json state --jq '.state')"
-            if [ "$state" = "MERGED" ]; then
-              merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                --json mergeCommit --jq '.mergeCommit.oid')"
-              break
-            fi
-            if [ "$state" = "CLOSED" ]; then
-              echo "witness: the pull request closed without a merge -"
-              echo "witness: an actor already ended this lane; nothing to watch"
-              exit 0
-            fi
-            head_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-              --json headRefOid --jq '.headRefOid')"
-            verdict="$(curl -s \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${REPO}/commits/${head_sha}/check-runs" \
-              --get --data-urlencode "check_name=build.sh check-all -q" \
-              | jq -r '.check_runs | sort_by(.started_at) | last
-                        | if . == null then "absent none"
-                          else "\(.status) \(.conclusion)" end' \
-              || true)" || true
-            if [ "${verdict%% *}" = "completed" ]; then
-              if [ "${verdict##* }" != "success" ]; then
-                gh pr close "$PR_NUMBER" --repo "$REPO" --delete-branch
-                echo "witness: the required check concluded ${verdict##* }; pull request #${PR_NUMBER} closed"
-                echo "witness: and its branch deleted - the next Sunday lane retries with fresh drift"
-                exit 0
-              fi
-              current_head="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                --json headRefOid --jq '.headRefOid')"
-              if [ "$current_head" != "$head_sha" ]; then
-                echo "witness: PR head changed while its check was running; waiting for the new head"
-                sleep 30
-                continue
-              fi
-              echo "witness: required check passed for ${head_sha}; requesting a ruleset-checked rebase merge"
-              if merge_output="$(gh pr merge "$PR_NUMBER" --repo "$REPO" --rebase 2>&1)"; then
-                echo "$merge_output"
-                state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                  --json state --jq '.state')"
-                if [ "$state" = "MERGED" ]; then
-                  merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                    --json mergeCommit --jq '.mergeCommit.oid')"
-                  break
-                fi
-                echo "::error::merge command returned but PR #${PR_NUMBER} is still ${state}"
-                exit 1
-              else
-                merge_state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                  --json state --jq '.state')"
-                if [ "$merge_state" = "MERGED" ]; then
-                  merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
-                    --json mergeCommit --jq '.mergeCommit.oid')"
-                  break
-                fi
-                echo "::error::required check passed but GitHub rejected the merge: ${merge_output}"
-                gh pr view "$PR_NUMBER" --repo "$REPO" \
-                  --json state,mergeable,mergeStateStatus,reviewDecision,autoMergeRequest
-                exit 1
-              fi
-            fi
-            sleep 30
-          done
-          if [ -z "$merged_sha" ]; then
-            echo "::error::no PR ending inside the witness window; last required-check verdict: ${verdict}"
-            gh pr view "$PR_NUMBER" --repo "$REPO" \
-              --json state,mergeable,mergeStateStatus,reviewDecision,autoMergeRequest
-            exit 1
-          fi
-          echo "witness: pull request #${PR_NUMBER} merged at ${merged_sha}"
-          sleep 45
-          checks="$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/${REPO}/commits/${merged_sha}/check-runs" \
-            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("total_count") or 0)')"
-          if [ "${checks:-0}" -gt 0 ]; then
-            echo "witness: ${checks} check run(s) already ride the merge commit"
-            exit 0
-          fi
-          echo "witness: no check runs on the merge commit - dispatching the"
-          echo "witness: estate gate onto main (a merge under the"
-          echo "witness: github-actions[bot] identity may not fire the push lanes)"
-          gh workflow run ci.yml --repo "$REPO" --ref main
+          PR_BRANCH: ${{ needs.rust-commit.outputs.pr_branch }}
+        run: bash scripts/ci/lane-watchdog.sh
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
