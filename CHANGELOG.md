@@ -1449,3 +1449,4 @@ _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` ta
 ### Changed
 
 - Match the continuity verification banner width to the responsive gauge cards.
+- Publish only the deployable build archive and its integrity/signature files; use GitHub's tag-generated source archives instead of uploading a duplicate source ZIP.

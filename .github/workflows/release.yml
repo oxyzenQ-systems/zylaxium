@@ -170,7 +170,7 @@ jobs:
           echo "tag ${TAG} carries a good signature from the pinned release identity"
 
   # ─────────────────────────────────────────────────────────────────────
-  # Stage 2: BUILD. Produces the two archives and their three-digest
+  # Stage 2: BUILD. Produces the deployable build archive and its three-digest
   # sidecar set, asserts the inventory, and hands the payload forward
   # as a workflow artifact. The build runner holds NO signing material
   # - not the subkey export, not the passphrase - and its token is
@@ -280,7 +280,7 @@ jobs:
           printf 'export const prerender = true;\n' > src/routes/+layout.ts
           deno task build
 
-      # Both archive steps follow one contract: the archive must contain
+      # The release archive follows one contract: it must contain
       # what its name promises, verified by reading the finished zip
       # back. v80.0.0 shipped a build zip holding 12 documentation
       # files and zero application code with a perfectly valid SHA-512
@@ -290,111 +290,6 @@ jobs:
       # lines kept the step green. Every fallback below is explicit
       # and every missing artifact is a hard failure, never a silent
       # degradation.
-      - name: Create source archive
-        shell: bash
-        env:
-          TAG: ${{ steps.tag.outputs.TAG_NAME }}
-        run: |
-          set -euo pipefail
-          STAGE="release-source"
-          rm -rf "$STAGE" && mkdir -p "$STAGE"
-          cp -R src "$STAGE/" && cp -R static "$STAGE/" && cp -R scripts "$STAGE/"
-          cp -R .github "$STAGE/" 2>/dev/null || true
-          cp -R docs "$STAGE/" 2>/dev/null || true
-          cp -R assets "$STAGE/" 2>/dev/null || true
-          # night-netrunner-1 (the F1 fix): the source zip must be a
-          # self-verifying tree, so every file the verify suite reads
-          # ships inside it - the config dotfiles first (.prettierrc,
-          # .prettierignore, .gitignore were absent, so format:check
-          # alone reported 202 style warnings on the zip as shipped),
-          # then the law and license documents the gates grep
-          # (BRANDING.md for audit:branding, .codespellrc and .yamllint
-          # for the gate-keepers lane, .npmrc for npm install on Vercel).
-          # The list is explicit on purpose: an accidental extra file
-          # in the repo root must not leak into the release, and a
-          # forgotten must-have fails the manifest gate below instead
-          # of shipping a zip that cannot pass its own verify.sh.
-          for dotfile in \
-            .prettierrc .prettierignore .gitignore .codespellrc \
-            .npmrc .tool-versions .yamllint; do
-            if [ -f "$dotfile" ]; then
-              cp "$dotfile" "$STAGE/"
-            else
-              echo "FATAL: expected config dotfile $dotfile is missing from the checkout" >&2
-              exit 1
-            fi
-          done
-          cp -R .githooks "$STAGE/"
-          cp package.json "$STAGE/"
-          cp deno.lock "$STAGE/" 2>/dev/null || true
-          cp svelte.config.js "$STAGE/" 2>/dev/null || true
-          cp vite.config.ts "$STAGE/" 2>/dev/null || true
-          cp tsconfig.json "$STAGE/" 2>/dev/null || true
-          cp vitest.config.ts "$STAGE/" 2>/dev/null || true
-          cp postcss.config.js "$STAGE/" 2>/dev/null || true
-          cp eslint.config.js "$STAGE/" 2>/dev/null || true
-          cp vercel.json "$STAGE/" 2>/dev/null || true
-          cp verify.sh "$STAGE/" 2>/dev/null || true
-          cp README.md "$STAGE/" 2>/dev/null || true
-          cp LICENSE "$STAGE/"
-          cp SECURITY.md "$STAGE/" 2>/dev/null || true
-          # The license-law documents check-headers.ts and the branding
-          # gate read: a zip without them fails verify far past the
-          # format stage. Hard-fail on absence for the same reason as
-          # the dotfiles above - the release contract is explicit.
-          for doc in BRANDING.md DORMANT.md RULES.md NOTICE TRADEMARK.md; do
-            if [ -f "$doc" ]; then
-              cp "$doc" "$STAGE/"
-            else
-              echo "FATAL: expected document $doc is missing from the checkout" >&2
-              exit 1
-            fi
-          done
-          cd "$STAGE" && zip -qr "../zylaxium-source-${TAG}.zip" . && cd ..
-          # Post-zip manifest gate (the v80.0.0 lesson: a checksum
-          # proves transport integrity, never archive contents). The
-          # zip must carry package.json AND the dotfiles the verify
-          # suite depends on - the exact F1 gap, now enforced at
-          # packaging time so it can never regress silently. Names are
-          # read in zipinfo mode (-Z1): one entry per line, no columns,
-          # no header rows. The v80.5.2-night.1 release run showed the
-          # runner's unzip/awk combination silently dropping 3 of the
-          # 6 required names out of the $4 column extraction while the
-          # byte-identical command sequence passed locally, so the
-          # gate no longer trusts column positions at all. grep -Fx
-          # makes the match literal: a "src/package.json" subpath can
-          # never satisfy the root-level "package.json" requirement.
-          MISSING=0
-          for required in package.json .prettierrc .prettierignore .gitignore .npmrc BRANDING.md; do
-            if ! unzip -Z1 "zylaxium-source-${TAG}.zip" | grep -Fx "$required"; then
-              echo "FATAL: source zip does not contain ${required}" >&2
-              MISSING=1
-            fi
-          done
-          if [ "$MISSING" -ne 0 ]; then
-            # Self-diagnosis: dump what the archive actually lists, so
-            # a recurrence names its own truth instead of a guess.
-            unzip -Z1 "zylaxium-source-${TAG}.zip" > /tmp/source-zip-entries.txt || true
-            echo "::error::source zip manifest gate failed - first 80 entries actually present:" >&2
-            head -80 /tmp/source-zip-entries.txt >&2
-            exit 1
-          fi
-          sha512sum "zylaxium-source-${TAG}.zip" > "zylaxium-source-${TAG}.zip.sha512sum"
-          # night-netrunner-1: the three-digest release contract, the
-          # zelynic mature-release lane - SHA-512 (classical) + BLAKE3
-          # (b3sum, the fast modern lane) + SHAKE256 (quantum-resistant
-          # extensible-output). One sidecar per digest per archive, so
-          # a verifier can cross-check any lane independently.
-          b3sum "zylaxium-source-${TAG}.zip" > "zylaxium-source-${TAG}.zip.b3sum"
-          # SHAKE256 via Python (cross-platform, consistent 64-byte output)
-          python3 -c "
-          import hashlib
-          data = open('zylaxium-source-${TAG}.zip', 'rb').read()
-          h = hashlib.shake_256(data).hexdigest(64)
-          print(f'{h}  zylaxium-source-${TAG}.zip')
-          " > "zylaxium-source-${TAG}.zip.shake256"
-          rm -rf "$STAGE"
-
       - name: Create build archive
         shell: bash
         env:
@@ -470,7 +365,7 @@ jobs:
         run: |
           set -euo pipefail
           BROKEN=0
-          for kind in source build; do
+          for kind in build; do
             ARCHIVE="zylaxium-${kind}-${TAG}.zip"
             if [ ! -f "${ARCHIVE}" ]; then
               echo "::error::Missing release archive ${ARCHIVE}"
@@ -487,10 +382,10 @@ jobs:
           if [ "${BROKEN}" -ne 0 ]; then
             exit 1
           fi
-          echo "asset inventory verified: 2 archives, 6 checksum sidecars"
+          echo "asset inventory verified: 1 build archive, 3 checksum sidecars"
 
       # The hand-off to the trust boundary: one artifact, the exact
-      # eight files the pipeline owns. upload-artifact fetches are
+      # four files the pipeline owns. upload-artifact fetches are
       # scoped to a single workflow run, so the signing job below can
       # only ever read the payload THIS run produced - a stale or
       # foreign artifact is unreachable by construction.
@@ -499,10 +394,6 @@ jobs:
         with:
           name: zylaxium-release-payload
           path: |
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
-            zylaxium-source-${{ steps.tag.outputs.TAG_NAME }}.zip.shake256
             zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip
             zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.sha512sum
             zylaxium-build-${{ steps.tag.outputs.TAG_NAME }}.zip.b3sum
@@ -581,7 +472,7 @@ jobs:
       # The not-a-blind-signer gate: before any secret is imported, the
       # job proves the payload is internally consistent and belongs to
       # the tag that started this run. Filenames carry the tag; the
-      # sidecars carry the digests; both must agree, all three lanes.
+      # sidecars carry the digests; all three lanes must agree.
       - name: Validate the payload before any secret is imported
         env:
           TAG: ${{ github.ref_name }}
@@ -590,7 +481,7 @@ jobs:
           BROKEN=0
           # Ref-to-payload binding: the artifacts must be named for
           # THIS tag, not for some other release's bytes.
-          for kind in source build; do
+          for kind in build; do
             for f in "payload/zylaxium-${kind}-${TAG}.zip" \
                      "payload/zylaxium-${kind}-${TAG}.zip.sha512sum" \
                      "payload/zylaxium-${kind}-${TAG}.zip.b3sum" \
@@ -601,9 +492,9 @@ jobs:
               fi
             done
           done
-          if [ -n "$(find payload -maxdepth 1 -type f ! -name "zylaxium-source-${TAG}.*" ! -name "zylaxium-build-${TAG}.*" -print -quit)" ]; then
+          if [ -n "$(find payload -maxdepth 1 -type f ! -name "zylaxium-build-${TAG}.*" -print -quit)" ]; then
             echo "::error::Payload carries files outside the ${TAG} release set:"
-            find payload -maxdepth 1 -type f ! -name "zylaxium-source-${TAG}.*" ! -name "zylaxium-build-${TAG}.*" -print
+            find payload -maxdepth 1 -type f ! -name "zylaxium-build-${TAG}.*" -print
             BROKEN=1
           fi
           if [ "${BROKEN}" -ne 0 ]; then
@@ -616,7 +507,7 @@ jobs:
             echo "::error::BLAKE3 lane failed - b3sum missing or payload tampered" >&2
             exit 1
           }
-          for kind in source build; do
+          for kind in build; do
             EXPECTED="$(cut -d' ' -f1 "zylaxium-${kind}-${TAG}.zip.shake256")"
             ACTUAL="$(python3 -c "
             import hashlib
@@ -628,7 +519,7 @@ jobs:
               exit 1
             fi
           done
-          echo "payload validated: tag-bound filenames + three digest lanes over both archives"
+          echo "payload validated: tag-bound build archive + three digest lanes"
 
       # The secret import. Only the SIGN-CI subkey export enters this
       # runner, and it lands in a temporary GNUPGHOME outside the
@@ -688,7 +579,7 @@ jobs:
           fi
           echo "SIGN-CI subkey imported: ${SSB_FPRS} (primary secret absent, shape verified)"
 
-      # Detached armored signatures over both archives. The passphrase
+      # Detached armored signature over the build archive. The passphrase
       # stays step-scoped (the night-lts-9 lesson: it never transits
       # GITHUB_ENV, so it cannot leak into later steps of this job),
       # arrives via --passphrase-fd 0 - never a command line - and the
@@ -701,7 +592,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          for kind in source build; do
+          for kind in build; do
             ARCHIVE="payload/zylaxium-${kind}-${TAG}.zip"
             echo "  signing ${ARCHIVE}"
             printf '%s' "${GPG_SUBKEY_PW}" | gpg --batch --yes --detach-sign --armor \
@@ -713,7 +604,7 @@ jobs:
           # Coverage tripwire: every archive gets exactly one signature.
           ARCHIVES="$(find payload -name 'zylaxium-*.zip' | wc -l)"
           SIGS="$(find payload -name 'zylaxium-*.zip.asc' | wc -l)"
-          if [ "${ARCHIVES}" -ne 2 ] || [ "${SIGS}" -ne 2 ]; then
+          if [ "${ARCHIVES}" -ne 1 ] || [ "${SIGS}" -ne 1 ]; then
             echo "::error::signature coverage broken: ${ARCHIVES} archives, ${SIGS} signatures"
             exit 1
           fi
@@ -745,7 +636,7 @@ jobs:
             echo "::error::verification key carries primary ${PRIMARY_FPR}, pinned is ${RELEASE_GPG_PRIMARY_FPR}"
             exit 1
           fi
-          for kind in source build; do
+          for kind in build; do
             ARCHIVE="payload/zylaxium-${kind}-${TAG}.zip"
             echo "  verifying ${ARCHIVE}.asc"
             GNUPGHOME="${VERIFY_HOME}" gpg --batch --status-fd 1 \
@@ -769,7 +660,6 @@ jobs:
         with:
           name: zylaxium-release-signatures
           path: |
-            payload/zylaxium-source-${{ github.ref_name }}.zip.asc
             payload/zylaxium-build-${{ github.ref_name }}.zip.asc
           if-no-files-found: error
           retention-days: 7
@@ -869,7 +759,7 @@ jobs:
             exit 1
           fi
           BROKEN=0
-          for kind in source build; do
+          for kind in build; do
             for f in "payload/zylaxium-${kind}-${TAG}.zip" \
                      "payload/zylaxium-${kind}-${TAG}.zip.sha512sum" \
                      "payload/zylaxium-${kind}-${TAG}.zip.b3sum" \
@@ -890,7 +780,7 @@ jobs:
             echo "::error::BLAKE3 lane failed - b3sum missing or payload tampered" >&2
             exit 1
           }
-          for kind in source build; do
+          for kind in build; do
             EXPECTED="$(cut -d' ' -f1 "zylaxium-${kind}-${TAG}.zip.shake256")"
             ACTUAL="$(python3 -c "
             import hashlib
@@ -913,7 +803,7 @@ jobs:
             echo "::error::verification key carries primary ${PRIMARY_FPR}, pinned is ${RELEASE_GPG_PRIMARY_FPR}"
             exit 1
           fi
-          for kind in source build; do
+          for kind in build; do
             ARCHIVE="zylaxium-${kind}-${TAG}.zip"
             echo "  verifying ${ARCHIVE}.asc"
             GNUPGHOME="${VERIFY_HOME}" gpg --batch --status-fd 1 \
@@ -930,7 +820,7 @@ jobs:
             grep -q "\[GNUPG:\] VALIDSIG .* ${RELEASE_GPG_PRIMARY_FPR}" /tmp/publish-verify-${kind}.log \
               || { echo "::error::VALIDSIG does not anchor to the pinned primary for ${ARCHIVE}"; exit 1; }
           done
-          echo "publish gate green: 10-file inventory, three digest lanes, two verified signatures"
+          echo "publish gate green: 5-file inventory, three digest lanes, one verified signature"
 
       # night-netrunner-Z1 (C3): the SLSA-shaped attestation lane.
       # Checksum sidecars prove transport integrity but are regenerable
@@ -947,10 +837,9 @@ jobs:
       - name: Attest the release archives
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2, SHA pin
         with:
-          # The two archives are the release payload; the digest
+          # The build archive is the release payload; the digest
           # sidecars are derived material covered transitively.
           subject-path: |
-            payload/zylaxium-source-${{ github.ref_name }}.zip
             payload/zylaxium-build-${{ github.ref_name }}.zip
 
       - name: Create GitHub Release
@@ -967,11 +856,6 @@ jobs:
           # attestation contracts below are untouched.
           generate_release_notes: true
           files: |
-            payload/zylaxium-source-${{ github.ref_name }}.zip
-            payload/zylaxium-source-${{ github.ref_name }}.zip.sha512sum
-            payload/zylaxium-source-${{ github.ref_name }}.zip.b3sum
-            payload/zylaxium-source-${{ github.ref_name }}.zip.shake256
-            payload/zylaxium-source-${{ github.ref_name }}.zip.asc
             payload/zylaxium-build-${{ github.ref_name }}.zip
             payload/zylaxium-build-${{ github.ref_name }}.zip.sha512sum
             payload/zylaxium-build-${{ github.ref_name }}.zip.b3sum
