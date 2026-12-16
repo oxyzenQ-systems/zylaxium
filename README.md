@@ -195,10 +195,10 @@ src/
 ├── styles/                  # 18-file modular CSS cascade
 ├── routes/                  # SvelteKit pages (+layout, +page, +error)
 ├── service-worker/          # PWA service worker (kit-3 project split)
-scripts/                     # build.sh gatekeeper + gates/ audits + dev/ version tools + proof/ runtime proofs (zelynic-aligned tree)
+scripts/                     # build.sh gatekeeper + gates/ audits + ci/ maintenance engines + tests/ filter batteries + dev/ version tools + proof/ runtime proofs (zelynic-aligned tree)
 assets/                      # Brand master plate + BLAKE3 signature digests
 docs/                        # Long-form docs (deep dive + frozen audit records)
-.github/workflows/           # CI, proofs, runtime-proof, docs-ci, gate-keepers, release, security-audit, maintenance, codeql, axp1-znq
+.github/workflows/           # CI, proofs, pr-ship, runtime-proof, docs-ci, gate-keepers, release, security-audit, maintenance, lane-janitor, codeql, axp1-znq
 ```
 
 ## Architecture
@@ -377,7 +377,7 @@ the honest edges live in [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md).
 
 ## Documentation
 
-- [CHANGELOG.md](CHANGELOG.md) — release history v21.0 → v80.8.5, the Released ledger, the in-progress Unreleased section, and the build-time git fallback record behind the floating changelog (night-mclaren-720s)
+- [CHANGELOG.md](CHANGELOG.md) — release history v21.0 → v80.9.0-rc.1, the Released ledger, the in-progress Unreleased section, and the build-time git fallback record behind the floating changelog (night-mclaren-720s)
 - [docs/README.md](docs/README.md) — the documentation map
 - [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md) — the AXP1-ZnQ (Architect's eXecution Protocol 1) contract: the repos-for-ci address catalog, the failover resolver and the Sunday refresher
 - [docs/furthermore.md](docs/furthermore.md) — the architectural deep dive: CSS cascade, pager, crypto, PWA, share image (the flagship reference)

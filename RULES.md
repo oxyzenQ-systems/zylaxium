@@ -92,11 +92,22 @@ a violation fails before the commit - with `file:line:token` output
 
 ## CI Time Budget
 
-Every workflow job declares `timeout-minutes`, and no job may set it
-above **10 minutes**. A CI lane that cannot finish inside ten minutes
-is a design defect, not a runner problem - split the lane, cache the
-install, or shrink the work. Scheduled guardians (CodeQL, maintenance,
-runtime proof) live under the same ceiling.
+Every workflow job declares `timeout-minutes`. The compute law: a job
+that runs the gates - build, type-check, lint, tests, audits, the
+release machinery - may not set it above **10 minutes**; a CI lane that
+cannot finish inside ten minutes is a design defect, not a runner
+problem - split the lane, cache the install, or shrink the work.
+Scheduled guardians (CodeQL, maintenance, runtime proof) live under the
+same ceiling.
+
+The waiter exception: a seat whose runtime is dominated by watching an
+external event declares its ceiling explicitly and may exceed ten only
+where the comment names the watched window. The three live waiter
+seats: the `ci.yml` full-chain job (15 - the check-all chain's own
+ceiling), the two maintenance post-ship watchdog jobs (20 - the
+watchdog wall plus the platform's merge latency), and the `pr-ship`
+merge seat (45 - it waits for five whole review lanes on the head).
+Every other job in the tree rides the ten-minute ceiling.
 
 <!-- BMI-DISCLAIMER -->
 <!--

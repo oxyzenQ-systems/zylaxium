@@ -396,9 +396,14 @@ a TTL. The heal is on demand — the engine's own guarded `--apply`
 (drift-verified rewrite, backup-restore on any doubt); the healed
 pins commit like any other change and the next read reports them
 current.
-`maintenance.yml` refreshes the Deno lockfile only (`deno update
---compatible --lockfile-only`) and pushes the result through the full quality gate —
-dependency drift can never bypass the gates. The runtime-probe lane
+`maintenance.yml` refreshes `deno.lock`, the `repos-for-ci/` address
+catalog, and the engine `Cargo.lock`, and pushes the result through the
+full quality gate — dependency drift can never bypass the gates. The
+lane ships through the same wall every human ships through: a dated lane
+pull request with server-side auto-merge (REBASE) armed, the post-ship
+watchdog as the fallback and the red seat, and the daily lane janitor
+closing an un-blessed lane past one day (night-master-infra-1, the
+zejtron port). The runtime-probe lane
 is retired; proactive future-Node-major watching is accepted as the
 price of carrying no standing push credential.
 `audit:deps` is fail-closed against an expiring allowlist: every entry
@@ -409,12 +414,16 @@ gate tooling ride a bounded curl retry contract (3 attempts, 5s delay,
 60-requests-per-hour lesson written into the scripts themselves.
 
 **22. The Ten-Minute CI Budget.** Every workflow job declares
-`timeout-minutes` and no job sets it above 10 — verified across all
-nine workflows. `RULES.md` states the law: a CI lane that cannot
-finish inside ten minutes is a design defect, not a runner problem —
-split the lane, cache the install, or shrink the work. Scheduled
-guardians (CodeQL, maintenance) live under the same
-ceiling.
+`timeout-minutes` and the compute jobs set none above 10 — verified
+across the workflow estate. `RULES.md` states the law: a CI lane that
+cannot finish inside ten minutes is a design defect, not a runner
+problem — split the lane, cache the install, or shrink the work.
+Scheduled guardians (CodeQL, maintenance) live under the same ceiling.
+The waiter exception names the seats whose runtime is dominated by
+watching an external event — the `ci.yml` full-chain job (15), the two
+maintenance post-ship watchdog jobs (20), the `pr-ship` merge seat
+(45) — each with the watched window it is buying, and nothing else
+rides above ten.
 
 **23. Release Verification Without Artifacts.** `release.yml`
 validates the tag against `package.json` before anything builds —

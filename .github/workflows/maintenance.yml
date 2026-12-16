@@ -358,7 +358,8 @@ jobs:
           # recursion rule) - and workflow_dispatch is the one event
           # it may fire. Dispatch the estate gate onto the branch so
           # the required check "build.sh check-all -q" reports on the
-          # PR head: the witness waits for this check before merging.
+          # PR head: the armed auto-merge fires on it, and the
+          # watchdog watches it.
           gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
           echo "ship: the gate dispatched onto ${BRANCH}"
 
