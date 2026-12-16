@@ -33,7 +33,12 @@ deno install --frozen
 ./scripts/build.sh check-all
 ```
 
-This runs the full chain (format:check → the eleven audits → check → lint → test:ci → build — the exact enumeration lives in `scripts/build.sh` under `check_all`). The lighter `deno task verify` runs four of the eleven audits and uses `test:run` instead of `test:ci`.
+This runs the full chain — the exact enumeration lives in
+`scripts/build.sh` under `check_all` (format:check, the audit battery,
+`test:deno-audit`, type-check, lint, `test:ci`, build, `audit:artifact`
+closing the chain). The lighter `deno task verify` runs a four-audit
+slice (loc, headers, branding, pwa-offline) with `test:deno-audit` +
+`test:run` in place of `test:ci`.
 
 4. If the frozen install fails because the ecosystem moved, update Deno or Node deliberately, then make dependency changes in a dedicated maintenance commit.
 5. If `audit:deps` fails because new advisories were published against pinned transitive deps during the dormant period, bump the relevant `overrides` in `package.json` (do not weaken crypto deps). If no fixed release exists within the pinned major, add a temporary entry with a reason and an expiry to `scripts/audit-allowlist.json` instead of weakening the gate. Re-run `deno update --compatible --lockfile-only`, then `deno install --frozen` and `./scripts/build.sh check-all`.
@@ -78,7 +83,7 @@ measurements taken the same day, lives in
 
 ## CI During Dormancy
 
-- Scheduled guardians run weekly on Sunday, WIB-morning anchored: dependency maintenance (Sunday 10:00 WIB — the `deno.lock` + AXP1-ZnQ address lane and the Rust engine lockfile lane each ship their own dated pull request), CodeQL (Sunday 10:00 WIB), the security audit (Sunday 10:30 WIB, 30 minutes after maintenance so it audits refreshed lockfiles), and the runtime proof harness (Sunday 11:00 WIB, nineteen fail-closed runtime claims in a pinned browser). The PR Hygiene sweep runs daily (10:30 WIB) closing un-blessed weekly pull requests past their 24-hour window.
+- Scheduled guardians run weekly on Sunday, WIB-morning anchored: dependency maintenance (Sunday 10:00 WIB — the `deno.lock` + AXP1-ZnQ address lane and the Rust engine lockfile lane each ship their own dated pull request), CodeQL (Sunday 10:00 WIB), the security audit (Sunday 10:30 WIB, 30 minutes after maintenance so it audits refreshed lockfiles), and the runtime proof harness (Sunday 11:00 WIB, the fail-closed runtime claims in a pinned browser — the claim enumeration lives in `scripts/proof/run-proof.ts`). The PR Hygiene sweep runs daily (10:30 WIB) closing un-blessed weekly pull requests past their 24-hour window.
 - GitHub disables scheduled workflows after 60 days without repository activity and sends one notice. This is expected while dormant; re-enable each workflow from the Actions tab (or `gh workflow enable <name>`) as part of wake-up.
 - The self-heal and runtime-probe lanes are retired, and the 2026-12-11 zero-secret conversion retired the `MAINTENANCE_PAT` with them, so the estate carries no standing credential at all: pin freshness re-reads on every commit through the pre-commit advisory gate, the sweep heals on demand, and every automation lane rides the per-run `GITHUB_TOKEN`.
 - The dependency maintenance lane ships itself zero-secret (night-independent-7, the zylaxion law): each lane's commit job pushes a dated `chore/deps-YYYY-MM-DD` (or `chore/rust-deps-YYYY-MM-DD`) branch, opens the pull request with the per-run `GITHUB_TOKEN`, and dispatches the estate gate onto the branch so the required check `build.sh check-all -q` reports on the PR head. The post-ship witness waits for that check, closes the pull request and deletes its branch on red, and directly rebase-merges through GitHub's ruleset on green; a merge refusal or timeout fails visibly instead of leaving a green PR parked. A pull request the owner never blesses is closed by the PR Hygiene sweep after its 24-hour window (night-independent-8) — the daily 03:30 UTC anchor when the schedule fires, and the same engine riding every maintenance run as an always-on queue reset (the weekly supersede law, added after the first daily anchor of 2026-12-12 never fired in either estate), so no parked PR can pile up across a dormant period even on a scheduler-silent day. The lane validates the refreshed lockfiles before committing; no-op weeks stay green without opening a pull request.

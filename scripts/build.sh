@@ -3,16 +3,17 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 # Cosmic Dragon gatekeeper — runs the full zylaxium verification gate.
-# Mirrors .github/workflows/ci.yml (the code lane) and re-reads the
-# proof tier table enforced by .github/workflows/proofs.yml
-# (the for-all lane) so what passes locally passes in CI.
+# The one contract (night-stellar-dragon-1): the ci.yml lane runs this
+# script itself, and the proof tier table is enforced by
+# .github/workflows/proofs.yml (the for-all lane) — so what passes
+# locally passes in CI by construction: one enumeration, zero drift.
 #
 # Usage:
 #   ./scripts/build.sh check-all       # full gate (everything CI runs)
 #   ./scripts/build.sh check-all -q    # full gate, essentials-only output
 #   ./scripts/build.sh quick           # skip slow crypto/history tests (test:fast)
 #   ./scripts/build.sh audit           # only the audit-* + format steps
-#   ./scripts/build.sh test            # only vitest:run
+#   ./scripts/build.sh test            # only the vitest test:ci run
 #   ./scripts/build.sh build           # only vite build
 #
 # Exit non-zero if any step fails. Output is streamed.
@@ -283,9 +284,11 @@ case "$MODE" in
 Usage: scripts/build.sh <mode>
 
 Modes:
-  check-all  Full CI gate (default). 17 steps: format + 10 audits + type-check + lint + test:ci + build + artifact provenance.
+  check-all  Full CI gate (default). 19 steps: format:check, 13 audits,
+             test:deno-audit, type-check, lint, test:ci, build — the
+             exact enumeration is the check_all function below.
   quick      Same as check-all but uses test:fast (skips crypto/history-io slow tests).
-  audit      Only format:check + the 10 audit-* steps.
+  audit      Only format:check + 11 audit steps (the audit_only enumeration below).
   test       Only vitest test:ci.
   build      Only vite production build.
   doctor     Environment diagnostics (Deno/Node pins, git identity, hooks,

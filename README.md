@@ -106,7 +106,7 @@ and [docs/AUDIT-ENG-2026-11.md](docs/AUDIT-ENG-2026-11.md):
 | **Offline PWA**           | Installable, service-worker precache with a digest-integrity gate (install/activate verification plus a round-robin re-verification per navigation, night-frontier-Z10 — poisoning cannot survive a bounded number of navigations), offline app shell, Web Vitals monitoring.                                                                                                                                                                                      |
 | **Accessibility first**   | Keyboard-visible focus states, ARIA dialog/radiogroup patterns, semantic status regions, `prefers-reduced-motion` support.                                                                                                                                                                                                                                                                                                                                         |
 | **Performance adaptive**  | Three-tier animation system (high/medium/low), strict touch intent detection, mobile-specific visual simplification.                                                                                                                                                                                                                                                                                                                                               |
-| **Gatekeeper parity**     | `./scripts/build.sh check-all` runs the `ci.yml` chain — format, eleven audits, type-check, lint, test:ci, build — two audits wider than CI (`audit:supply-chain` and `audit:proof-manifest` also run locally), so the local verdict and the CI verdict are the same verdict.                                                                                                                                                                                      |
+| **Gatekeeper parity**     | `./scripts/build.sh check-all` is the one contract — the `ci.yml` lane runs this same invocation (`check-all -q`, night-stellar-dragon-1), so the local verdict and the CI verdict are the same verdict by construction (the step enumeration lives in `scripts/build.sh` under `check_all`).                                                                                                                                                                      |
 
 ### vs typical health calculators
 
@@ -152,29 +152,29 @@ deno task preview   # serve the production build locally
 
 ## Core Scripts
 
-| Command                                                 | Description                                                                                                                              |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `deno task dev`                                         | Start local dev server with HMR                                                                                                          |
-| `deno task check`                                       | Svelte and TypeScript diagnostics (warnings fail the gate)                                                                               |
-| `deno task lint`                                        | ESLint with Svelte plugin (warnings fail the gate)                                                                                       |
-| `deno task test`                                        | Vitest in watch mode                                                                                                                     |
-| `deno task test:run`                                    | Single test run                                                                                                                          |
-| `deno task test:ci`                                     | CI-friendly test run (forked, 2 workers)                                                                                                 |
-| `deno task test:fast`                                   | Fast test run (excludes crypto/history-io)                                                                                               |
-| `deno task test:crypto`                                 | Run only crypto + history-io test suites                                                                                                 |
-| `deno task build`                                       | Production build                                                                                                                         |
-| `deno task preview`                                     | Serve the production build locally                                                                                                       |
-| `deno task format`                                      | Prettier auto-format                                                                                                                     |
-| `deno task format:check`                                | Prettier check (no write)                                                                                                                |
-| `deno task verify`                                      | Full local gate: format + 4 audits + check + lint + test:run + build                                                                     |
-| `./scripts/build.sh check-all`                          | Wholesale gate: format + 11 audits + type-check + lint + test:ci + build (the full `scripts/build.sh` chain)                             |
-| `./scripts/proof/run-proof.sh [report]`                 | Runtime proof harness: nineteen fail-closed runtime claims against the production build in a pinned browser                              |
-| `deno task audit:deps`                                  | Policy-gated dependency audit (blocking + allowlist-aware)                                                                               |
-| `deno task audit:axp1-znq`                              | AXP1-ZnQ (Architect's eXecution Protocol 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER) |
-| `deno task lint:fix`                                    | ESLint auto-fix                                                                                                                          |
-| `deno task clean`                                       | Remove `.svelte-kit`, `build`, `dist`, `node_modules/.cache`                                                                             |
-| `deno task zylaxium-update-version <version>`           | Sync version across all canonical files                                                                                                  |
-| `deno task zylaxium-update-version --dry-run <version>` | Preview a version update without writing                                                                                                 |
+| Command                                                 | Description                                                                                                                                                                                                                        |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deno task dev`                                         | Start local dev server with HMR                                                                                                                                                                                                    |
+| `deno task check`                                       | Svelte and TypeScript diagnostics (warnings fail the gate)                                                                                                                                                                         |
+| `deno task lint`                                        | ESLint with Svelte plugin (warnings fail the gate)                                                                                                                                                                                 |
+| `deno task test`                                        | Vitest in watch mode                                                                                                                                                                                                               |
+| `deno task test:run`                                    | Single test run                                                                                                                                                                                                                    |
+| `deno task test:ci`                                     | CI-friendly test run (forked, 2 workers)                                                                                                                                                                                           |
+| `deno task test:fast`                                   | Fast test run (excludes crypto/history-io)                                                                                                                                                                                         |
+| `deno task test:crypto`                                 | Run only crypto + history-io test suites                                                                                                                                                                                           |
+| `deno task build`                                       | Production build                                                                                                                                                                                                                   |
+| `deno task preview`                                     | Serve the production build locally                                                                                                                                                                                                 |
+| `deno task format`                                      | Prettier auto-format                                                                                                                                                                                                               |
+| `deno task format:check`                                | Prettier check (no write)                                                                                                                                                                                                          |
+| `deno task verify`                                      | Lighter local gate: format:check + 4 audits (loc, headers, branding, pwa-offline) + check + lint + test:deno-audit + test:run + build                                                                                              |
+| `./scripts/build.sh check-all`                          | Wholesale gate: the full `scripts/build.sh` `check_all` chain — format:check, the audit battery, test:deno-audit, type-check, lint, test:ci, build, `audit:artifact` closing the chain (the exact enumeration lives in the script) |
+| `./scripts/proof/run-proof.sh [report]`                 | Runtime proof harness: eighteen fail-closed runtime claims (P1a–P16, enumerated in `scripts/proof/run-proof.ts`) against the production build in a pinned browser                                                                  |
+| `deno task audit:deps`                                  | Policy-gated dependency audit (blocking + allowlist-aware)                                                                                                                                                                         |
+| `deno task audit:axp1-znq`                              | AXP1-ZnQ (Architect's eXecution Protocol 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER)                                                                                           |
+| `deno task lint:fix`                                    | ESLint auto-fix                                                                                                                                                                                                                    |
+| `deno task clean`                                       | Remove `.svelte-kit`, `build`, `dist`, `node_modules/.cache`                                                                                                                                                                       |
+| `deno task zylaxium-update-version <version>`           | Sync version across all canonical files                                                                                                                                                                                            |
+| `deno task zylaxium-update-version --dry-run <version>` | Preview a version update without writing                                                                                                                                                                                           |
 
 ## Project Layout
 
@@ -334,10 +334,11 @@ PRs and issues are welcome. The bar is the gatekeeper:
 ./scripts/build.sh check-all
 ```
 
-This mirrors the GitHub Actions `ci.yml` workflow end-to-end and adds
-two audits on top (format + 11 audits + type-check + lint + test:ci +
-build). `deno task verify` is the lighter local variant (four of the
-eleven audits, with `test:run` instead of `test:ci`). Development standards live in
+This is the one contract, not a mirror: the `ci.yml` lane runs
+`build.sh check-all -q` itself (night-stellar-dragon-1), so local and
+CI execute the identical chain and cannot drift apart. `deno task
+verify` is the lighter local variant (a four-audit slice, with
+`test:run` in place of `test:ci`). Development standards live in
 [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), release operations
 in [.github/RELEASE.md](.github/RELEASE.md). Contributions land with
 the DCO-style `Signed-off-by:` line on your commits (`git commit -s`).
@@ -402,18 +403,19 @@ the honest edges live in [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md).
 **The full vitest battery** (Vitest + Testing Library, every suite) — green on
 every commit via the CI workflow, and locally via the gatekeeper:
 
-| Lane              | What it proves                                                                                                      | One command                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Full gate         | Format + 11 audits + type-check + lint + the full test battery + production build, a superset of the `ci.yml` chain | `./scripts/build.sh check-all` |
-| Crypto lane       | AES-256-GCM, Argon2id, PBKDF2 legacy imports, history integrity vectors (Node env for native WebCrypto)             | `deno task test:crypto`        |
-| Fast lane         | The full suite minus the slow crypto/history-io files                                                               | `deno task test:fast`          |
-| Dependency policy | `deno audit` against the fail-closed allowlist (expired entries fail the gate)                                      | `deno task audit:deps`         |
+| Lane              | What it proves                                                                                                                                                                              | One command                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Full gate         | The complete `check_all` chain — format, the audit battery, type-check, lint, the full test battery, production build — the same invocation the `ci.yml` lane runs (night-stellar-dragon-1) | `./scripts/build.sh check-all` |
+| Crypto lane       | AES-256-GCM, Argon2id, PBKDF2 legacy imports, history integrity vectors (Node env for native WebCrypto)                                                                                     | `deno task test:crypto`        |
+| Fast lane         | The full suite minus the slow crypto/history-io files                                                                                                                                       | `deno task test:fast`          |
+| Dependency policy | `deno audit` against the fail-closed allowlist (expired entries fail the gate)                                                                                                              | `deno task audit:deps`         |
 
 Honest context: the suites are static + jsdom-based; the
 crypto/history-io suites run in the Node environment because jsdom's
 `crypto.subtle` is non-functional. Runtime behavior on real devices is
 covered by the PWA offline-shell audit and the runtime proof harness
-(`scripts/proof/` — nineteen fail-closed claims in a pinned browser),
+(`scripts/proof/` — the fail-closed runtime claims in a pinned browser,
+enumerated in `scripts/proof/run-proof.ts`),
 not by a device farm.
 
 ## Release Verification

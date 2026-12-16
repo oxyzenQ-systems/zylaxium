@@ -52,12 +52,14 @@ When a core file approaches a limit, split by domain, component, or service owne
 The scripts tree follows the zelynic gate discipline: one gate per file, one
 wholesale orchestrator, nothing loose at the tree root.
 
-- `scripts/build.sh` - the build/check orchestrator (mirrors the CI workflow)
+- `scripts/build.sh` - the build/check orchestrator (the one contract:
+  the CI lane invokes this script itself, night-stellar-dragon-1)
 - `scripts/gates/` - atomic audit gates, one concern per file (`check-loc.ts`,
   `check-headers.ts`, `check-branding.ts`, `check-pwa-offline-shell.ts`,
   `audit-deps.ts`, `check-dep-bans.sh` - the serde-family lockfile ban,
   the zejtron dep-bans seat)
-- `scripts/dev/` - developer tools (`version-to.sh` version manager)
+- `scripts/dev/` - developer tools (the version manager, the measurement
+  benches, the audit one-offs)
 - `scripts/ci/` - CI-lane helpers invoked by GitHub Actions workflows
 - `scripts/lib/` - shared code imported by gates (`audit-core-files.ts`)
 - `scripts/audit-allowlist.json` - gate data for the dependency-audit policy
@@ -94,7 +96,7 @@ Every workflow job declares `timeout-minutes`, and no job may set it
 above **10 minutes**. A CI lane that cannot finish inside ten minutes
 is a design defect, not a runner problem - split the lane, cache the
 install, or shrink the work. Scheduled guardians (CodeQL, maintenance,
-runtime probe) live under the same ceiling.
+runtime proof) live under the same ceiling.
 
 <!-- BMI-DISCLAIMER -->
 <!--
