@@ -10,7 +10,11 @@ import { execFileSync } from 'child_process';
 import { readFileSync } from 'node:fs';
 import path from 'path';
 import { extractChangelogHistory } from './src/lib/utils/changelog.ts';
-import { buildGitChangelog } from './src/lib/utils/git-changelog.ts';
+import {
+	buildGitChangelog,
+	gitSubjectArgs,
+	prepareGitHistory
+} from './src/lib/utils/git-changelog.ts';
 
 /**
  * Pins resolution for @noble/hashes/argon2.js whose exports field
@@ -60,19 +64,16 @@ function pinCryptoDeps(): Plugin {
  * repository's own record, never a generated artifact that can go
  * stale.
  *
- * The self-deepening law (night-mclaren-720s fix-up): CI and Vercel
- * build containers clone shallow and WITHOUT tags, so a naive read
- * finds zero tags and the plugin silently serves the ledger fallback
- * - the "no change on the live site" failure. Before resolving, a
- * clone with no tags deepens itself: `git fetch --tags --quiet` (and
- * an unshallow pass when the repo is a shallow cut, so the tag ranges
- * can actually resolve). Every fetch is guarded and best-effort: a
- * locked-down runner or an offline build falls back to the ledger
- * exactly as before - the panel never renders empty-by-construction.
+ * Git history is collected only for `vite build`, never during the
+ * hot dev server. Before resolving, the build refreshes every tag and
+ * unshallows shallow checkouts; a partial tag list is not considered
+ * complete. Fetches stay best-effort, and the history builder falls
+ * back to CHANGELOG.md if the checkout cannot provide the full window.
  */
 function changelogLatest(): Plugin {
 	const VIRTUAL_ID = 'virtual:changelog-latest';
 	const RESOLVED_ID = '\0' + VIRTUAL_ID;
+	let buildCommand = false;
 	/**
 	 * Read git safely at build time. Every command runs with stdio
 	 * guards and a try/catch fail-closed to null - a checkout with no
@@ -93,21 +94,6 @@ function changelogLatest(): Plugin {
 			return null;
 		}
 	}
-	/** The no-tags self-deepening: fetch the tag refs (and the history
-	 *  they point at) from the clone's own origin. CI tokens and
-	 *  Vercel's checkout carry auth in the remote URL; a runner that
-	 *  refuses stays on the ledger fallback. A repo that already holds
-	 *  tags (the local dev clone) never pays the fetch. */
-	function deepenIfTagless(): void {
-		const existing = gitLines(['for-each-ref', '--format=%(refname)', 'refs/tags']);
-		if (existing && existing.length > 0) return;
-		gitLines(['fetch', '--tags', '--quiet', '--no-recurse-submodules']);
-		// A shallow cut cannot walk `prevTag..tag` even with the refs in
-		// place - deepen once so the ranges resolve.
-		if (gitLines(['rev-parse', '--is-shallow-repository'])?.[0] === 'true') {
-			gitLines(['fetch', '--unshallow', '--quiet', '--no-recurse-submodules']);
-		}
-	}
 	/** Subjects (newest first) for one range string: `lower..tag`
 	 *  walks a release window, `tag..HEAD` walks the current lead, a
 	 *  bare tag is the oldest window of a small repo. A null return
@@ -115,10 +101,13 @@ function changelogLatest(): Plugin {
 	 *  the whole payload to the ledger rather than serving a half-read
 	 *  window. */
 	function subjectsFor(range: string): string[] | null {
-		return gitLines(['log', range, '--format=%s']);
+		return gitLines(gitSubjectArgs(range));
 	}
 	return {
 		name: 'changelog-latest',
+		configResolved(config) {
+			buildCommand = config.command === 'build';
+		},
 		resolveId(id) {
 			return id === VIRTUAL_ID ? RESOLVED_ID : null;
 		},
@@ -128,8 +117,10 @@ function changelogLatest(): Plugin {
 				'./package.json'
 			) as { version: string };
 			const markdown = readFileSync(path.resolve(process.cwd(), 'CHANGELOG.md'), 'utf-8');
-			deepenIfTagless();
-			const tags = gitLines(['for-each-ref', '--format=%(refname)', 'refs/tags']);
+			// Dev serves the checked-in ledger and never runs Git history
+			// discovery. Production output snapshots the complete window
+			// once, before assets are emitted.
+			const tags = buildCommand ? (prepareGitHistory(gitLines) ?? []) : [];
 			const payload = buildGitChangelog({
 				tags: tags ?? [],
 				subjectsFor,

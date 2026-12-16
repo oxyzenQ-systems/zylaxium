@@ -1450,3 +1450,4 @@ _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` ta
 
 - Match the continuity verification banner width to the responsive gauge cards.
 - Publish only the deployable build archive and its integrity/signature files; use GitHub's tag-generated source archives instead of uploading a duplicate source ZIP.
+- Fix incomplete production changelog history: refresh tags and unshallow partial clones, suppress user-configured GPG verification output in commit queries, and keep Git discovery out of the dev server.

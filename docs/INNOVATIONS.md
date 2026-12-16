@@ -1529,8 +1529,10 @@ splice is written before the release commit exists - so the panel
 shipped one release behind the repository (the owner watched
 "release v80.8.5" live on GitHub while the panel still opened on
 v80.8.4's history: the one-release-late gap, the second time it bit).
-The redesign reads the truth instead: `vite.config.ts`'s
-`changelogLatest()` plugin now shells out to git at build time
+Production builds read the Git history; the dev server uses the
+checked-in ledger and does not fetch tags or run history discovery.
+`vite.config.ts`'s `changelogLatest()` plugin reads Git during the
+production build only
 (`for-each-ref` for the tag list, `log prevTag..tag` for each range)
 and `src/lib/utils/git-changelog.ts` folds the material into the
 shipped payload. The design laws: (1) a sliding window of the last
@@ -1551,22 +1553,26 @@ trailer that folded `Acked-by: <handle>` into a subject line) drops
 whole - the artifact provenance gate stays green because the bundle
 never carries it. (4) Fail-closed fallback: a checkout with no git
 (the extracted release zip) falls back to the CHANGELOG.md extractor,
-so the panel never renders empty-by-construction. (5) The
-self-deepening law (the fix-up after the first ship went live
-unchanged): CI and Vercel build containers clone shallow and without
-tags, so the first implementation found zero tags and silently
-served the ledger fallback - the live panel showed no change at
-all. Before resolving, a clone with no tags now deepens itself:
-`git fetch --tags`, then an unshallow pass when the cut is shallow
-(the tag ranges cannot walk a depth-1 history). Both fetches are
-guarded and best-effort - a locked-down runner or an offline build
-keeps the ledger fallback, and a local clone that already holds its
-tags never pays the fetch. Verified in a simulated Vercel container
-(depth-1, zero tags): the plugin deepens, and the payload serves the
-ten-tag window with the truncation flag live. Pinned by
-`git-changelog.test.ts` (sixteen cases: the tag sort with
+so the panel never renders empty-by-construction. (5) Build-time tag
+refresh handles partial shallow clones too: every production build
+fetches the complete tag set, and a shallow clone requests an unshallow
+fetch even when it already contains older tags. This closes the case
+where a Vercel checkout appeared tagged but omitted the newest release.
+Fetch failure remains best-effort; the history builder falls back to
+the ledger if any range is unavailable. A local build uses its
+existing complete history if the remote is offline. The regression
+test creates a real depth-1 clone carrying only v80.11.0, runs the
+same preparation function as the plugin, then proves all twelve tags
+are present and `v80.10.0..v80.11.0` contains `release v80.11.0`.
+Commit queries explicitly disable `log.showSignature`, so a developer's
+global Git setting cannot turn GPG verification chatter into fake
+history entries. A production build under `log.showSignature=true`
+confirmed the release subjects remain in the emitted bundle and the
+verification chatter is absent. Pinned by `git-changelog.test.ts`
+(twenty-four cases: the tag sort with
 pre-releases below their release, the window cap and truncation flag,
-the lead section, the fallback, the leak check).
+the lead section, the fallback, the shallow-clone recovery, and the
+leak check).
 
 ## Reading order for a new maintainer
 

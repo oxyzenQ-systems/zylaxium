@@ -187,6 +187,38 @@ export function headSubjectsFor(
 	return subjectsFor(`${newestTag}..HEAD`);
 }
 
+/** Keep user-level `log.showSignature` from adding GPG verifier output
+ *  to stdout, where the build would mistake it for commit subjects. */
+export function gitSubjectArgs(range: string): string[] {
+	return ['-c', 'log.showSignature=false', 'log', range, '--format=%s'];
+}
+
+/**
+ * Refresh the tag refs and ancestry before a production build reads
+ * release windows. Vercel can provide a shallow checkout with some
+ * older tags already present; the presence of any tag is not proof
+ * that the newest tag or the range history is available. Always fetch
+ * tags, and ask shallow clones for the complete tagged history.
+ *
+ * The injected runner keeps this decision testable without allowing
+ * Git or filesystem access into the pure history fold above.
+ */
+export function prepareGitHistory(runGit: (args: string[]) => string[] | null): string[] | null {
+	const shallow = runGit(['rev-parse', '--is-shallow-repository'])?.[0] === 'true';
+	const fetched = runGit(
+		shallow
+			? ['fetch', '--unshallow', '--tags', '--quiet', '--no-recurse-submodules']
+			: ['fetch', '--tags', '--quiet', '--no-recurse-submodules']
+	);
+	if (shallow) {
+		const stillShallow = runGit(['rev-parse', '--is-shallow-repository'])?.[0] === 'true';
+		// If the unshallow fetch failed or the checkout remains shallow,
+		// do not present a partial tag window as complete history.
+		if (fetched === null || stillShallow) return null;
+	}
+	return runGit(['for-each-ref', '--format=%(refname)', 'refs/tags']);
+}
+
 /**
  * Fold one window's subjects into the shipped section: every subject
  * walks the redaction law, and a window whose every subject drops

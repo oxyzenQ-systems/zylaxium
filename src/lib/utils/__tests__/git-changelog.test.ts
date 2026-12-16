@@ -2,9 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import {
 	buildGitChangelog,
+	gitSubjectArgs,
 	headSubjectsFor,
+	prepareGitHistory,
 	redactSubject,
 	sortTags,
 	TAG_WINDOW,
@@ -83,6 +89,113 @@ describe('headSubjectsFor', () => {
 		});
 		expect(seen).toEqual(['v80.8.5..HEAD']);
 		expect(subjects).toEqual(['Internal research: night-next-1 docs sweep']);
+	});
+});
+
+describe('gitSubjectArgs', () => {
+	it('keeps user signature-verification output out of commit subjects', () => {
+		expect(gitSubjectArgs('v80.10.0..v80.11.0')).toEqual([
+			'-c',
+			'log.showSignature=false',
+			'log',
+			'v80.10.0..v80.11.0',
+			'--format=%s'
+		]);
+	});
+});
+
+describe('prepareGitHistory', () => {
+	it('refreshes tags and fully fetches ancestry from a shallow checkout', () => {
+		const calls: string[][] = [];
+		let shallowReads = 0;
+		const runGit = (args: string[]): string[] | null => {
+			calls.push(args);
+			if (args[0] === 'rev-parse') return [shallowReads++ === 0 ? 'true' : 'false'];
+			if (args[0] === 'for-each-ref') return ['refs/tags/v80.11.0'];
+			return [];
+		};
+
+		expect(prepareGitHistory(runGit)).toEqual(['refs/tags/v80.11.0']);
+
+		expect(calls).toEqual([
+			['rev-parse', '--is-shallow-repository'],
+			['fetch', '--unshallow', '--tags', '--quiet', '--no-recurse-submodules'],
+			['rev-parse', '--is-shallow-repository'],
+			['for-each-ref', '--format=%(refname)', 'refs/tags']
+		]);
+	});
+
+	it('refreshes tags in a complete checkout without an unshallow request', () => {
+		const calls: string[][] = [];
+		const runGit = (args: string[]): string[] | null => {
+			calls.push(args);
+			if (args[0] === 'rev-parse') return ['false'];
+			if (args[0] === 'for-each-ref') return ['refs/tags/v80.11.0'];
+			return [];
+		};
+
+		expect(prepareGitHistory(runGit)).toEqual(['refs/tags/v80.11.0']);
+
+		expect(calls).toEqual([
+			['rev-parse', '--is-shallow-repository'],
+			['fetch', '--tags', '--quiet', '--no-recurse-submodules'],
+			['for-each-ref', '--format=%(refname)', 'refs/tags']
+		]);
+	});
+
+	it('falls back instead of trusting a shallow clone when unshallowing fails', () => {
+		let shallowReads = 0;
+		const runGit = (args: string[]): string[] | null => {
+			if (args[0] === 'rev-parse') {
+				shallowReads++;
+				return ['true'];
+			}
+			if (args[0] === 'fetch') return null;
+			throw new Error('partial refs must not be read as complete history');
+		};
+
+		expect(prepareGitHistory(runGit)).toBeNull();
+		expect(shallowReads).toBe(2);
+	});
+
+	it('recovers a missing newest release from a partial-tag shallow clone', () => {
+		const root = mkdtempSync(path.join(tmpdir(), 'zylaxium-changelog-'));
+		const source = path.join(root, 'source');
+		const checkout = path.join(root, 'checkout');
+		const git = (cwd: string, args: string[]): string =>
+			execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+
+		try {
+			execFileSync('git', ['init', '--initial-branch=main', source], { stdio: 'ignore' });
+			git(source, ['config', 'user.name', 'Changelog Proof']);
+			git(source, ['config', 'user.email', 'proof@example.invalid']);
+			git(source, ['config', 'commit.gpgsign', 'false']);
+			git(source, ['config', 'tag.gpgSign', 'false']);
+			for (let minor = 0; minor <= 11; minor++) {
+				writeFileSync(path.join(source, 'release.txt'), `release ${minor}\n`);
+				git(source, ['add', 'release.txt']);
+				git(source, ['commit', '-m', `release v80.${minor}.0`]);
+				git(source, ['tag', `v80.${minor}.0`]);
+			}
+
+			execFileSync('git', ['clone', '--depth=1', '--branch=main', `file://${source}`, checkout], {
+				stdio: 'ignore'
+			});
+			const tagsBefore = git(checkout, ['tag', '--list', 'v*']).trim().split('\n');
+			expect(tagsBefore).toHaveLength(1);
+			expect(git(checkout, ['rev-parse', '--is-shallow-repository']).trim()).toBe('true');
+
+			const tags = prepareGitHistory((args) => git(checkout, args).split('\n').filter(Boolean));
+
+			expect(git(checkout, ['rev-parse', '--is-shallow-repository']).trim()).toBe('false');
+			expect(tags).toHaveLength(12);
+			expect(git(checkout, ['tag', '--list', 'v*']).trim().split('\n')).toHaveLength(12);
+			expect(git(checkout, ['log', '--format=%s', 'v80.10.0..v80.11.0']).trim()).toBe(
+				'release v80.11.0'
+			);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
 	});
 });
 

@@ -24,7 +24,7 @@ before relying on a specific number, path, or symbol name.
 | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md)         | The contributor behavior contract: Boring-and-Serious standards and enforcement                                                                                                        |
 | [AI_AGENTS_READ_THIS.md](../AI_AGENTS_READ_THIS.md) | The AI agent contract: what to refuse, what stays welcome                                                                                                                              |
 | [LICENSE](../LICENSE)                               | AGPL-3.0-only, the full text                                                                                                                                                           |
-| [CHANGELOG.md](../CHANGELOG.md)                     | The release ledger (Keep a Changelog), fed by scripts/dev/version-to.sh — also the no-git fallback the build-time floating changelog reads (night-mclaren-720s)                        |
+| [CHANGELOG.md](../CHANGELOG.md)                     | The release ledger and dev/no-git fallback; production builds snapshot the latest ten release-tag windows from Git (night-mclaren-720s)                                                |
 
 ## Long-form documents (this directory)
 
