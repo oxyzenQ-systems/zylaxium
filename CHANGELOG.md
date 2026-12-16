@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.9.1
 v80.9.0
 v80.9.0-rc.1
 v80.8.5
@@ -49,10 +50,32 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.9.1]
+
+### Changed
+
+- **** _(gpg: Signature made Thu 17 Dec 2026 12:22:10 AM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-mclaren-720s fix incomplete release history builds** _(f4a301c)_
+- **** _(gpg: Signature made Wed 16 Dec 2026 11:59:04 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-consistent-1 remove duplicate source release asset** _(053fe9a)_
+- **** _(gpg: Signature made Wed 16 Dec 2026 11:47:35 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-consistent-1 match continuity banner width** _(2b16d9d)_
+
+### Chore
+
+- **maintenance deps weekly** _(35c72b8)_
+
 ## [80.9.0]
 
 ### Changed
 
+- **release v80.9.0 long-horizon stars.** _(df9bfdc)_
 - **** _(gpg: Signature made Wed 16 Dec 2026 11:17:03 PM WIB)_
 - **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
 - **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
@@ -1445,9 +1468,3 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
-
-### Changed
-
-- Match the continuity verification banner width to the responsive gauge cards.
-- Publish only the deployable build archive and its integrity/signature files; use GitHub's tag-generated source archives instead of uploading a duplicate source ZIP.
-- Fix incomplete production changelog history: refresh tags and unshallow partial clones, suppress user-configured GPG verification output in commit queries, and keep Git discovery out of the dev server.
