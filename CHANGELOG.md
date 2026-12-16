@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.9.0-rc.1
 v80.8.5
 v80.8.4
 v80.8.3
@@ -47,10 +48,22 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.9.0-rc.1]
+
+### Changed
+
+- **Internal research: night-mclaren-720s the changelog plugin deepens its own clone when the build container carries no tags** _(b18a296)_
+- **Internal research: night-mclaren-720s remove the two dead declarations CodeQL flagged** _(23b0abf)_
+- **Internal research: night-mclaren-720s the floating changelog reads git tag ranges at build time** _(1e05ac2)_
+- **night-depth-cleanup-Z-2: the master stale-reference sweep - source code is the truth** _(83daf92)_
+- **Internal research: night-frontier-Z12 — the fair peer set measured: Hadal-2** _(9c5bb54)_
+- **Internal research: night-frontier-Z11 — the continuity verdict made visible, the seal-all pass, and the eighth for-all theorem** _(f769644)_
+
 ## [80.8.5]
 
 ### Changed
 
+- **release v80.8.5 long-horizon stars.** _(5f088e5)_
 - **Internal research: night-signature-1 — the logo's detached signature lane documented** _(5ae8fba)_
 - **Internal research: night-depth-cleanup-Z-1 — sync the living docs and the manifest to the renamed master plate** _(db84c4e)_
 - **** _(gpg: Signature made Tue 15 Dec 2026 03:15:27 PM WIB)_
@@ -1402,8 +1415,3 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
-
-### Added
-
-- **Internal research: night-frontier-Z11 — the continuity verdict made visible, the seal-all pass, and the eighth for-all theorem** — the ledger continuity audit gained its user-facing surface (`ContinuityBanner.svelte` in the gauge section: verified / violated / unanchored with the vault's verdict / locked, with honest silence while there is nothing to verify, i18n-complete in all four locales); a proven unlock now immediately seals every still-plaintext health key (`at-rest-seal-all.ts`, wired at the cold-load unlock door: one ledger-lock section, already-sealed values skipped byte-identical, the witness untouched by construction); and the for-all proof tier gained the ledger chain tamper theorem (`proofs/ledger-chain-tamper-for-all.test.ts`: 379 cases over the bounded edit / truncation / permutation / replay / insertion domain plus the stride-boundary window, 2274 identity proofs against an independent raw-WebCrypto reference in plain and keyed modes on the cold, pristine-primed, and warm cache paths — 315 flips, 64 no-ops, under a second). Deepening only: no new CLI flags, no new product surfaces beyond the banner, no format changes, no version-family movement.
-- **Internal research: night-frontier-Z12 — the fair peer set measured: Hadal-2** — the hadal benchmark's own honest limit ("the fair peer set is not BMI calculators at all") is answered with measurements: `docs/ecosystem-depth-hadal-2.md` measures the local-first vault class on one machine in one session (KeePassXC 2.7.4 via `keepassxc-cli` at 100/2000/10000-entry corpora — unlock, single-entry write with the KDBX per-save re-derivation measured at ~1x the calibrated KDF, tamper refusal at every size; the pass physics via gpg 2.4.7 — public-key insert, cold/warm decrypt, the whole-vault spawn wall measured at 578 s for 2,000 secrets) against this tree's own instruments run the same day (chain-bench 8.1 ms warm-append and kdf-bench 218.6 ms wasm Argon2id at the 2,000-record horizon). Two hypotheses measured and refuted (the write path is derivation-dominated, not byte-dominated; gpg's cold S2K premium is invisible under the process floor). Bitwarden carries the honest NO (a server account is a precondition — nothing honest to measure offline). The reproducible protocol rides as `scripts/dev/fair-peer-bench.ts`. The platform watchlist is verified for the first time and recorded in `DORMANT.md` (five triggers, zero pending: the Vite 8 / SvelteKit 3 majors already landed through the dependency lanes; Storage Buckets stays Chromium-only; OPFS sync handles are spec'd; no WebCrypto zeroization API; SLSA v1.1 noted). No product code changed; docs and a measurement script only.
