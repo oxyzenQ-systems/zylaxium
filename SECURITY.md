@@ -33,12 +33,22 @@ We actively maintain and provide security patches for the following versions:
 
 We deeply appreciate responsible disclosure and take all reports seriously.
 
+**Do not open a public GitHub issue for security problems.**
+
 ### Sensitive Security Issues
 
-1. Use the [GitHub Security Advisories](https://github.com/oxyzenQ-systems/zylaxium/security/advisories/new) feature to report issues privately.
+1. Use GitHub's **private vulnerability reporting** on this repository:
+   _Security tab → "Report a vulnerability"_. If that button is disabled
+   on your view, open a **draft security advisory** instead
+   ([Security → Advisories → New draft security advisory](https://github.com/oxyzenQ-systems/zylaxium/security/advisories/new)) —
+   both routes reach the maintainer privately.
 2. Provide detailed steps to reproduce the vulnerability.
 3. Include environment details: browser, OS, Deno version, and Node version when relevant.
 4. If applicable, describe the potential impact (data exposure, privilege escalation, etc.).
+
+You will get an acknowledgment within the response window below; fixes
+ship on `main` with credit in the changelog unless you prefer to stay
+anonymous.
 
 > [!WARNING]
 > Please **do not** disclose security vulnerabilities publicly (e.g., via standard GitHub issues, social media, or blog posts) until a patch has been released and users have had reasonable time to update.
@@ -54,6 +64,11 @@ Our maintenance team is committed to addressing security concerns promptly:
 - **Initial Acknowledgment:** Within 48 hours of report submission.
 - **Triage & Assessment:** Within 72 hours — we will confirm the vulnerability, assess severity, and communicate our planned response.
 - **Patch Development:** Prioritized above all feature development. Critical vulnerabilities (data exposure, auth bypass) target a patch within 7 days. Lower-severity issues are scheduled for the next release.
+
+**Coordinated disclosure:** we ask for up to **90 days** before public
+disclosure of a reported vulnerability, so a fix can land and users can
+update. We will not pursue anyone who reports in good faith and honors
+that window.
 
 ## Scope
 

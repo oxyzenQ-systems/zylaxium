@@ -15,7 +15,7 @@ names, and the retired name stays reserved for the historical releases
 (see TRADEMARK.md 1.1 and BRANDING.md 2.3).
 See TRADEMARK.md for usage terms.
 
-Forking policy (summary — see TRADEMARK.md and README.md for full text):
+Forking policy (summary — see TRADEMARK.md §2.3, §3.1 and §4 for full text):
 - Contribution forks (PRs back to upstream): allowed without permission.
   Keep the zylaxium name/branding unchanged.
 - Non-contribution forks (rebrand, relaunch, derivative product): require
@@ -29,3 +29,8 @@ offline shell, and the repository source — ship the same source of
 truth (see verify.sh and scripts/build.sh).
 
 Repository: https://github.com/oxyzenQ-systems/zylaxium
+
+Notice revision: 1.0 (2026-12-16) — versioned alongside the trademark
+policy; the version in force for a given use is the version published
+at the time of that use. Earlier unversioned state is recorded in
+git history.

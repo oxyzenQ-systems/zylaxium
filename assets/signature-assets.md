@@ -5,30 +5,70 @@
 
 # asset signature checksums
 
-The LTS supply-chain lock for the brand surface: every image under
-`assets/`, `static/assets/`, and `static/images/` (the five demo
-captures, the 1254x1254 logo master plate, the eight PWA logo
-derivatives the manifest and the service worker ship, and the four web
-images the client serves) carries a recorded BLAKE3 digest, so a
-future swap, duplicate, or re-encoded fake of the logo is detectable
-against the committed bytes. The digests were produced with
-`b3sum 1.8.7` (the BLAKE3 team's canonical CLI) and cross-verified
-against an independent BLAKE3 implementation before landing; the CLI
-binary itself was proven against the published BLAKE3 known-answer
-vectors (the empty string and `abc` digests) because the 1.8.7 release
-ships no checksum asset of its own.
+Three-lane evidence checksums for every image under `assets/`,
+`static/assets/`, and `static/images/` — the authenticity record for
+LTS usage. BLAKE3 is the fast primary lane, SHA-512 the classical
+independent lane, and SHAKE256 (NIST SHA-3 XOF, fixed 64-byte output)
+the algorithm-diversity lane: three hash families, one signed set, so
+no single digest or toolchain revision stands between an asset and its
+proof. The set covers the five demo captures, the 1254x1254 logo
+master plate, the eight PWA logo derivatives the manifest and the
+service worker ship, and the four web images the client serves. A logo
+that does not reproduce its digests here is a fake, a duplicate, or a
+silent re-encode, and none of those ships: the digests are the one
+command any release, mirror, or fork page can run before trusting an
+image file.
 
-Verify every signed asset against the committed digests:
+The BLAKE3 digests were computed with `b3sum 1.8.7` (the BLAKE3 team's
+canonical CLI) and cross-verified against an independent BLAKE3
+implementation before landing; the CLI binary itself was proven against
+the published BLAKE3 known-answer vectors (the empty string and `abc`
+digests) because the 1.8.7 release ships no checksum asset of its own.
+The SHA-512 and SHAKE256 lanes joined as the night-master-hardening-1
+evidence standard (2026-12-16), generated over the identical tracked
+bytes as the BLAKE3 lane — one signed set, three sidecars. The
+machine-readable sidecars are
+[signature.b3sum](signature.b3sum),
+[signature.sha512sum](signature.sha512sum), and
+[signature.shake256](signature.shake256), kept in `digest  path`
+format so the checks below are the whole protocol.
+
+## verify
+
+From the repository root. Lane one needs b3sum on PATH (the CI
+wholesale seat installs it; otherwise `cargo install b3sum --locked`);
+lane two needs only GNU coreutils; lane three needs any Python 3,
+because openssl's `-shake256` default output length varies by version
+and distro while `hashlib.shake_256(...).hexdigest(64)` is fixed and
+consistent:
 
 ```bash
 b3sum -c assets/signature.b3sum
+sha512sum -c assets/signature.sha512sum
+
+while read -r expected path; do
+    computed=$(python3 -c "import hashlib,sys; \
+print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" "$path")
+    [ "$computed" = "$expected" ] && echo "$path: OK" || echo "$path: FAILED"
+done < assets/signature.shake256
 ```
 
-Or regenerate the digests by hand and compare against the table:
+Every line prints OK, or the lane exits non-zero (lanes one and two)
+or prints FAILED (lane three) naming the file that failed or went
+missing — treat any such verdict as a fake or corrupted asset and do
+not ship it. One lane disagreeing with the others is itself a
+finding: regenerate nothing until the cause is named in a commit.
 
-```bash
-b3sum assets/*.png static/assets/*.png static/images/*.webp | sort -k2
-```
+The wholesale gate runs this protocol automatically:
+`scripts/gates/check-signature-assets.sh`, wired as the gate-keepers
+signature-assets section, executes all three lanes on every push,
+holds the set contract (three sidecars, one identical path set, the
+extend inventory), and sweeps magic bytes so an image in a format the
+extend pattern does not name fails by name. The b3sum lane skips with
+a warning on a minimal machine without the tool; the CI wholesale seat
+installs the pinned version and enforces the lane there.
+
+## signed set
 
 | file                                            | bytes   | blake3                                                             |
 | ----------------------------------------------- | ------- | ------------------------------------------------------------------ |
@@ -60,13 +100,9 @@ repository root, `assets/zbmi-original-logo-2026.png`, beside its
 signature manifest — the same layout and naming pattern the sibling
 zelynic project uses (`zelynic-original-logo-2026.png`) — kept out of
 the deployed client on purpose because the service worker precaches
-`static/` only (see BRANDING 3.1).
-
-When an asset legitimately changes, refresh the matching row and the
-matching `signature.b3sum` line in the same commit that replaces the
-file. `scripts/gates/check-signature-assets.sh` enforces both
-directions in the gate-keepers lane: a modified or unlisted image
-fails the gate, and so does a listed file that vanished.
+`static/` only (see BRANDING 3.1). This documentation and the sidecar
+set stay outside the signed set by construction: a manifest can never
+cover itself.
 
 ## the logo's detached signature (assets/zbmi-original-logo-2026.png.asc)
 
@@ -98,6 +134,42 @@ the owner's console on 2026-12-15 (commit 6423d02) with
 --detach-sign`; re-signing is the same command, and a re-encoded logo
 needs a fresh signature in the same commit as its new manifest row or
 the old `.asc` fails verification exactly as it should.
+
+## extend
+
+When a file joins or leaves the signed set (new image, re-encode,
+format change), regenerate all three sidecars over the same set in
+the same commit — one lane refreshed without its siblings is the
+drift the set exists to prevent. The three regeneration commands
+(every raster format the gate scans lands here the same way):
+
+```bash
+find assets static/assets static/images -type f \
+    \( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' \
+    -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.svg' \
+    -o -iname '*.avif' -o -iname '*.ico' \) | sort | xargs b3sum \
+    > assets/signature.b3sum
+
+find assets static/assets static/images -type f \
+    \( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' \
+    -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.svg' \
+    -o -iname '*.avif' -o -iname '*.ico' \) | sort | xargs sha512sum \
+    > assets/signature.sha512sum
+
+find assets static/assets static/images -type f \
+    \( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' \
+    -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.svg' \
+    -o -iname '*.avif' -o -iname '*.ico' \) | sort | while read -r f; do
+    printf '%s  %s\n' "$(python3 -c "import hashlib,sys; print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" "$f")" "$f"
+done > assets/signature.shake256
+```
+
+1. Run the three commands from the repository root.
+2. Update the table above in the same commit — the doc and the
+   sidecars must never disagree about the signed set.
+3. State why the bytes changed in the commit message (new artwork,
+   re-encode, format change): a digest that moves without an
+   explanation is the duplicate the signed set exists to catch.
 
 <!-- BMI-DISCLAIMER -->
 <!--

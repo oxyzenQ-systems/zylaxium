@@ -9,6 +9,20 @@ Thank you for considering a contribution. This guide covers how to set up, devel
 
 By participating in this project — issues, pull requests, reviews, or any official representation of it — you agree to uphold the [Code of Conduct](../CODE_OF_CONDUCT.md): the Boring-and-Serious engineering standards and the four-step enforcement ladder it defines.
 
+## Contributor License Agreement
+
+zylaxium is dual-licensed (AGPL-3.0-only + Commercial), so contributions
+ride on the [Contributor License Agreement](../CLA.md): it grants the
+Owner the right to relicense your Contribution — including into the
+commercial lane — while you keep full copyright of your own work.
+There is no separate document to sign: the DCO-style `Signed-off-by:`
+line is the acceptance. Sign every commit with `git commit -s` (the
+flag appends the line from your configured git identity), or comment
+`I have read the CLA and I agree` on the pull request. A CI gate
+enforces the acceptance on every pull request (the failing check
+names the fix; CLA.md section 6 documents the exemptions). The full
+terms and the acceptance options live in [CLA.md](../CLA.md).
+
 ## Table of Contents
 
 - [Getting Started](#getting-started)
@@ -147,7 +161,15 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) to automatic
 <type>(<scope>): <description>
 
 [optional body]
+
+Signed-off-by: Your Name <you@example.com>
 ```
+
+The `Signed-off-by:` trailer is required on every commit (produce it
+with `git commit -s`) — it is the DCO acceptance of the
+[CLA](../CLA.md), and the CLA/DCO gate marks a pull request failing
+until every commit carries it or the author comments the agreeing
+words the CLA names.
 
 ### Types
 
