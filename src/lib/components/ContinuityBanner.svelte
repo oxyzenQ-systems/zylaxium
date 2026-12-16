@@ -119,7 +119,7 @@
 </script>
 
 {#if !hidden}
-	<div class="continuity-banner tone-{tone}" role="status">
+	<div class="continuity-banner gauge-container tone-{tone}" role="status">
 		<span class="continuity-icon" aria-hidden="true">
 			{#if tone === 'ok'}
 				<ShieldCheck size={20} strokeWidth={1.75} />
