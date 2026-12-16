@@ -91,7 +91,6 @@ const PW = 'seal-all battery passphrase';
 
 const HISTORY = STORAGE_KEYS.HISTORY;
 const GOAL = STORAGE_KEYS.BMI_GOAL;
-const GOAL_START = STORAGE_KEYS.BMI_GOAL_START;
 
 const HISTORY_RECORDS = [
 	{ timestamp: 1_700_000_000_000, bmi: 22.5, height: 175, weight: 70, age: 30 },
@@ -99,7 +98,6 @@ const HISTORY_RECORDS = [
 ];
 const HISTORY_JSON = JSON.stringify(HISTORY_RECORDS);
 const GOAL_JSON = JSON.stringify({ targetBmi: 22.4 });
-const GOAL_START_JSON = JSON.stringify({ startBmi: 24.1 });
 
 /** Simulate the cold locked load: the volatile session and cache are gone. */
 function coldLockedLoad(): void {
