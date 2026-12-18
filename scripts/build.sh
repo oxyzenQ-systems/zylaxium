@@ -146,10 +146,10 @@ doctor() {
     node_ver="$(node --version)"
     node_major="${node_ver#v}"
     node_major="${node_major%%.*}"
-    if [ "$node_major" -ge 22 ] && [ "$node_major" -lt 27 ]; then
-      doctor_ok "Node ${node_ver} inside the engines range (>=22 <27)"
+    if [ "$node_major" -eq 24 ]; then
+      doctor_ok "Node ${node_ver} inside the engines range (24.x)"
     else
-      doctor_fail "Node ${node_ver} outside the engines range (>=22 <27)"
+      doctor_fail "Node ${node_ver} outside the engines range (24.x)"
       health=1
     fi
   else

@@ -110,7 +110,7 @@
 		"url": "git+https://github.com/oxyzenQ-systems/zylaxium.git"
 	},
 	"engines": {
-		"node": ">=22 <27"
+		"node": "24.x"
 	},
 	"description": "Privacy-first BMI, TDEE, and body-composition companion with offline support, encrypted backups, progress charts, and a responsive zylaxium UI.",
 	"dependencies": {

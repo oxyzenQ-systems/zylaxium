@@ -27,8 +27,8 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  NODE_VERSION: 26
-  VERCEL_NODE_RUNTIME: nodejs26.x
+  NODE_VERSION: 24
+  VERCEL_NODE_RUNTIME: nodejs24.x
 
 jobs:
   audit:
@@ -44,6 +44,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0, SHA pin
         with:
           node-version: ${{ env.NODE_VERSION }}
+          check-latest: true
 
       - name: Read .tool-versions pins
         id: tool-versions

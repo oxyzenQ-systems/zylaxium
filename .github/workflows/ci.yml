@@ -53,8 +53,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: 26
-  VERCEL_NODE_RUNTIME: nodejs26.x
+  NODE_VERSION: 24
+  VERCEL_NODE_RUNTIME: nodejs24.x
 
 jobs:
   check:
@@ -83,6 +83,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0, SHA pin
         with:
           node-version: ${{ env.NODE_VERSION }}
+          check-latest: true
+
+      - name: Check Node runtime policy
+        run: node scripts/gates/check-node-runtime.mjs
 
       - name: Read .tool-versions pins
         id: tool-versions

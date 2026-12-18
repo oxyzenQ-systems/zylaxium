@@ -12,7 +12,7 @@ This guide is the wake-up checklist for zylaxium after a quiet period of 1-5 yea
 - App: zylaxium
 - Version: `80.9.2`
 - Toolchain: Deno `2.9.8` from `.tool-versions`
-- Node range: `>=22 <27`
+- Node range: `24.x`
 - Framework: SvelteKit 3, Svelte 5, TypeScript
 - Engine toolchain: Rust `1.98.1` pinned in `engine/argon2id/rust-toolchain.toml` (only needed to rebuild the wasm KDF artifact via `scripts/ci/wasm-provenance.sh --refresh`; the embedded artifact is verified against the crate in CI without a local Rust install)
 - Deployment target: Vercel with `@sveltejs/adapter-vercel`
@@ -131,7 +131,7 @@ Always run `deno task audit:pwa-offline` after changing [src/service-worker/inde
 
 - Local production build: `deno task build`
 - Preview production build: `deno task preview`
-- Vercel runtime: `nodejs26.x` in workflows
+- Vercel runtime: `nodejs24.x` in workflows and adapter configuration
 - Release tags: `v<major>.<minor>.<patch>` (pre-release: `-<suffix>`)
 - Version sync: `deno task zylaxium-update-version <version>`
 
@@ -180,3 +180,22 @@ Do not edit version strings manually across files.
   If you find a discrepancy, please open a PR — the doc is wrong, not
   the source.
 -->
+
+## Node runtime security
+
+The project selects Node 24.x for Node builds and Vercel functions. The
+adapter sets the function runtime explicitly. The Vercel build checks the
+generated function configurations before deployment. Deno remains the
+local toolchain.
+
+The Node Runtime workflow runs daily and on demand. It resolves the latest
+24.x patch and compares it with the official Node release index. CI also
+checks the repository's runtime settings. A failed scheduled run needs
+investigation, including checking the Node release index and action logs.
+
+For the first deployment after this change, select 24.x in Vercel Project
+Settings under Build and Deployment, then redeploy. Confirm the build log
+reports Node 24 and the generated function runtime is nodejs24.x. Vercel
+manages the exact patch version. Existing deployments need a new deployment
+to pick up this repository's runtime change. Review Node's security advisories
+and migrate the major version before Node 24 reaches end of support.

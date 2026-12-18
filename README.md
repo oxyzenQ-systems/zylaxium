@@ -121,7 +121,7 @@ and [docs/AUDIT-ENG-2026-11.md](docs/AUDIT-ENG-2026-11.md):
 ### Requirements
 
 - [Deno](https://deno.com) 2.9.8 — exact version pinned in `.tool-versions`
-- Node.js 22–26 (the tooling `engines` range) for editor integrations
+- Node.js 24.x (the tooling `engines` range) for editor integrations
 
 ### Run locally
 

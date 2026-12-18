@@ -172,9 +172,16 @@ function getLocalGitInfo(): { sha: string; branch: string } {
 	return { sha, branch };
 }
 
-const adapterOptions = process.env.VERCEL_NODE_RUNTIME
-	? { runtime: process.env.VERCEL_NODE_RUNTIME }
-	: {};
+// Vercel functions must use the supported runtime even when the dashboard
+// has a different default. Deno can run local tooling, while Vercel builds
+// run under Node.js.
+if (!('Deno' in globalThis) && process.versions.node.split('.')[0] !== '24') {
+	throw new Error('zylaxium requires Node.js 24.x for Node builds');
+}
+if (process.env.VERCEL_NODE_RUNTIME && process.env.VERCEL_NODE_RUNTIME !== 'nodejs24.x') {
+	throw new Error('VERCEL_NODE_RUNTIME must be nodejs24.x');
+}
+const adapterOptions = { runtime: 'nodejs24.x' as const };
 
 // Export async config function
 export default function config({ mode }: { mode: string }): UserConfig {

@@ -26,8 +26,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: 26
-  VERCEL_NODE_RUNTIME: nodejs26.x
+  NODE_VERSION: 24
+  VERCEL_NODE_RUNTIME: nodejs24.x
   # The LTS trust anchor (the oxyzenQ GPG identity): the master key is
   # certification-only ([C]), so every live signature comes from a
   # subkey and the identity is pinned at the primary fingerprint. Every
@@ -67,6 +67,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0, SHA pin
         with:
           node-version: ${{ env.NODE_VERSION }}
+          check-latest: true
 
       # Tag names are attacker-influenced input (anyone with write access can
       # create a ref). Every run: block consumes the tag through an `env:`
@@ -195,6 +196,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0, SHA pin
         with:
           node-version: ${{ env.NODE_VERSION }}
+          check-latest: true
 
       - name: Read .tool-versions pins
         id: tool-versions

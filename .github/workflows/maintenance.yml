@@ -21,8 +21,8 @@ env:
   OWNER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
   BASE_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  NODE_VERSION: 26
-  VERCEL_NODE_RUNTIME: nodejs26.x
+  NODE_VERSION: 24
+  VERCEL_NODE_RUNTIME: nodejs24.x
   # Single source of truth for the Rust engine toolchain version (the
   # zelynic Dragon Guard lineage). Kept in sync with
   # engine/argon2id/rust-toolchain.toml and engine/argon2id/Cargo.toml
@@ -54,6 +54,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0, SHA pin
         with:
           node-version: ${{ env.NODE_VERSION }}
+          check-latest: true
 
       - name: Read .tool-versions pins
         id: tool-versions
