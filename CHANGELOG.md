@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.9.3
 v80.9.2
 v80.9.1
 v80.9.0
@@ -51,10 +52,36 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.9.3]
+
+### Changed
+
+- **** _(gpg: Signature made Fri 18 Dec 2026 09:58:06 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-rebrand-1. Migrate disclaimer markers and verify historical evidence digests** _(d24a001)_
+- **** _(gpg: Signature made Fri 18 Dec 2026 09:46:14 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-hunter-1. Match canonical disclaimer formatting** _(e3fe6e5)_
+- **** _(gpg: Signature made Fri 18 Dec 2026 09:43:33 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-hunter-1. Restore documentation disclaimer placement** _(8b124e1)_
+- **** _(gpg: Signature made Fri 18 Dec 2026 09:39:52 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-hunter-1. Fix workflow and documentation gates** _(7a4cce4)_
+- **** _(gpg: Signature made Fri 18 Dec 2026 09:35:53 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-hunter-1. Harden Node runtime and anchor brand origin checksum** _(b76e572)_
+
 ## [80.9.2]
 
 ### Changed
 
+- **release v80.9.2 long-horizon stars.** _(f87fcef)_
 - **Internal research: night-masterclass-branding-1 brand origin provenance record** _(ea37a59)_
 
 ### Chore
