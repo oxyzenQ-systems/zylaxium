@@ -163,8 +163,6 @@ Do not edit version strings manually across files.
 - Treat service worker changes as security-sensitive.
 - Hosted telemetry must never receive BMI values, history, passphrases, keys, backup payloads, or decrypted imports.
 
-<!-- BMI-DISCLAIMER -->
-
 ## Node runtime security
 
 The project selects Node 24.x for Node builds and Vercel functions. The
@@ -183,6 +181,8 @@ reports Node 24 and the generated function runtime is nodejs24.x. Vercel
 manages the exact patch version. Existing deployments need a new deployment
 to pick up this repository's runtime change. Review Node's security advisories
 and migrate the major version before Node 24 reaches end of support.
+
+<!-- BMI-DISCLAIMER -->
 
 <!--
   Documentation Disclaimer — read before relying on any data point.
