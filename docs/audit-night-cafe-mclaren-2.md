@@ -165,7 +165,7 @@ paper. Result: **ALL PASS, zero divergence** (36 checks).
 
 This audit captured package-manager commands before the Deno migration. Those snippets document the original experiment; current equivalent commands use `deno task` and the committed `deno.lock`.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

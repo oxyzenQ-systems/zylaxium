@@ -97,7 +97,7 @@ bytes:
 b3sum assets/*.png static/assets/*.png static/images/*.webp | sort -k2
 ```
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

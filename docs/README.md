@@ -95,7 +95,7 @@ before relying on a specific number, path, or symbol name.
 | `pr-ship.yml`        | zylaxium Guard - Task Ship                | push (night-*), dispatch     | The task ship lane for human-pushed `night-*` research branches: opens the task pull request, rebase-merges (the ruleset's merge-method law) once the five push-event review lanes on the head are green, then deletes the head branch                                                                                                                                           |
 | `cla-dco.yml`        | zylaxium Guard - CLA/DCO Gate             | pull_request                 | The CLA/DCO acceptance lane (night-master-hardening-1): read-only REST verdict over the PR's commits and comments - one of the two CLA.md acceptances or an exemption (owner, bot, cla-exempt label) must hold, or the check stays red; rides the harden-dns defense and the fixture-proven verdict engine                                                                       |
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

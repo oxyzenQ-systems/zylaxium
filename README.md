@@ -617,7 +617,7 @@ for the commercial ladder; trademark questions route through
 
 <p align="center"><sub>built with curiosity</sub></p>
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

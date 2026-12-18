@@ -1584,7 +1584,7 @@ leak check).
 `scripts/build.sh` -> `scripts/gate-keepers.sh` -> `RULES.md` ->
 `DORMANT.md`.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

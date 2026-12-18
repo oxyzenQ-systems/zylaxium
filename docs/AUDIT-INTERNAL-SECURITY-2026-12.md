@@ -209,7 +209,7 @@ and that simplicity is what makes this audit short and re-checkable. External
 readers who arrive skeptical should start from section 6: the commands take
 minutes, and every claim above fails loudly if the tree ever drifts from them.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

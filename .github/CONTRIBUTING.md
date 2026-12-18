@@ -244,7 +244,7 @@ fix(css): resolve backdrop-filter regression on iOS Safari
 
 Open an [issue](https://github.com/oxyzenQ-systems/zylaxium/issues) for questions, feature proposals, or architectural discussions.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

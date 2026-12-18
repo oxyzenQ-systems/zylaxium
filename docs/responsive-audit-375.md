@@ -157,7 +157,7 @@ fixed and re-measured; everything else verified at peak. The audit
 stands as the baseline for the 375 x 667 floor and should be re-run
 after any layout-level change to the pager sections or modal shells.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

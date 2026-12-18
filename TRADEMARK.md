@@ -187,7 +187,7 @@ _This policy is versioned: each revision carries a date and a change note at the
 © 2025-2026 rezky_nightky (oxyzenQ). All rights reserved.
 zylaxium, zbmi, and the zylaxium logo are trademarks of rezky_nightky (oxyzenQ).
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

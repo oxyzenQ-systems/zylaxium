@@ -109,7 +109,7 @@ watchdog wall plus the platform's merge latency), and the `pr-ship`
 merge seat (45 - it waits for five whole review lanes on the head).
 Every other job in the tree rides the ten-minute ceiling.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

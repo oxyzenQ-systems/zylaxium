@@ -182,7 +182,7 @@ manages the exact patch version. Existing deployments need a new deployment
 to pick up this repository's runtime change. Review Node's security advisories
 and migrate the major version before Node 24 reaches end of support.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

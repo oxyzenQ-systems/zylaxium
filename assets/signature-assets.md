@@ -171,7 +171,7 @@ done > assets/signature.shake256
    re-encode, format change): a digest that moves without an
    explanation is the duplicate the signed set exists to catch.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

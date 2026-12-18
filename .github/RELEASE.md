@@ -209,7 +209,7 @@ A suffix (`v<major>.<minor>.<patch>-<suffix>`, e.g. `v80.0.0-night.1`) publishes
 
 Fix forward on `main`. If a hotfix is needed, create a new release tag rather than moving an existing published tag.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

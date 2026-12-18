@@ -214,7 +214,7 @@ the standard **immutable master · production-peak · LTS**:
   and re-signed under the rotated publisher key with the rebrand — the
   gate pin records that rotation as a visible, auditable diff.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

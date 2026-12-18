@@ -22,15 +22,14 @@
 # exact defect the owner flagged on the estate.
 #
 # Placement law:
-#   - the marker line is `<!-- BMI-DISCLAIMER -->`, followed by the
+#   - the marker line is `<!-- zylaxium-disclaimer -->`, followed by the
 #     single HTML comment that closes on the next `-->` line;
 #   - between the closing `-->` and EOF nothing but blank lines may
 #     remain;
 #   - one blank line separates the block from the body above it.
 #
-# night-new-era-1: the retired-name legacy marker variant is
-# gone - no tree file carried it, and the rebrand sweep verified that
-# with git grep before the removal.
+# Historical origin and IP evidence documents are hash pinned. Keep their
+# original marker when checking them so their bytes remain verifiable.
 #
 # Excluded (the frozen-record class the gate must not demand edits
 # in): CHANGELOG.md - the frozen release ledger - and everything
@@ -58,12 +57,13 @@ fi
 
 # The house marker - a block riding it is relocated to the bottom
 # under the house marker.
-MARKER="<!-- BMI-DISCLAIMER -->"
+MARKER="<!-- zylaxium-disclaimer -->"
+LEGACY_MARKER="<!-- BMI-DISCLAIMER -->"
 
 # The canonical block. The leading separator blank line is added at
 # append time, so the heredoc carries the block proper only.
 read -r -d '' BLOCK_TEXT <<'EOF' || true
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 
@@ -94,7 +94,7 @@ INJECTED=0
 RELOCATED=0
 NOT_BOTTOM=0
 
-TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/bmi-discl.XXXXXX")"
+TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/zylaxium-disclaimer.XXXXXX")"
 trap 'rm -rf "${TMPDIR}"' EXIT
 
 # normalize <file>: strip every disclaimer block from wherever it
@@ -110,7 +110,7 @@ normalize() {
 	local n=${#lines[@]}
 	while [ "${i}" -lt "${n}" ]; do
 		local line="${lines[${i}]}"
-		if [ "${line}" = "${MARKER}" ]; then
+		if [ "${line}" = "${MARKER}" ] || [ "${line}" = "${LEGACY_MARKER}" ]; then
 			# swallow the one separator blank above the block
 			local top=$((${#kept[@]} - 1))
 			if [ "${top}" -ge 0 ] && [ -z "${kept[${top}]}" ]; then
@@ -152,12 +152,17 @@ process_file() {
 	CHECKED=$((CHECKED + 1))
 
 	local had_house=0
-	if grep -Fq -- "${MARKER}" "${file}"; then
+	if grep -Fq -- "${MARKER}" "${file}" || grep -Fq -- "${LEGACY_MARKER}" "${file}"; then
 		had_house=1
 	fi
 
 	local candidate
 	candidate="$(normalize "${file}")"
+	# Preserve the original marker only in timestamped or digest pinned evidence.
+	if [[ "${rel}" == "BRAND_ORIGIN.md" || "${rel}" == IP-EVIDENCE/* ]] &&
+		grep -Fq -- "${LEGACY_MARKER}" "${file}"; then
+		sed -i "s/${MARKER}/${LEGACY_MARKER}/" "${candidate}"
+	fi
 	local changed=1
 	if cmp -s "${candidate}" "${file}"; then
 		changed=0

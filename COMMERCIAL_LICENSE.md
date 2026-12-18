@@ -270,7 +270,7 @@ document control for the duration of the term.
 For trademark matters, see [TRADEMARK.md](TRADEMARK.md) — commercial
 licensing and trademark licensing are separate.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

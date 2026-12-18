@@ -186,7 +186,7 @@ every save — is KDBX format physics and holds for either KDF. The
 peer's external audit record (Molotnikov, keepassxc.org) is cited in
 §5.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

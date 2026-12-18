@@ -192,7 +192,7 @@ Uses `@zxcvbn-ts/core` with `@zxcvbn-ts/language-common` dictionary for realisti
 
 If you identify a flaw in this cryptographic implementation, please report it immediately via the [GitHub Security Advisories](https://github.com/oxyzenQ-systems/zylaxium/security/advisories/new) page.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

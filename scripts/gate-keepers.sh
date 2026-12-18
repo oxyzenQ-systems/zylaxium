@@ -272,6 +272,13 @@ else
         skip "signature assets" "b3sum not installed - install the BLAKE3 CLI so this section stops skipping"
 fi
 
+header "[12b] IP Evidence Digests"
+if python3 scripts/gates/check-ip-evidence.py; then
+        pass "IP evidence matches all three manifests"
+else
+        fail "IP evidence" "historical evidence digests do not match"
+fi
+
 # ── [13] provenance generator (python oracle) ────────────────────────────
 
 header "[13] Provenance Generator (generate-provenance-words.py --check)"

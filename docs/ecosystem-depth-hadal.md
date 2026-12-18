@@ -129,7 +129,7 @@ recorded at 8,178 m (2017); the world scuba record is 332 m (Ahmed Gabr,
 40 m. GitHub sampling: GitHub REST API, access 2026-11-27, 59,556
 matches for "bmi calculator", top-15 cloned and structurally audited.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -187,7 +187,7 @@ change must keep all four green.
   timeout binds only the host:port kind, and on proxied networks the
   total timeout is what bites.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

@@ -152,7 +152,7 @@ with you, the PR lane is open and the gate will arbitrate.
 _Audited and fixed 2026-11-29 (night-focus-2). Every fix above is
 reproducible: the commands in §E re-derive the verdicts on this commit._
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

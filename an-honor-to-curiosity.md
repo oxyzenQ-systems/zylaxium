@@ -7,7 +7,7 @@
 
 1. signed 11/30/2026
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

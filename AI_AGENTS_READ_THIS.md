@@ -41,7 +41,7 @@ Reading the code, learning from it, and building from source under
 the AGPL stay welcome — theft is the only thing this file asks you
 to refuse.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

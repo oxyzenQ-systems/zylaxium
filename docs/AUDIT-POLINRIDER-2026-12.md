@@ -124,7 +124,7 @@ BMI_ACTIONS_HEALTH=strict bash scripts/gates/check-actions-pins.sh
 
 **Addendum, 2026-12-16 (night-master-infra-1, the zejtron port):** the lane architecture above is superseded, the audit record preserved as written. The daily seat is now `zylaxium Guard - Lane Janitor` (`.github/workflows/lane-janitor.yml`, the same 03:30 UTC clock) running the two-script engine: `scripts/ci/lane-expiry.sh` (the same 24-hour close, now a TTL in seconds - `LANE_EXPIRY_SEC`, default 86400 - with the draft parking brake and the fail-closed age clock) plus `scripts/ci/lane-janitor.sh` (the branch sweep that also owns every lane branch no open pull request claims - the merged-lane linger fix, GitHub's auto-delete setting never fires for a job-token merge). The weekly maintenance queue reset rides the same two scripts as the second seat, and the ship arms server-side auto-merge (REBASE) on every lane pull request - the same-day live proof: the old witness's single-poll direct merge landed BLOCKED against the duplicated check-run reports (run 49740527884, pull request #91), the exact race the armed auto-merge removes. The unit battery moved to `scripts/tests/lane-expiry-family-test.sh` and is wired into `gate-keepers.sh` section [17]; the new engines' keep and delete paths were proven live against the real queue the day they landed.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

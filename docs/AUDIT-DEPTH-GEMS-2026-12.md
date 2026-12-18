@@ -173,7 +173,7 @@ reason is how staleness starts.
 
 This audit captured package-manager commands before the Deno migration. Those snippets document the original experiment; current equivalent commands use `deno task` and the committed `deno.lock`.
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

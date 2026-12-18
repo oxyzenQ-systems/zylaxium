@@ -378,7 +378,7 @@ _Consolidated 2026-11-28 from the three source audits named in the
 header; every claim above is reproducible from the cited file:line at the
 commit recorded with it._
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 

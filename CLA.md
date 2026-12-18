@@ -89,7 +89,7 @@ request that needs it.
 
 **Last Updated:** 2026-12-16
 
-<!-- BMI-DISCLAIMER -->
+<!-- zylaxium-disclaimer -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 
