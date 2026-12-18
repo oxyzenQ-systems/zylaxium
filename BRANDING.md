@@ -27,7 +27,9 @@ The brand sits at the intersection of **health technology** and **personal priva
 > the rotated publisher key), the engine crate (renamed with a
 > byte-identical rebuilt artifact), the release artifact names, the CI
 > guard family, the deployment host, and this law. The retired name
-> survives only in the places 2.3 records — and nowhere else.
+> survives only in the places 2.3 records — and nowhere else. The
+> authorship provenance record for the mark ships as
+> [BRAND_ORIGIN.md](BRAND_ORIGIN.md) with its OpenTimestamps receipt.
 
 ---
 

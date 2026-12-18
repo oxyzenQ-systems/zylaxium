@@ -1468,3 +1468,5 @@ When waking the project after a dormant period, expect `deno task audit:deps` to
 _Link mapping: `[21.x.0]` sections correspond to the historic `Stellar-v21.x` tags; sections from the `v*` tag era onward match `package.json` directly. Commits referenced by short SHA can be inspected via `git show <sha>`._
 
 ## [Unreleased]
+
+- **Brand origin provenance record** — added `BRAND_ORIGIN.md` with the creator declaration and the first documented adoption date (2026-12-06, the night-new-era-1 estate rebrand recorded in BRANDING.md), plus the OpenTimestamps receipt `BRAND_ORIGIN.md.ots` that binds the document SHA-256 (`14723628...3fb19cf`) to the Bitcoin blockchain. The receipt ships pending and upgrades to a block attestation once the calendars confirm. BRANDING.md now points at the origin record so the provenance chain stays discoverable. _(night-masterclass-branding-1)_
