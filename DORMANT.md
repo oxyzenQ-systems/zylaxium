@@ -164,22 +164,6 @@ Do not edit version strings manually across files.
 - Hosted telemetry must never receive BMI values, history, passphrases, keys, backup payloads, or decrypted imports.
 
 <!-- BMI-DISCLAIMER -->
-<!--
-  Documentation Disclaimer — read before relying on any data point.
-
-  This document may contain stale data, hardcoded counts, or outdated
-  file paths and symbol names. Maintainers update source code but may
-  forget to sync every doc — perfect sync across every .md file is a
-  known maintenance burden with diminishing returns.
-
-  Source code (`src/**/*.ts`, `src/**/*.svelte`) is the single source
-  of truth. Always cross-check against the actual source files before
-  relying on any specific number (test count, record bound, key
-  length), file path, function name, or config key.
-
-  If you find a discrepancy, please open a PR — the doc is wrong, not
-  the source.
--->
 
 ## Node runtime security
 
@@ -199,3 +183,20 @@ reports Node 24 and the generated function runtime is nodejs24.x. Vercel
 manages the exact patch version. Existing deployments need a new deployment
 to pick up this repository's runtime change. Review Node's security advisories
 and migrate the major version before Node 24 reaches end of support.
+
+<!--
+  Documentation Disclaimer — read before relying on any data point.
+
+  This document may contain stale data, hardcoded counts, or outdated
+  file paths and symbol names. Maintainers update source code but may
+  forget to sync every doc — perfect sync across every .md file is a
+  known maintenance burden with diminishing returns.
+
+  Source code (`src/**/*.ts`, `src/**/*.svelte`) is the single source
+  of truth. Always cross-check against the actual source files before
+  relying on any specific number (test count, record bound, key
+  length), file path, function name, or config key.
+
+  If you find a discrepancy, please open a PR — the doc is wrong, not
+  the source.
+-->
