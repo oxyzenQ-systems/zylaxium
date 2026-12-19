@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.9.4
 v80.9.3
 v80.9.2
 v80.9.1
@@ -52,10 +53,20 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.9.4]
+
+### Changed
+
+- **** _(gpg: Signature made Sat 19 Dec 2026 10:10:12 PM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: night-focus-1. Version proof and web manifests and enforce version alignment** _(24be9a3)_
+
 ## [80.9.3]
 
 ### Changed
 
+- **release v80.9.3 long-horizon stars.** _(acaf868)_
 - **** _(gpg: Signature made Fri 18 Dec 2026 09:58:06 PM WIB)_
 - **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
 - **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
