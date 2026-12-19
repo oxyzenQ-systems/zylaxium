@@ -438,6 +438,11 @@ else
         ok "package.json - version ${NEW} (source of truth)"
 fi
 
+# Keep the PWA manifest version aligned with the package version.
+if [ "$DRY_RUN" != true ]; then
+        sed -i -E 's|("version": ")[^"]+|\1'"$NEW"'|' static/manifest.json
+fi
+
 # --- the product family Cargo.toml (the adaptive crates, mclaren-1) ---
 # Every Cargo.toml anywhere in the tree whose [package] name belongs to
 # the product family follows the main version - the zero-stale law. The
@@ -927,7 +932,7 @@ if [ "${COMMIT}" = true ]; then
         if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
                 die "--commit refused: not inside a git work tree"
         fi
-        for surface in package.json README.md DORMANT.md CHANGELOG.md; do
+        for surface in package.json static/manifest.json README.md DORMANT.md CHANGELOG.md; do
                 if [ -f "${surface}" ]; then
                         git add "${surface}"
                 fi

@@ -1,4 +1,5 @@
 {
+	"version": 1,
 	"$comment": "The proof tier table (night-netrunner-Z2). The for-all tier: every harness turns a named law into a machine-checked verdict over ALL inputs in its stated domain. Every harness imports the same source modules the app bundles, through relative paths - a law the proofs verify is a law the app runs. The lane rides .github/workflows/proofs.yml with one invocation per harness, so a verdict is never lost to a sibling's budget; every job sits under the ten-minute estate ceiling. The census records the instruments examined and rejected (the honest NOs) - a NO is standing, not archival: scripts/gates/check-proof-manifest.ts re-reads this table out of the tree on every run and fails the day a harness, a source law, or a lane seat goes missing.",
 	"tier": "for-all",
 	"lane": ".github/workflows/proofs.yml",

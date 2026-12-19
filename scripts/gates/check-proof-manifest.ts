@@ -31,6 +31,7 @@ interface CensusEntry {
 }
 
 interface ProofManifest {
+	version?: number;
 	tier?: string;
 	lane?: string;
 	oneInvocationPerHarness?: boolean;
@@ -42,6 +43,9 @@ const violations: string[] = [];
 
 // ── The tier table itself ──
 const manifest = JSON.parse(await readFile(MANIFEST_PATH, 'utf8')) as ProofManifest;
+if (manifest.version !== 1) {
+	violations.push('proof manifest version must be 1');
+}
 if (manifest.tier !== 'for-all') {
 	violations.push(`manifest tier must be "for-all", found: ${String(manifest.tier)}`);
 }

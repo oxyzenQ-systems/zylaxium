@@ -27,9 +27,18 @@
  * on).
  */
 
+import { readFile } from 'node:fs/promises';
 import { auditVersionSurfaces } from '../../src/lib/utils/version-family.ts';
 
 const audit = await auditVersionSurfaces(process.cwd());
+
+const webManifest = JSON.parse(await readFile('static/manifest.json', 'utf8')) as {
+	version?: string;
+};
+if (webManifest.version !== audit.appVersion) {
+	console.error('PWA manifest version must match package.json');
+	process.exit(1);
+}
 
 for (const note of audit.notes) console.log(`note: ${note}`);
 
