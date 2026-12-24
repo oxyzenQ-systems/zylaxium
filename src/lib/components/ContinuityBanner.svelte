@@ -144,7 +144,9 @@
 <style>
 	.continuity-banner {
 		display: flex;
-		align-items: flex-start;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
 		gap: 0.75rem;
 		background: var(--sd-80);
 		border: 1px solid var(--sg-16);
@@ -176,7 +178,6 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		margin-top: 0.125rem;
 		color: var(--slate-400-solid);
 	}
 
@@ -197,6 +198,7 @@
 		flex-direction: column;
 		gap: 0.25rem;
 		min-width: 0;
+		text-align: center;
 	}
 
 	.continuity-title {

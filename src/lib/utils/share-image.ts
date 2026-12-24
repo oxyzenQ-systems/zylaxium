@@ -7,6 +7,7 @@ import { t } from '#lib/i18n/index.ts';
 import { CATEGORY_COLORS, COLORS, isBmiCategory, getCategoryLabel } from './bmi-category';
 import { formatShareTimestamp } from './share';
 import { ZYLAXIUM_SIGNATURE_HANDLE } from './signature';
+import { getZylaxiumVersionLabel } from './app-version';
 
 /** Uppercase for Latin text; no-op for CJK/Korean (no case distinction). */
 function localeToUpper(text: string): string {
@@ -537,7 +538,8 @@ export async function generateBmiCard(data: BmiCardData): Promise<Blob | null> {
 	const insightY = cardY + 738;
 	const footerLineY = cardY + cardH - 94;
 	const footerBrandY = footerLineY + 36;
-	const footerMetaY = footerBrandY + 34;
+	const footerVersionY = footerBrandY + 22;
+	const footerMetaY = footerBrandY + 50;
 
 	drawTopAura(ctx, centerX, cardY);
 	drawPremiumFrame(ctx, cardX, cardY, cardW, cardH, RADIUS);
@@ -887,10 +889,6 @@ export async function generateBmiCard(data: BmiCardData): Promise<Blob | null> {
 	ctx.lineWidth = 1;
 	ctx.stroke();
 
-	// night-style-2: neutral grey brand line, matching the site footer's
-	// quiet tone ("curiosity" is the owner's zelynic masterclass theme
-	// name). The handle materializes from the masked layer, so the claim
-	// never rides the bundle as a greppable literal.
 	const brandLine = `curiosity - by ${ZYLAXIUM_SIGNATURE_HANDLE}`;
 	const brandFont = fitFontSize(ctx, brandLine, 700, 21, 17, contentW);
 	ctx.font = brandFont;
@@ -898,6 +896,11 @@ export async function generateBmiCard(data: BmiCardData): Promise<Blob | null> {
 	ctx.textBaseline = 'alphabetic';
 	ctx.fillStyle = PREMIUM.textMuted;
 	ctx.fillText(brandLine, centerX, footerBrandY);
+
+	ctx.fillStyle = 'rgba(255,255,255,0.38)';
+	ctx.font = '500 15px system-ui, sans-serif';
+	ctx.textAlign = 'center';
+	ctx.fillText(getZylaxiumVersionLabel(), centerX, footerVersionY);
 
 	const now = new Date();
 	const timestamp = formatShareTimestamp(now);
