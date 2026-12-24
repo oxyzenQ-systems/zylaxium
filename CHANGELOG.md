@@ -10,6 +10,7 @@ For the full architectural context behind any release, see [`docs/furthermore.md
 
 ## [Released]
 
+v80.9.5
 v80.9.4
 v80.9.3
 v80.9.2
@@ -53,10 +54,30 @@ v80.0.0
 v80.0.0-night.2
 v80.0.0-night.1
 
+## [80.9.5]
+
+### Changed
+
+- **Internal research: night-cybercryo-1 — record the depth-hardening gems and cybercryo audit trail** _(acd00ad)_
+- **Internal research: night-depth-hardening-gems-1 — tighten eight stale LOC ratchet watermarks to the exact current counts** _(d25a222)_
+- **** _(gpg: Signature made Fri 25 Dec 2026 12:40:40 AM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: state natural growth philosophy** _(4f1d7bd)_
+- **** _(gpg: Signature made Fri 25 Dec 2026 12:33:23 AM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: keep copyright year range manually controlled** _(60a2a71)_
+- **** _(gpg: Signature made Fri 25 Dec 2026 12:23:20 AM WIB)_
+- **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
+- **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
+- **Internal research: center continuity banner and add dynamic share card version** _(777d0fb)_
+
 ## [80.9.4]
 
 ### Changed
 
+- **release v80.9.4 long-horizon stars.** _(bff7f8f)_
 - **** _(gpg: Signature made Sat 19 Dec 2026 10:10:12 PM WIB)_
 - **** _(gpg: using EDDSA key 825D1B98FC8233A21FDF33266CB3A1E31A796990)_
 - **** _(gpg: aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate])_
