@@ -501,9 +501,9 @@ export function provenanceView(): ProvenanceView {
 
 /**
  * The copyright year range of the owner's claim, ONE place to update:
- * the trailing year moves when a release lands in a new calendar year
+ * the trailing year is updated manually when a release lands in a new calendar year
  * (2025-2027 for a 2027 release) and freezes the day the claim changes
- * hands - the range never loses its first year. Not identity material:
+ * hands - never derive it from the current clock. The range never loses its first year. Not identity material:
  * a date range rides plaintext the same way the SPDX headers do.
  */
 export const COPYRIGHT_YEAR = '2025-2026';

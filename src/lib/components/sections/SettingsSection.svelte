@@ -6,7 +6,7 @@
 	import { t as _t, localeVersion } from '#lib/i18n/index.ts';
 	import { ZYLAXIUM_SIGNATURE_BUILDER } from '#lib/utils/signature.ts';
 
-	let { currentYear }: { currentYear: number } = $props();
+	let { copyrightYear }: { copyrightYear: string } = $props();
 	let _rv = $derived($localeVersion);
 	function t(key: string, params?: Record<string, string | number | undefined | null>): string {
 		void _rv;
@@ -33,7 +33,7 @@
 				class="github-link"
 			>
 				<span>
-					{t('info.copyright', { n: currentYear, author: ZYLAXIUM_SIGNATURE_BUILDER })}
+					{t('info.copyright', { n: copyrightYear, author: ZYLAXIUM_SIGNATURE_BUILDER })}
 				</span>
 			</a>
 		</div>

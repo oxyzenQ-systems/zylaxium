@@ -586,7 +586,7 @@ const en: TranslationDict = {
 	// ── Info Section ──
 	'info.disclaimer':
 		'BMI is a screening tool and should not be used as a sole diagnostic method. Please consult healthcare professionals for comprehensive health assessment.',
-	'info.copyright': '© 2025-{n} {author}. All rights reserved.',
+	'info.copyright': '© {n} {author}. All rights reserved.',
 
 	// ── Backup Status ──
 

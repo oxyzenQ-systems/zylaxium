@@ -586,7 +586,7 @@ const id: TranslationDict = {
 	// ── Info Section ──
 	'info.disclaimer':
 		'BMI adalah alat skrining dan tidak boleh digunakan sebagai satu-satunya metode diagnostik. Silakan berkonsultasi dengan profesional kesehatan untuk penilaian kesehatan yang komprehensif.',
-	'info.copyright': '© 2025-{n} {author}. Semua hak dilindungi.',
+	'info.copyright': '© {n} {author}. Semua hak dilindungi.',
 
 	// ── Backup Status ──
 

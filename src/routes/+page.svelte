@@ -32,6 +32,7 @@
 	import StagingSpinner from '#lib/components/StagingSpinner.svelte';
 	import { t as _t, initLocale, localeVersion } from '#lib/i18n/index.ts';
 	import { getAppVersionDisplay } from '#lib/utils/app-version.ts';
+	import { COPYRIGHT_YEAR } from '#lib/utils/signature.ts';
 	let _rv = $derived($localeVersion);
 	function t(key: string, params?: Record<string, string | number | undefined | null>): string {
 		void _rv;
@@ -131,7 +132,7 @@
 	let stagingLoading = $state(false);
 	const STAGING_NOTIFY_DELAY = 600;
 
-	const currentYear = new Date().getFullYear();
+	const copyrightYear = COPYRIGHT_YEAR;
 
 	const gitCommitId =
 		typeof __GIT_COMMIT_ID__ !== 'undefined' ? __GIT_COMMIT_ID__.slice(0, 7) : 'dev';
@@ -877,7 +878,7 @@
 		{isTouchDevice}
 		{gitCommitId}
 		{gitBranch}
-		{currentYear}
+		{copyrightYear}
 		onClear={confirmClearData}
 		onCalculate={handleCalculate}
 		onNotify={handleImportNotify}

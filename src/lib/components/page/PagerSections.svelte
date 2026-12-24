@@ -46,7 +46,7 @@
 		isTouchDevice: boolean;
 		gitCommitId: string;
 		gitBranch: string;
-		currentYear: number;
+		copyrightYear: string;
 		onClear: () => void;
 		onCalculate: () => void;
 		onNotify: (result: ImportNotifyResult) => void;
@@ -77,7 +77,7 @@
 		isTouchDevice,
 		gitCommitId,
 		gitBranch,
-		currentYear,
+		copyrightYear,
 		onClear,
 		onCalculate,
 		onNotify
@@ -161,7 +161,7 @@
 			{/if}
 
 			{#if activeIndex === 5}
-				<SettingsSection {currentYear} />
+				<SettingsSection {copyrightYear} />
 			{/if}
 		</section>
 	{/key}
