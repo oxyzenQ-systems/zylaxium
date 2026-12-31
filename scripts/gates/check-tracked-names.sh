@@ -17,13 +17,23 @@
 #   junk:    target/, *.o (no object rides this tree), *.profraw,
 #            *.gcda, *.gcno, core, core.N, *.tmp, *.bak, *.orig,
 #            *.rej, *.swp, *.swo, *~, .DS_Store, Thumbs.db, .idea/,
-#            .vscode/, and the cache and build trees of every
+#            .vscode/, *.log, and the cache and build trees of every
 #            toolchain: __pycache__/, *.pyc, *.pyo, .mypy_cache/,
 #            .pytest_cache/, .ruff_cache/, .hypothesis/, .tox/,
 #            .nox/, *.egg-info/, .venv/, venv/, node_modules/,
 #            .cache/, .direnv/, .eslintcache, *.tsbuildinfo,
+#            coverage/, .svelte-kit/, build/, dist/, .vercel/,
 #            CMakeCache.txt, CMakeFiles/, cmake-build-*/,
 #            compile_commands.json
+#   junk:    the project's own scratch and staging seats, root-anchored
+#            where the name is generic: .auto-update/, payload/,
+#            signatures/, zylaxium-build-*.zip* (the CI lanes that
+#            land artifacts inside the work tree), proof-report.json,
+#            proof-log.txt (the runtime proof's root outputs),
+#            package-lock.json (deno.lock is the one committed
+#            lockfile), .oqs-bw1/, scripts/proof/.chrome/ (the pinned
+#            browser binary), and the AI workdirs (worklog.md, codex/,
+#            agent/, other ai/).
 # The two lists mirror .gitignore by design; a pattern added there
 # joins here in the same change.
 #
@@ -54,6 +64,16 @@ JUNK = [re.compile(p) for p in (
     r"\.egg-info/", r"\.(eslintcache|tsbuildinfo)$", r"(^|/)CMakeFiles/",
     r"(^|/)CMakeCache\.txt$", r"(^|/)cmake-build-[^/]*/",
     r"(^|/)compile_commands\.json$",
+    # The build trees and logs .gitignore names for this project.
+    r"\.log$", r"(^|/)coverage/",
+    r"(^|/)(\.svelte-kit|build|dist|\.vercel)/",
+    # The project's own scratch and staging seats. Root-anchored where
+    # the name is generic (a source directory called payload/ below the
+    # root is not an artifact); the tracked tree carries none of them.
+    r"^(\.auto-update|payload|signatures|\.oqs-bw1)/",
+    r"^zylaxium-build-[^/]*\.zip", r"^proof-(report\.json|log\.txt)$",
+    r"^package-lock\.json$", r"^scripts/proof/\.chrome/",
+    r"(^|/)(worklog\.md|codex/|agent/|other ai/)",
 )]
 
 

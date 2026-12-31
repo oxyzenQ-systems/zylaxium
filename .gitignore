@@ -52,6 +52,23 @@ scripts/proof/.chrome/
 # job's message; it never rides a commit itself.
 .oqs-bw1/
 
+# CI staging seats that download-artifact lands INSIDE the work tree
+# (maintenance.yml drops the validated tree and the rust lockfile into
+# .auto-update, release.yml drops the payload and the signatures beside
+# the source, runtime-proof.yml writes its report to the root, and the
+# release archive is zipped in the tree before it uploads). Every lane
+# adds its files by name today; the wall stands before a future
+# `git add -A` meets one of them — the sister-repo precedent (a bot
+# commit leaked a .auto-update lockfile tree) is the reason zyntralium
+# carries the same line. Root-anchored on purpose: a source directory
+# that happens to be named payload/ below the root is not an artifact.
+/.auto-update/
+/payload/
+/signatures/
+/zylaxium-build-*.zip*
+/proof-report.json
+/proof-log.txt
+
 # The npm lockfile stays local: npm is the Vercel build machine's installer
 # (installCommand in vercel.json) and deno.lock is the committed lockfile.
 package-lock.json
@@ -85,6 +102,7 @@ venv/
 .cache/
 .eslintcache
 *.tsbuildinfo
+coverage/
 .direnv/
 CMakeCache.txt
 CMakeFiles/
