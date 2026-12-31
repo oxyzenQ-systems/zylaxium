@@ -1,4 +1,12 @@
 {
 	"$comment": "Temporary, reviewed exceptions for advisories with no compatible fix inside pinned dependency ranges. Each entry requires an exact GHSA, package, severity, reason, and UTC expiry. Remove stale entries and re-review every expiry.",
-	"entries": []
+	"entries": [
+		{
+			"id": "GHSA-ph72-6qx5-m2gq",
+			"package": "glob",
+			"severity": "moderate",
+			"reason": "Dev/deploy-toolchain-only transitive: glob@14 rides only through @vercel/nft (Vercel build-machine file tracing) - never shipped runtime code, no untrusted glob patterns reach it. The only fixed release (15.0.5) crosses the consumer's 14.x major, and that consumer runs on the Vercel build machine, unverifiable from this tree; rides until the maintenance sweep moves the @vercel/nft family.",
+			"expires": "2027-01-31"
+		}
+	]
 }
