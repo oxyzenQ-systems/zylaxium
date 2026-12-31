@@ -30,7 +30,7 @@
 # security-audit.yml on their crons; runtime-proof.yml on the Sunday
 # clock plus dispatch — they watch external state, not the tree).
 ---
-name: zylaxium Guard - CI
+name: oQs Guard - CI
 
 on:
   push:

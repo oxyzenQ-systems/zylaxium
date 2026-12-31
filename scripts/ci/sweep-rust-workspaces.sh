@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 #
-# THE RUST DEPENDENCY SWEEP (night-frontier-Z6, the zelynic Dragon Guard
+# THE RUST DEPENDENCY SWEEP (night-frontier-Z6, the zelynic oQs Guard
 # port): one script is the single source of truth for three consumers —
 # the maintenance workflow's update step (default mode), its --check
 # verdict twin (the no-write local verdict), and the commit job's

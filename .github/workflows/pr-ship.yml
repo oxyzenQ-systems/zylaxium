@@ -49,7 +49,7 @@
 #   that could reopen a ghost pull request (the duplicate squash of
 #   01cb704 is exactly that defect).
 
-name: zylaxium Guard - Task Ship
+name: oQs Guard - Task Ship
 
 on:
   push:
@@ -197,10 +197,10 @@ jobs:
             # the single-quote warning is a false positive here.
             # shellcheck disable=SC2016
             verdict="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
-              ([.workflow_runs[] | select(.name != "zylaxium Guard - Task Ship") | select(.event == "push")]) as $runs |
-              (["zylaxium Guard - CI", "zylaxium Guard - Docs",
-                "zylaxium Guard - Gate-keepers", "zylaxium Guard - Proofs",
-                "zylaxium Guard - CodeQL"]) as $lanes |
+              ([.workflow_runs[] | select(.name != "oQs Guard - Task Ship") | select(.event == "push")]) as $runs |
+              (["oQs Guard - CI", "oQs Guard - Docs",
+                "oQs Guard - Gate-keepers", "oQs Guard - Proofs",
+                "oQs Guard - CodeQL"]) as $lanes |
               if any($runs[]; .conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure") then "FAIL"
               elif ($runs | length > 0) and
                 ($lanes | all(. as $lane | $runs | any(.[];
@@ -223,7 +223,7 @@ jobs:
                 echo "::error::a workflow run failed - the lane never merges red:"
                 gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                   .workflow_runs[]
-                  | select(.name != "zylaxium Guard - Task Ship")
+                  | select(.name != "oQs Guard - Task Ship")
                   | select(.event == "push")
                   | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure")
                   | "  - \(.name): \(.conclusion) (run \(.id))"' || true
@@ -233,7 +233,7 @@ jobs:
                   echo "Failed lanes:"
                   gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                     .workflow_runs[]
-                    | select(.name != "zylaxium Guard - Task Ship")
+                    | select(.name != "oQs Guard - Task Ship")
                     | select(.event == "push")
                     | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure")
                     | "  - \(.name): \(.conclusion) (run \(.id))"' || true

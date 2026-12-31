@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 ---
-name: zylaxium Guard - Dependency Maintenance
+name: oQs Guard - Dependency Maintenance
 
 on:
   schedule:
@@ -24,7 +24,7 @@ env:
   NODE_VERSION: 24
   VERCEL_NODE_RUNTIME: nodejs24.x
   # Single source of truth for the Rust engine toolchain version (the
-  # zelynic Dragon Guard lineage). Kept in sync with
+  # zelynic oQs Guard lineage). Kept in sync with
   # engine/argon2id/rust-toolchain.toml and engine/argon2id/Cargo.toml
   # rust-version by scripts/gates/check-rust-version-sync.sh - bump all
   # three surfaces in the same change.
@@ -433,7 +433,7 @@ jobs:
 
   rust-validate:
     name: Rust engine maintenance validate
-    # The zelynic Dragon Guard port for the one Rust seat in the tree
+    # The zelynic oQs Guard port for the one Rust seat in the tree
     # (engine/argon2id): the weekly sweep walks every committed Cargo
     # workspace through scripts/ci/sweep-rust-workspaces.sh, then proves
     # the moved lane before anything may commit - formatting, clippy

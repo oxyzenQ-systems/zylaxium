@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 ---
-name: zylaxium Guard - Security Audit
+name: oQs Guard - Security Audit
 
 on:
   schedule:
@@ -80,7 +80,7 @@ jobs:
 
   rust-engine-audit:
     name: Rust Engine Advisory Audit
-    # The zelynic Dragon Guard audit shape for the one Rust seat in the
+    # The zelynic oQs Guard audit shape for the one Rust seat in the
     # tree (engine/argon2id): the advisory DB refreshes every run against
     # a pinned scanner, so red means a new advisory, never a new scanner
     # release. Observation-only on purpose (continue-on-error below, the

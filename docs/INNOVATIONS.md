@@ -145,7 +145,7 @@ engine-first ordering is pinned by the worker behavior battery
 (`kdf.worker.test.ts` — the wasm engine derives first and
 byte-identical; an unavailable or trapping engine falls back without
 changing a byte), and the artifact chain that keeps the primary seat
-real now rides the zelynic Dragon Guard maintenance lineage: the
+real now rides the zelynic oQs Guard maintenance lineage: the
 weekly Cargo sweep with a dependency-only diff and staged bot commit,
 formatting and strict clippy on every push beside the provenance
 digest, the wasm parity gate refusing a sweep it cannot prove,
@@ -787,7 +787,7 @@ full core); and the JS engine stays loadable by design, so the fallback
 path remains a working, byte-identical route.
 Night-frontier-Z6 sharpening: the maintenance lane grows around the
 artifact — the weekly dependency sweep
-(`scripts/ci/sweep-rust-workspaces.sh`, the zelynic Dragon Guard port)
+(`scripts/ci/sweep-rust-workspaces.sh`, the zelynic oQs Guard port)
 updates every committed Cargo workspace, proves the moved lane with
 cargo fmt `--check` and clippy `-D warnings`, and refuses to ship
 without the wasm parity gate (a dependency bump that changes the built

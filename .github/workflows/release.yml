@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 ---
-name: zylaxium Guard - Release
+name: oQs Guard - Release
 
 on:
   push:
