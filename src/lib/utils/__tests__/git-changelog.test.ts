@@ -174,6 +174,30 @@ describe('prepareGitHistory', () => {
 		]);
 	});
 
+	it('retries the public mirror when origin fetch succeeds without exposing tags', () => {
+		const calls: string[][] = [];
+		let tagReads = 0;
+		const runGit = (args: string[]): string[] | null => {
+			calls.push(args);
+			if (args[0] === 'rev-parse') return ['false'];
+			if (args[0] === 'for-each-ref') {
+				return tagReads++ === 0 ? [] : ['refs/tags/v80.10.0-rc.1'];
+			}
+			return [];
+		};
+
+		expect(prepareGitHistory(runGit, 'https://github.com/oxyzenQ-systems/zylaxium.git')).toEqual([
+			'refs/tags/v80.10.0-rc.1'
+		]);
+		expect(calls).toContainEqual([
+			'fetch',
+			'https://github.com/oxyzenQ-systems/zylaxium.git',
+			'--tags',
+			'--quiet',
+			'--no-recurse-submodules'
+		]);
+	});
+
 	it('falls back instead of trusting a shallow clone when unshallowing fails', () => {
 		let shallowReads = 0;
 		const runGit = (args: string[]): string[] | null => {
@@ -186,7 +210,7 @@ describe('prepareGitHistory', () => {
 		};
 
 		expect(prepareGitHistory(runGit)).toBeNull();
-		expect(shallowReads).toBe(2);
+		expect(shallowReads).toBe(1);
 	});
 
 	it('recovers a missing newest release from a partial-tag shallow clone', () => {

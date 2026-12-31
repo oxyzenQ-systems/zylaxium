@@ -277,20 +277,27 @@ export function prepareGitHistory(
 		'--quiet',
 		'--no-recurse-submodules'
 	];
-	let fetched = runGit(refreshArgs());
-	// The origin could not serve the refresh (a dead build credential
-	// in the remote, a checkout the platform fabricated shallow): the
-	// public mirror answers for a public repository, anonymously.
-	if (fetched === null && publicRemote !== undefined) {
-		fetched = runGit(refreshArgs(publicRemote));
-	}
-	if (shallow) {
-		const stillShallow = runGit(['rev-parse', '--is-shallow-repository'])?.[0] === 'true';
-		// If the unshallow fetch failed or the checkout remains shallow,
-		// do not present a partial tag window as complete history.
-		if (fetched === null || stillShallow) return null;
-	}
-	return runGit(tagRefArgs());
+	const refresh = (source?: string): string[] | null => {
+		const fetched = runGit(refreshArgs(source));
+		if (fetched === null) return null;
+		if (shallow) {
+			const stillShallow = runGit(['rev-parse', '--is-shallow-repository'])?.[0] === 'true';
+			// If the unshallow fetch failed or the checkout remains shallow,
+			// do not present a partial tag window as complete history.
+			if (stillShallow) return null;
+		}
+		return runGit(tagRefArgs());
+	};
+	let tags = refresh();
+	// The origin could not serve a complete refresh (failed fetch, still
+	// shallow, or no tag refs): the public mirror answers anonymously.
+	// Some build hosts report a successful fetch while leaving the
+	// checkout without tag refs (for example, an origin that serves the
+	// shallow checkout but not its tag namespace). Treat that as a
+	// failed refresh and retry through the public mirror as well.
+	if ((tags === null || tags.length === 0) && publicRemote !== undefined)
+		tags = refresh(publicRemote);
+	return tags;
 }
 
 /**
