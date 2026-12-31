@@ -97,17 +97,31 @@ jobs:
           PUSH_AFTER: ${{ github.event.after }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          RUN_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           case "${EVENT_NAME}" in
             push) before="${PUSH_BEFORE}"; after="${PUSH_AFTER}" ;;
             pull_request) before="${PR_BASE}"; after="${PR_HEAD}" ;;
-            *) before=""; after="" ;;
+            *) before=""; after="${RUN_SHA}" ;;
           esac
           if [ -n "${before}" ] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
             echo "range=${before}..${after}" >> "${GITHUB_OUTPUT}"
           else
-            echo "range=HEAD" >> "${GITHUB_OUTPUT}"
+            # The pushed tip alone (night-cybermaster-3, the v80.10.0-rc.1
+            # tag push): a new tag's `before` is the zero sha and a new
+            # branch carries no base, so the fallback names the single
+            # pushed commit through the rev-list "this commit, none of its
+            # parents" form (`sha^!`). A bare "HEAD" - or a bare sha - is
+            # the whole history to rev-list, which turned the 8
+            # already-adjudicated vendor commits of the repository's early
+            # days into a red lane that spent six and a half minutes
+            # scanning 1510 commits. A deleted ref (after = the zero sha)
+            # scans the run's own sha, the one commit the checkout holds.
+            ZERO=0000000000000000000000000000000000000000
+            tip="${after:-${RUN_SHA}}"
+            if [ "${tip}" = "${ZERO}" ]; then tip="${RUN_SHA}"; fi
+            echo "range=${tip}^!" >> "${GITHUB_OUTPUT}"
           fi
 
       - name: Run the wholesale gate
