@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
+// NON_LATIN_FIXTURE: keystore HMAC coverage over CJK sample data.
 // @vitest-environment node
 //
 // night-enhance-1 - the wasm Argon2id engine proof suite.

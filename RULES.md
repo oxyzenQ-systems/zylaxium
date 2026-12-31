@@ -142,6 +142,61 @@ Lint flags do not touch codegen: the artifact digest is identical
 with or without the deny, and the provenance digest gate proves it
 on every push.
 
+## Rust Toolchain Pin
+
+- `engine/argon2id/rust-toolchain.toml` pins a concrete `X.Y.Z`
+  version — never a channel alias (`stable` drifts; a future release
+  could silently change the wasm bytes). This is the dormant-mode
+  policy.
+- The pin must agree with `Cargo.toml`'s `rust-version` (MSRV), the
+  maintenance sweep's `RUST_VERSION`, and the security-audit lane's
+  toolchain pin — all five surfaces move in the same change
+  (`scripts/gates/check-rust-version-sync.sh` fail-closes the drift
+  on its three primary surfaces).
+
+## Documentation Disclaimer
+
+- Every living `.md` file carries the stale-data disclaimer at the
+  bottom (the `zylaxium-disclaimer` block): source code is the single
+  source of truth, docs may go stale, the doc is wrong — not the
+  source.
+- `CHANGELOG.md` is excluded — a frozen historical record, never
+  rewritten (the same exclusion policy as every other gate).
+  `scripts/gates/inject-disclaimer.sh --check` enforces the block on
+  every wholesale run; `--fix-all` normalizes it.
+
+## Tell Once (no duplication)
+
+Every fact, rule, procedure, and topic lives in exactly ONE document
+— its home. Other documents link to the home; they never restate the
+content. A section that restates another doc's content is a future
+drift point: one copy gets updated, the twin goes stale, and the
+reader cannot tell which is true. The disclaimer block covers honest
+decay; duplication manufactures it. A summary is not duplication
+when it links to the home and adds no second copy of the details (a
+one-line pointer with a why, not a paragraph of the same facts).
+
+## Language Discipline
+
+- The repository is English-only: comments, docs, script text, and
+  string literals. Chat may be mixed-language; committed artifacts
+  never are.
+- Non-Latin scripts (CJK, Cyrillic, Arabic, ...) appear ONLY as
+  intentional Unicode coverage data or product localization data
+  (the i18n UI dictionaries), and the carrying file self-declares
+  with a marker comment (the same discipline as `# LOC_EXEMPT:` — no
+  hardcoded allowlist, the exemption lives with the file, removing
+  it means deleting the comment):
+
+  ```ts
+  // NON_LATIN_FIXTURE: <one-line justification>
+  ```
+
+- Indonesian vocabulary is the real leak vector (the owner works in
+  mixed-language chat) and is banned in every file that does not
+  carry the marker — `scripts/gates/check-language.sh` enforces both
+  seats on the wholesale run.
+
 ## CI Time Budget
 
 Every workflow job declares `timeout-minutes`. The compute law: a job

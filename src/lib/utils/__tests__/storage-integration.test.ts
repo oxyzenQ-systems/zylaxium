@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
+// NON_LATIN_FIXTURE: storage round-trip coverage over CJK payload data.
 /**
  * Phase 3 — Regression Fortress: storage.ts integration tests
  *

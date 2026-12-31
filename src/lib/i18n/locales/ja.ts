@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 import type { TranslationDict } from '../types';
 
+// NON_LATIN_FIXTURE: the ja UI dictionary — product localization data, not repo prose.
+
 const ja: TranslationDict = {
 	// ── Meta / SEO ──
 	'meta.title':

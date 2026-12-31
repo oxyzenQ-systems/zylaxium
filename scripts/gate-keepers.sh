@@ -386,6 +386,26 @@ else
         skip "tracked names" "check-tracked-names.sh not found"
 fi
 
+# ── [20] language discipline (English-only) ──────────────────────────────────
+# night-cybermaster-1, the zyntralium check-language lineage: the
+# repository is English-only - comments, docs, script text, and
+# string literals alike. Two seats: non-Latin scripts and Indonesian
+# vocabulary, both exempt only inside self-declaring fixture files
+# (the NON_LATIN_FIXTURE marker - the i18n product dictionaries and
+# the Unicode-coverage tests declare themselves; the exemption lives
+# with the file, never in a hardcoded allowlist).
+
+header "[20] language discipline (check-language.sh)"
+if [ -f scripts/gates/check-language.sh ]; then
+        if bash scripts/gates/check-language.sh 2>&1; then
+                pass "the tree is English-only (non-Latin and Indonesian seats green)"
+        else
+                fail "language discipline" "non-English content in the tree — see the findings above"
+        fi
+else
+        skip "language discipline" "check-language.sh not found"
+fi
+
 # ── summary ─────────────────────────────────────────────────────────────────
 
 echo ""
