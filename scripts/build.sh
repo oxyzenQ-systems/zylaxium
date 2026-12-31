@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
-# Cosmic Dragon gatekeeper — runs the full zylaxium verification gate.
+# oQs Guard gatekeeper — runs the full zylaxium verification gate.
 # The one contract (night-stellar-dragon-1): the ci.yml lane runs this
 # script itself, and the proof tier table is enforced by
 # .github/workflows/proofs.yml (the for-all lane) — so what passes

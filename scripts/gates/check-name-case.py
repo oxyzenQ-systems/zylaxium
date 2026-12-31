@@ -51,6 +51,17 @@ only in the historical corpora and inside strikethrough quoting (the
 rename record in docs/oQs-BW1.md). The current name's legal forms:
 "oQs-BW1" in prose, the lowercase slug family (oqsbw1, oqs-bw1) as
 file, directory, task and module identifiers.
+
+night-cybermaster-1 adds the oQs-ZADC brand-spelling law (BRANDING
+2.4): the architecture/engine name renders exactly as `oQs-ZADC` in
+prose and under the `OQS_ZADC` identifier family (filenames,
+consts). Every other spelling of the phrase fails. The retired
+dragon persona is banned under the same classes as the retired mark:
+every casing of the two-word phrase, gone from every living file,
+legal only in the historical corpora, the night-*- task lineage,
+released version-string data, and strikethrough quoting. The wrong
+spellings are built at runtime from the canonical forms, so this
+file stays self-clean here too.
 """
 
 from __future__ import annotations
@@ -110,6 +121,26 @@ _BOT_B = "zn" + "q"
 RETIRED_BOT_RE = re.compile(
     r"\b" + _BOT_A + r"[\s_.-]?" + _BOT_B + r"\b|\b" + _BOT_A + r"\b|\b" + _BOT_B + r"\b",
     re.IGNORECASE,
+)
+
+# night-cybermaster-1: the oQs-ZADC brand-spelling law (BRANDING 2.4).
+# The architecture/engine name renders exactly as "oQs-ZADC" in prose
+# and under the OQS_ZADC identifier family (filenames, consts). Every
+# other spelling of the phrase fails. Self-clean: the wrong spellings
+# never appear as literals here (the needles are lowered at runtime).
+ZADC = "oQs-ZADC"
+ZADC_ID = "OQS_ZADC"
+ZADC_NEEDLES = (ZADC.lower(), ZADC_ID.lower())
+ZADC_LEGAL = {ZADC.lower(): ZADC, ZADC_ID.lower(): ZADC_ID}
+
+# The retired dragon persona (BRANDING 2.4): every casing of the
+# two-word phrase, banned from every living surface. Built at runtime
+# so this source never spells it standalone - self-clean by
+# construction, the same trick above.
+_PERSONA_A = "cos" + "mic"
+_PERSONA_B = "dra" + "gon"
+RETIRED_PERSONA_RE = re.compile(
+    r"\b" + _PERSONA_A + r"[ \-_]" + _PERSONA_B + r"\b", re.IGNORECASE
 )
 
 # The protocol anchors (byte-exact): a line carrying one is exempt from
@@ -298,6 +329,38 @@ def main() -> int:
                     "stays only in the historical corpora and the strikethrough "
                     "rename record (docs/oQs-BW1.md)"
                 )
+
+            # The retired dragon persona (BRANDING 2.4): the strikethrough
+            # record and the historical corpora keep it, nothing living does.
+            for match in RETIRED_PERSONA_RE.finditer(line):
+                token = match.group(0)
+                tokens += 1
+                if span_exempt(line, match.start(), match.end()):
+                    continue
+                failures.append(
+                    f"FAIL RETIRED {path}:{lineno} '{token}' - the retired dragon "
+                    "persona stays only in the historical corpora, the task "
+                    "lineage, and the strikethrough record (BRANDING 2.4)"
+                )
+
+            # night-cybermaster-1: the oQs-ZADC brand-spelling law
+            # (BRANDING 2.4). Every spelling of the phrase must be one of
+            # the two canonical forms, byte-exact.
+            lowered_line = line.lower()
+            for needle in ZADC_NEEDLES:
+                pos = lowered_line.find(needle)
+                while pos != -1:
+                    end = pos + len(needle)
+                    token = line[pos:end]
+                    tokens += 1
+                    if token != ZADC_LEGAL[needle]:
+                        failures.append(
+                            f"FAIL ZADC    {path}:{lineno} '{token}' - "
+                            "the brand spelling is exact in every context: "
+                            "`oQs-ZADC` in prose, `OQS_ZADC_*` identifiers "
+                            "(BRANDING 2.4)"
+                        )
+                    pos = lowered_line.find(needle, end)
 
     print("zylaxium name-case check: " + ("FAIL" if failures else "PASS"))
     for failure in failures[:MAX_REPORTED]:

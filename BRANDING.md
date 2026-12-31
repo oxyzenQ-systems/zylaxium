@@ -89,6 +89,35 @@ and is not policed: the app calculates BMI. The repository slug rides
 `github.com/oxyzenQ-systems/zylaxium` after the owner's move to the
 organization; the retired personal host URL redirects there.
 
+### 2.4. The architecture and engine name
+
+The architecture and engine name is **oQs-ZADC** — **Zenlysium
+Adaptive Dynamic Curiosity** — the estate's one family name over the
+named surfaces of the same lineage (night-cybermaster-1 unified the
+family under the one brand): **the oQs-ZADC architecture** (the
+validated-ledger data chain: one hardened guard, one classification
+source, one storage abstraction, the encrypted export, the
+gatekeeper audit) and **the oQs-ZADC engine** (the data chain as the
+product's engine — "the engine is the data chain, not the UI",
+[docs/INNOVATIONS.md](docs/INNOVATIONS.md); its wasm KDF core is the
+engine's custody seat). The brand spelling is exact in every context
+— prose, titles, headings, comments: `oQs-ZADC`, lowercase `o`,
+capital `Qs`, one hyphen, capital `ZADC` — and the surface word
+after it is lowercase in running prose ("the oQs-ZADC engine
+validates..."), exactly like the README tagline carries it
+("oQs-ZADC keeps every record inside the den").
+
+The retired dragon persona — ~~the cosmic dragon~~ in the README
+tagline, the ~~Cosmic Dragon~~ gatekeeper banner — is retired under
+the same law as section 2.3's mark: banned from every living
+surface, legal only in the historical corpora, inside the `night-*`
+task-identifier lineage, and as released version-string data (the
+`-dragon.1` prerelease suffixes are tag names, not brand surfaces).
+The `dragon hunt` audit term is the frozen audits' own vocabulary
+and stays as their record. Enforcement:
+`scripts/gates/check-name-case.py` carries the exact-spelling seat
+and the retired-persona wall.
+
 ---
 
 ## 3. Logo

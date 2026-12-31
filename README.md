@@ -28,7 +28,7 @@
 <div align="center">
 
 > Run anything you like. Weigh whenever you want.
-> The cosmic dragon keeps every record inside the den — and the ledger never leaves the device.
+> oQs-ZADC keeps every record inside the den — and the ledger never leaves the device.
 
 </div>
 
@@ -203,7 +203,8 @@ docs/                        # Long-form docs (deep dive + frozen audit records)
 
 ## Architecture
 
-**Local-first by construction** — five layers, no server:
+**The oQs-ZADC architecture — local-first by construction:** five
+layers, no server:
 
 ```txt
 ┌───────────────────────────────────────────────────────┐

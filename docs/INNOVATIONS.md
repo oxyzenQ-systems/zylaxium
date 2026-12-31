@@ -32,7 +32,10 @@ validated at one hardened guard, classified by one classification
 source, stored on the device behind one storage abstraction, exported
 encrypted and signed, and audited by a gatekeeper that mirrors CI
 step-for-step. The engine is the data chain, not the UI — the pager,
-the gauge, and the share cards exist to serve it.
+the gauge, and the share cards exist to serve it. The engine and the
+architecture carry the estate's one family name: the **oQs-ZADC
+engine** and the **oQs-ZADC architecture** — Zenlysium Adaptive
+Dynamic Curiosity (BRANDING 2.4) — one name over the same lineage.
 
 Honest limits, stated plainly: health values seal at rest only when
 written during a passphrase-verified session — values from sessions that

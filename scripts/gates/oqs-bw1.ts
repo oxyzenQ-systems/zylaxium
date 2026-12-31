@@ -321,7 +321,7 @@ function writeStepSummary(report: VerdictReport, now: Date): void {
 			? 'The automated lane cannot resolve every dangerous advisory: this needs an owner decision now.'
 			: report.verdict === 'UPDATE-SOON'
 				? 'Every dangerous advisory is one compatible refresh away from gone: run the maintenance lane, do not ignore it.'
-				: 'No dangerous advisory needs the owner today. The dragon can keep sleeping.'
+				: 'No dangerous advisory needs the owner today. The oQs Guard can keep sleeping.'
 	];
 	const summaryDir = mkdtempSync(join('/tmp', 'oqs-bw1-summary-'));
 	writeFileSync(join(summaryDir, 'summary.md'), `${lines.join('\n')}\n`);
