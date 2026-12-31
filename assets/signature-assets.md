@@ -104,24 +104,23 @@ the deployed client on purpose because the service worker precaches
 set stay outside the signed set by construction: a manifest can never
 cover itself.
 
-## the logo's detached signature (withdrawn with the plate swap)
+## the logo's detached signature (assets/zbmi-original-logo-2026.png.asc)
 
 The master plate changed on 2026-12-31 (the owner's pre-LTS pick,
 night-cybermaster-2): the detached OpenPGP signature that rode the
-previous plate was withdrawn in the same change, because a signature
-over the old bytes is evidence about artwork this tree no longer ships.
-A signature is not an image and the signed set does not and cannot own
-one — the manifest pins file bytes, not OpenPGP armor (the gate scans
-image extensions only, so the `.asc` needs no row and adds none). The
-fresh signature is cut by the owner's local signing subkey
+previous plate was withdrawn in the same change — a signature over the
+old bytes is evidence about artwork this tree no longer ships — and the
+fresh signature landed as its own commit after the swap. A signature is
+not an image and the signed set does not and cannot own one — the
+manifest pins file bytes, not OpenPGP armor (the gate scans image
+extensions only, so the `.asc` needs no row and adds none). The fresh
+signature was cut by the owner's local signing subkey
 (`825D1B98FC8233A21FDF33266CB3A1E31A796990`, the 2-year-cycle local
 signing subkey, expiring 2028-12-01 — the same identity
 `.github/RELEASE.md` documents for the release-archive lanes) on the
-owner's machine after pulling this change, and lands as its own commit
-beside the new plate. Until that commit lands, the master ships without
-a detached signature by design — the three digest lanes below still
-pin its exact bytes. Verification, once the signature returns, needs
-only the repo-pinned key, no keyserver trip:
+owner's machine, and the master ships signed again; the three digest
+lanes below pin the exact bytes it covers. Verification needs only the
+repo-pinned key, no keyserver trip:
 
 ```bash
 gpg --import .github/keys/oxyzenq-lts-public.asc
@@ -129,8 +128,9 @@ gpg --verify assets/zbmi-original-logo-2026.png.asc \
              assets/zbmi-original-logo-2026.png
 ```
 
-A `Good signature from "rezky_nightky [oxyzenQ master]
-<oxyzenQ@proton.me>"` line with the primary fingerprint
+A `Good signature from "rezky_nightky (oxyzenQ)
+<130107241+oxyzenQ@users.noreply.github.com>"` line with the primary
+fingerprint
 `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` confirms the
 logo's provenance end to end — the same trust anchor the tag
 verification and the release archives use. The signing command is the
