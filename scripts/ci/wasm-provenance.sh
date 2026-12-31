@@ -48,7 +48,9 @@ WASM="$CRATE/target/wasm32-unknown-unknown/release/zylaxium_argon2id.wasm"
 # 50000 -> 72000 (night-frontier-Z8, deliberate): the seal seat adds
 # AES-256-GCM custody for the at-rest session seal key (the RustCrypto
 # aes-gcm stack, exact-pinned; software AES rounds plus the GHASH
-# polynomial multiply are the growth). The engine is ~67.6 KB; the
+# polynomial multiply are the growth). The engine is ~68.0 KB under
+# the 1.101.0 toolchain (night-cybermaster-1; it measured ~67.6 KB
+# under 1.98.1); the
 # profile stays opt-level 3 because the Argon2id speedup is a shipped,
 # benched claim - size is spent on the seal seat, speed is not traded
 # away to save it. The headroom above it stays deliberately thin.
