@@ -72,20 +72,20 @@ installs the pinned version and enforces the lane there.
 
 | file                                            | bytes   | blake3                                                             |
 | ----------------------------------------------- | ------- | ------------------------------------------------------------------ |
-| assets/zbmi-original-logo-2026.png              | 1203437 | `ba271d4e9b84915a1831072d8a0b29b3e79c92020ab2dcde935990b300064517` |
+| assets/zbmi-original-logo-2026.png              | 1225804 | `1c175035b5c659ebc745b887efd021e51ca6deaeea15c67649f6b65e0fb32c8a` |
 | assets/demo-zylaxium-gauge-active.png           | 234260  | `dcf325c0218b60b0c48fe4f2db137c49eea55271540a68cca6b1bb87831840be` |
 | assets/demo-zylaxium-gauge.png                  | 239965  | `3247dc6e9a18f3ff27323b4c41ef57e5eaed2ac4d0da88eee910ac022f581110` |
 | assets/demo-zylaxium-home-page.png              | 231643  | `9980d8a2ba53dcb9e6db79843b9e7ee1f71cab0e2fa1017b9e93e141aa239948` |
 | assets/demo-zylaxium-results.png                | 291458  | `ff8c6d9d545bd492218b6e89f6d679fa845bf2079724fbab23e0cdf16c220713` |
 | assets/demo-zylaxium-snapshot.png               | 263979  | `81f510981015a163a99aa46378abd8f805baecacb99240743856cda8caba5cad` |
-| static/assets/bmi-logo-masters-1024.png         | 875871  | `1f44c76b5384b50216d0120e06301cf12b8110c78d6751ce281dbd23933b42f5` |
-| static/assets/bmi-logo-masters-128.png          | 17388   | `351f732f29fd982dabd9a3d0c3d08a8d6f997ec6888927ce1bf7106e311b56f7` |
-| static/assets/bmi-logo-masters-180.png          | 32726   | `11df76c8b995b7a0ff5a8f25d2a62dcefb72b8612429b14799ec6ca313a1809a` |
-| static/assets/bmi-logo-masters-192.png          | 37120   | `f73af59c2c31ef63441874e8429f1ba925a4679394aefce5a884690960340863` |
-| static/assets/bmi-logo-masters-216.png          | 46588   | `a80d4a2f1349ce6923941b5b04d403445b587b6b32c8ca4936319da4a771360c` |
-| static/assets/bmi-logo-masters-256.png          | 64647   | `899a37c5ce36effe81db62b77cb04b33e9fd1acec442298cec7aedb7bfe6ef06` |
-| static/assets/bmi-logo-masters-512-maskable.png | 136562  | `58c5c8a68392b9e2b32d7d003af6344871c295674c53acba1611f9563a968a62` |
-| static/assets/bmi-logo-masters-512.png          | 252687  | `48839d86128a0ce46fa20d728c167d6b5c1b9067d2dfbe1c4524ab48b476e16e` |
+| static/assets/bmi-logo-masters-1024.png         | 901823  | `61611e2c03ed4cc88d8475ef74fe7312571c7b9409643d73ee7d6775d5c2f8d8` |
+| static/assets/bmi-logo-masters-128.png          | 18936   | `276d8bf7b3dd00f1708df53a8d35559ba69d4a96c93ea7729622f14917ae5c64` |
+| static/assets/bmi-logo-masters-180.png          | 35333   | `65a0e81383a0de59db6c297a4a1ef6ce7281f4e166aa86566d2e3b7cc1260a98` |
+| static/assets/bmi-logo-masters-192.png          | 39703   | `d64bd5659af0fff77c9dd58654f75372f7443cbc9af811ec563bc812ef9f3b99` |
+| static/assets/bmi-logo-masters-216.png          | 49107   | `e212cc7fb68aa6f4c105389e6eaa5316a97912de5a1eb7714a148a7c5cffba28` |
+| static/assets/bmi-logo-masters-256.png          | 69406   | `668e72347a71d12ec008305c552d57874a3d96d4278b4dc1394694b19ee6472f` |
+| static/assets/bmi-logo-masters-512-maskable.png | 147078  | `aa1c491a91dda9c06b7ac925dee6c1375d20628d7e67fc9cf2e1ee4bce28d08a` |
+| static/assets/bmi-logo-masters-512.png          | 258538  | `9b87c14b41de76c3202fa034638088e3e8968880fa7e3fa687cfee8c065efa0b` |
 | static/images/blackhole.webp                    | 153758  | `c51255529083bea7237fa118c0e312ad2d999ae4c0f593d00c698ade8b031282` |
 | static/images/oxyzenQ-frontier-lite.webp        | 23442   | `3ab3b28051571e64a8e1387aecc3b7d904551bb64d5d2aa73358ee3709ce426b` |
 | static/images/spaceshipx.webp                   | 175544  | `4c36bf147aa5765c1da3176bc3f549355403ca91bec74cd2e5b4e28b76e8887b` |
@@ -104,19 +104,24 @@ the deployed client on purpose because the service worker precaches
 set stay outside the signed set by construction: a manifest can never
 cover itself.
 
-## the logo's detached signature (assets/zbmi-original-logo-2026.png.asc)
+## the logo's detached signature (withdrawn with the plate swap)
 
-The master logo carries a detached OpenPGP signature that the signed
-set does not and cannot own: a signature over the logo is evidence
-ABOUT the PNG, not an image or a trust anchor, and the manifest pins
-file bytes, not OpenPGP armor (the gate scans image extensions only,
-so the `.asc` needs no row and adds none). It was made by the owner's
-local signing subkey
+The master plate changed on 2026-12-31 (the owner's pre-LTS pick,
+night-cybermaster-2): the detached OpenPGP signature that rode the
+previous plate was withdrawn in the same change, because a signature
+over the old bytes is evidence about artwork this tree no longer ships.
+A signature is not an image and the signed set does not and cannot own
+one — the manifest pins file bytes, not OpenPGP armor (the gate scans
+image extensions only, so the `.asc` needs no row and adds none). The
+fresh signature is cut by the owner's local signing subkey
 (`825D1B98FC8233A21FDF33266CB3A1E31A796990`, the 2-year-cycle local
-signing subkey of the pinned master, expiring 2028-12-01 — the same
-identity `.github/RELEASE.md` documents for the release-archive
-lanes). Verification needs only the repo-pinned key, no keyserver
-trip:
+signing subkey, expiring 2028-12-01 — the same identity
+`.github/RELEASE.md` documents for the release-archive lanes) on the
+owner's machine after pulling this change, and lands as its own commit
+beside the new plate. Until that commit lands, the master ships without
+a detached signature by design — the three digest lanes below still
+pin its exact bytes. Verification, once the signature returns, needs
+only the repo-pinned key, no keyserver trip:
 
 ```bash
 gpg --import .github/keys/oxyzenq-lts-public.asc
@@ -128,12 +133,12 @@ A `Good signature from "rezky_nightky [oxyzenQ master]
 <oxyzenQ@proton.me>"` line with the primary fingerprint
 `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` confirms the
 logo's provenance end to end — the same trust anchor the tag
-verification and the release archives use. The signature was cut at
-the owner's console on 2026-12-15 (commit 6423d02) with
+verification and the release archives use. The signing command is the
+one the 2026-12-15 signature was cut with:
 `gpg --local-user '825D1B98FC8233A21FDF33266CB3A1E31A796990!' --armor
---detach-sign`; re-signing is the same command, and a re-encoded logo
-needs a fresh signature in the same commit as its new manifest row or
-the old `.asc` fails verification exactly as it should.
+--detach-sign`, and a re-encoded logo needs a fresh signature in the
+same change as its new manifest row or the old `.asc` fails
+verification exactly as it should.
 
 ## extend
 

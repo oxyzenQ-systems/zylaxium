@@ -213,10 +213,16 @@ the standard **immutable master · production-peak · LTS**:
 - **Immutability.** The selected master at
   [`assets/zbmi-original-logo-2026.png`](assets/zbmi-original-logo-2026.png)
   is permanently frozen for the lifetime of the project — no redesign,
-  regeneration, replacement, or reinterpretation. Only technically
+  regeneration, replacement, or reinterpretation except the owner's own
+  pick, which is the one act the freeze exists to gate. The freeze has
+  fired once: on 2026-12-31, before the LTS release, the owner picked
+  the current plate (night-cybermaster-2); the z-final artwork it
+  supersedes is archived byte-exact under
+  [`IP-EVIDENCE/01-design-iterations/night-z-final/`](IP-EVIDENCE/01-design-iterations/night-z-final/)
+  and the freeze continues over the new selected master. Only technically
   necessary asset conversions are permitted, and every exported asset must
   preserve the original visual identity. Implementation changes; identity
-  never changes. The night-new-era-1 rebrand changed the name the estate
+  changes only by owner pick. The night-new-era-1 rebrand changed the name the estate
   ships under, not the frozen artwork.
 - **Platform adaptation.** The web/PWA surface ships the eight signed
   derivatives in `static/assets/` (section 3.1); no decorative branding
