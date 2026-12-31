@@ -119,6 +119,29 @@ the gate-keepers wholesale seat re-scans every commit of a push in
 CI. `--no-verify` is git's own contract — the wholesale seat still
 sees the commit before anything ships.
 
+## Build Law — a warning is a failure
+
+Any Rust build that outputs a warning IS a failed build (the owner's
+law, no mercy — the zyntralium Build Law lineage). The deny rides
+every route the engine compiles through:
+
+- `engine/argon2id/.cargo/config.toml` — every bare local cargo
+  route (`cargo build`, `cargo run`, host or wasm target) denies
+  rustc warnings there.
+- `scripts/ci/wasm-provenance.sh` — the byte-reproducible artifact
+  build sets its own `RUSTFLAGS` (the path remaps plus the deny
+  appended LAST: a set `RUSTFLAGS` env shadows the config, and the
+  last lint-spec wins in rustc, so no caller can re-enable what the
+  lane denies).
+- The clippy lanes already deny their whole lint surface
+  (`cargo clippy --all-targets -- -D warnings` — the ci.yml
+  provenance lane and the maintenance sweep); the build law closes
+  the plain-rustc half of the contract.
+
+Lint flags do not touch codegen: the artifact digest is identical
+with or without the deny, and the provenance digest gate proves it
+on every push.
+
 ## CI Time Budget
 
 Every workflow job declares `timeout-minutes`. The compute law: a job

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+
+# The build law (RULES.md): a warning is a failure. Every bare cargo
+# route that compiles the crate denies rustc warnings here; the
+# provenance script (scripts/ci/wasm-provenance.sh) sets its own
+# RUSTFLAGS for the byte-reproducible artifact build - path remaps
+# with the deny appended last - which shadows this config on that
+# route, so the two lanes carry the same law.
+[build]
+rustflags = ["-D", "warnings"]

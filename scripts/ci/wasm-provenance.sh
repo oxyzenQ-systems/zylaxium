@@ -71,8 +71,13 @@ command -v cargo >/dev/null 2>&1 || {
 
 # The remaps must stay identical across machines (that is their purpose):
 # the crate path becomes /engine, the cargo registry becomes /rust/registry.
+# The build law (RULES.md, a warning is a failure) rides the same env,
+# appended LAST: a set RUSTFLAGS env shadows .cargo/config.toml, and the
+# last lint-spec wins in rustc, so no caller can re-enable what the lane
+# denies. Lint flags do not touch codegen - the artifact bytes are the
+# same with or without the deny, and the digest gate proves it.
 CARGO_REGISTRY_HOME="${CARGO_HOME:-${HOME}/.cargo}"
-RUSTFLAGS_VALUE="--remap-path-prefix=${CRATE}=/engine --remap-path-prefix=${CARGO_REGISTRY_HOME}/registry=/rust/registry"
+RUSTFLAGS_VALUE="--remap-path-prefix=${CRATE}=/engine --remap-path-prefix=${CARGO_REGISTRY_HOME}/registry=/rust/registry -D warnings"
 export RUSTFLAGS="${RUSTFLAGS_VALUE}"
 
 echo "building engine/argon2id -> wasm32-unknown-unknown (pinned toolchain, --locked)"
