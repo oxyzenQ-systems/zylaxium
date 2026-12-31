@@ -8,8 +8,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
 	buildGitChangelog,
-	gitSubjectArgs,
-	headSubjectsFor,
+	gitCommitArgs,
+	type GitCommit,
+	headCommitsFor,
+	parseCommitLines,
 	prepareGitHistory,
 	redactSubject,
 	sortTags,
@@ -77,30 +79,52 @@ describe('versionOfTag', () => {
 	});
 });
 
-describe('headSubjectsFor', () => {
+describe('headCommitsFor', () => {
 	it('reads the lead through newest tag..HEAD, never to the root', () => {
 		// The lead answers "what is new since the newest release": its
 		// range must end at HEAD. A bare-tag read would fold the whole
 		// repository history into the current-version section.
 		const seen: string[] = [];
-		const subjects = headSubjectsFor('v80.8.5', (range: string): string[] | null => {
+		const commits = headCommitsFor('v80.8.5', (range: string): GitCommit[] | null => {
 			seen.push(range);
-			return ['Internal research: night-next-1 docs sweep'];
+			return [{ sha: 'e5f6a7b', subject: 'Internal research: night-next-1 docs sweep' }];
 		});
 		expect(seen).toEqual(['v80.8.5..HEAD']);
-		expect(subjects).toEqual(['Internal research: night-next-1 docs sweep']);
+		expect(commits).toEqual([
+			{ sha: 'e5f6a7b', subject: 'Internal research: night-next-1 docs sweep' }
+		]);
 	});
 });
 
-describe('gitSubjectArgs', () => {
-	it('keeps user signature-verification output out of commit subjects', () => {
-		expect(gitSubjectArgs('v80.10.0..v80.11.0')).toEqual([
+describe('gitCommitArgs', () => {
+	it('reads the short digest and the title, and keeps verifier output out of the lines', () => {
+		expect(gitCommitArgs('v80.10.0..v80.11.0')).toEqual([
 			'-c',
 			'log.showSignature=false',
 			'log',
 			'v80.10.0..v80.11.0',
-			'--format=%s'
+			'--format=%h%x1f%s'
 		]);
+	});
+});
+
+describe('parseCommitLines', () => {
+	it('splits digest-separator-title lines into commits', () => {
+		const lines = [
+			'a1b2c3d\x1frelease v80.11.0 long-horizon stars',
+			'9f8e7d6\x1fadd sign logo asset'
+		];
+		expect(parseCommitLines(lines)).toEqual([
+			{ sha: 'a1b2c3d', subject: 'release v80.11.0 long-horizon stars' },
+			{ sha: '9f8e7d6', subject: 'add sign logo asset' }
+		]);
+	});
+
+	it('drops a line that is not the digest-separator-title shape', () => {
+		// A stray read is not a commit line: it drops whole rather than
+		// shipping a bogus digest or a bogus title - the same drop law
+		// the subject redaction follows on its side.
+		expect(parseCommitLines(['not a commit line', '\x1fno digest', '', '  '])).toEqual([]);
 	});
 });
 
@@ -200,20 +224,30 @@ describe('prepareGitHistory', () => {
 });
 
 describe('windowToSection', () => {
-	it('folds subjects into one group and nulls an all-dropped window', () => {
+	it('folds commits into one "changed" group, each entry carrying its digest', () => {
 		const section = windowToSection({
 			tag: 'v80.8.5',
 			version: '80.8.5',
 			previousTag: 'v80.8.4',
-			subjects: ['release v80.8.5 long-horizon stars.', 'add sign logo asset']
+			commits: [
+				{ sha: 'a1b2c3d', subject: 'release v80.8.5 long-horizon stars.' },
+				{ sha: '9f8e7d6', subject: 'add sign logo asset' }
+			]
 		});
+		// The owner's ledger mockup shape: one "changed" label over the
+		// entries, each entry its title line with its own short digest
+		// - the release line first, the range's own newest commit.
 		expect(section?.groups).toHaveLength(1);
-		// The release line ships first - the range's own newest commit.
-		expect(section?.groups[0].entries.map((e) => e.title)).toEqual([
-			'release v80.8.5 long-horizon stars.',
-			'add sign logo asset'
+		expect(section?.groups[0].title).toBe('changed');
+		expect(section?.groups[0].entries).toEqual([
+			{
+				text: 'release v80.8.5 long-horizon stars.',
+				title: 'release v80.8.5 long-horizon stars.',
+				shas: ['a1b2c3d']
+			},
+			{ text: 'add sign logo asset', title: 'add sign logo asset', shas: ['9f8e7d6'] }
 		]);
-		// A window whose every subject drops (identity only, since the
+		// A window whose every entry drops (identity only, since the
 		// release line ships) is no section: no version heading over a
 		// blank body.
 		expect(
@@ -221,7 +255,7 @@ describe('windowToSection', () => {
 				tag: 'v80.8.5',
 				version: '80.8.5',
 				previousTag: 'v80.8.4',
-				subjects: ['signed off as oxyzenQ) in prose']
+				commits: [{ sha: 'a1b2c3d', subject: 'signed off as oxyzenQ) in prose' }]
 			})
 		).toBeNull();
 	});
@@ -235,25 +269,35 @@ describe('buildGitChangelog', () => {
 	// real fetcher obeys.
 	const fixtures = () => {
 		const requested: string[] = [];
-		const ranges: Record<string, string[]> = {
+		const commit = (sha: string, subject: string): GitCommit => ({ sha, subject });
+		const ranges: Record<string, GitCommit[]> = {
 			// Commits between v80.8.4 and v80.8.5 - the exact range the
 			// floating window used to miss (the one-release-late gap),
 			// opening with the release ritual line.
 			'v80.8.4..v80.8.5': [
-				'release v80.8.5 long-horizon stars.',
-				'Internal research: night-signature-1 lane documented',
-				'add sign logo asset'
+				commit('a1b2c3d', 'release v80.8.5 long-horizon stars.'),
+				commit('c3d4e5f', 'Internal research: night-signature-1 lane documented'),
+				commit('9f8e7d6', 'add sign logo asset')
 			],
 			// HEAD is already two commits past the newest tag: the
 			// current lead reads newest tag..HEAD, never to the root.
-			'v80.8.5..HEAD': ['Internal research: night-next-1 docs sweep', 'bump assets'],
-			'v80.8.3..v80.8.4': [
-				'release v80.8.4 long-horizon stars.',
-				'Internal research: night-cve-140097 patch Vite dev server exposure',
-				'chore(deps): maintenance deps weekly'
+			'v80.8.5..HEAD': [
+				commit('e5f6a7b', 'Internal research: night-next-1 docs sweep'),
+				commit('f6a7b8c', 'bump assets')
 			],
-			'v80.8.0..v80.8.3': ['release v80.8.3', 'docs: fix link'],
-			'v80.7.9..v80.8.0': ['release v80.8.0', 'feat: the well'],
+			'v80.8.3..v80.8.4': [
+				commit('0708091', 'release v80.8.4 long-horizon stars.'),
+				commit('181920a', 'Internal research: night-cve-140097 patch Vite dev server exposure'),
+				commit('212223b', 'chore(deps): maintenance deps weekly')
+			],
+			'v80.8.0..v80.8.3': [
+				commit('242526c', 'release v80.8.3'),
+				commit('272829d', 'docs: fix link')
+			],
+			'v80.7.9..v80.8.0': [
+				commit('303132e', 'release v80.8.0'),
+				commit('333435f', 'feat: the well')
+			],
 			// The oldest window of a small repo: no lower tag exists,
 			// the range is the bare tag itself.
 			'v80.7.9': []
@@ -266,7 +310,7 @@ describe('buildGitChangelog', () => {
 				'refs/tags/v80.8.0',
 				'refs/tags/v80.7.9'
 			],
-			subjectsFor: (range: string): string[] | null => {
+			commitsFor: (range: string): GitCommit[] | null => {
 				requested.push(range);
 				return ranges[range] ?? null;
 			},
@@ -285,10 +329,21 @@ describe('buildGitChangelog', () => {
 		const versions = payload.history.map((s) => s.version);
 		expect(versions).toEqual(['80.8.5', '80.8.4', '80.8.3', '80.8.0']);
 		const v8085 = payload.history[0];
-		expect(v8085.groups[0].entries.map((e) => e.title)).toEqual([
-			'release v80.8.5 long-horizon stars.',
-			'Internal research: night-signature-1 lane documented',
-			'add sign logo asset'
+		// The owner's mockup shape: the one "changed" label, each
+		// entry its title and its own short digest.
+		expect(v8085.groups[0].title).toBe('changed');
+		expect(v8085.groups[0].entries).toEqual([
+			{
+				text: 'release v80.8.5 long-horizon stars.',
+				title: 'release v80.8.5 long-horizon stars.',
+				shas: ['a1b2c3d']
+			},
+			{
+				text: 'Internal research: night-signature-1 lane documented',
+				title: 'Internal research: night-signature-1 lane documented',
+				shas: ['c3d4e5f']
+			},
+			{ text: 'add sign logo asset', title: 'add sign logo asset', shas: ['9f8e7d6'] }
 		]);
 	});
 
@@ -303,6 +358,10 @@ describe('buildGitChangelog', () => {
 		expect(payload.history[0].groups[0].entries.map((e) => e.title)).toEqual([
 			'Internal research: night-next-1 docs sweep',
 			'bump assets'
+		]);
+		expect(payload.history[0].groups[0].entries.map((e) => e.shas)).toEqual([
+			['e5f6a7b'],
+			['f6a7b8c']
 		]);
 		expect(payload.history.map((s) => s.version)).toEqual([
 			'80.8.6',
@@ -324,9 +383,9 @@ describe('buildGitChangelog', () => {
 		const requested: string[] = [];
 		const payload = buildGitChangelog({
 			tags,
-			subjectsFor: (range: string): string[] | null => {
+			commitsFor: (range: string): GitCommit[] | null => {
 				requested.push(range);
-				return ['feat: entry'];
+				return [{ sha: '0a0a0a0', subject: 'feat: entry' }];
 			},
 			version: '80.11.0',
 			ledgerMarkdown: '',
@@ -372,8 +431,8 @@ describe('buildGitChangelog', () => {
 		// produces: a missing object fails the revision walk) sinks the
 		// whole git path - the payload ships the ledger whole, never a
 		// partial window.
-		input.subjectsFor = (range: string): string[] | null =>
-			range === 'v80.8.4..v80.8.5' ? null : ['feat: entry'];
+		input.commitsFor = (range: string): GitCommit[] | null =>
+			range === 'v80.8.4..v80.8.5' ? null : [{ sha: '0a0a0a0', subject: 'feat: entry' }];
 		const payload = buildGitChangelog(input);
 		expect(payload.shown).toBe(0);
 		expect(payload.truncated).toBe(false);
@@ -391,7 +450,7 @@ describe('buildGitChangelog', () => {
 		].join('\n');
 		const payload = buildGitChangelog({
 			tags: [],
-			subjectsFor: () => {
+			commitsFor: () => {
 				throw new Error('git must never be consulted on the fallback path');
 			},
 			version: '80.8.5',
@@ -409,6 +468,78 @@ describe('buildGitChangelog', () => {
 		const flat = JSON.stringify(buildGitChangelog(input));
 		for (const needle of ['rezky_nightky', 'oxyzenQ)', '130107241']) {
 			expect(flat).not.toContain(needle);
+		}
+	});
+});
+
+describe('the window against a real repository (night-cybermaster-3)', () => {
+	it('serves the ten newest tags newest-first: titles and digests only', () => {
+		const root = mkdtempSync(path.join(tmpdir(), 'zylaxium-changelog-window-'));
+		const repo = path.join(root, 'repo');
+		const git = (args: string[]): string =>
+			execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+		try {
+			execFileSync('git', ['init', '--initial-branch=main', repo], { stdio: 'ignore' });
+			git(['config', 'user.name', 'Changelog Proof']);
+			git(['config', 'user.email', 'proof@example.invalid']);
+			git(['config', 'commit.gpgsign', 'false']);
+			git(['config', 'tag.gpgSign', 'false']);
+			// Twelve releases, one commit each (the release ritual line),
+			// so every section carries exactly one entry and the window
+			// order reads plainly.
+			for (let minor = 0; minor <= 11; minor++) {
+				writeFileSync(path.join(repo, 'release.txt'), `release ${minor}\n`);
+				git(['add', 'release.txt']);
+				git(['commit', '-m', `release v80.${minor}.0 long-horizon stars`]);
+				git(['tag', `v80.${minor}.0`]);
+			}
+
+			// The real fetcher shape: the exported args + parse pair
+			// reading actual git output.
+			const commitsFor = (range: string): GitCommit[] | null =>
+				parseCommitLines(
+					git(gitCommitArgs(range))
+						.split('\n')
+						.filter((line) => line.length > 0)
+				);
+			const payload = buildGitChangelog({
+				tags: git(['for-each-ref', '--format=%(refname)', 'refs/tags']).split('\n').filter(Boolean),
+				commitsFor,
+				version: '80.11.0',
+				ledgerMarkdown: '',
+				fallbackExtractor: () => []
+			});
+
+			// Newest at the top, oldest at the bottom, ten of the twelve
+			// tags - the eleventh and twelfth stay behind the "see all
+			// tags" link.
+			expect(payload.shown).toBe(TAG_WINDOW);
+			expect(payload.truncated).toBe(true);
+			expect(payload.history.map((section) => section.version)).toEqual([
+				'80.11.0',
+				'80.10.0',
+				'80.9.0',
+				'80.8.0',
+				'80.7.0',
+				'80.6.0',
+				'80.5.0',
+				'80.4.0',
+				'80.3.0',
+				'80.2.0'
+			]);
+			// The owner's mockup shape per section: the one "changed"
+			// label, then the title line with its own short digest -
+			// the digest git itself printed, nothing invented.
+			const newest = payload.history[0];
+			expect(newest.groups).toHaveLength(1);
+			expect(newest.groups[0].title).toBe('changed');
+			expect(newest.groups[0].entries).toHaveLength(1);
+			expect(newest.groups[0].entries[0].title).toBe('release v80.11.0 long-horizon stars');
+			expect(newest.groups[0].entries[0].shas).toEqual([
+				git(['rev-parse', '--short', 'v80.11.0']).trim()
+			]);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
 		}
 	});
 });

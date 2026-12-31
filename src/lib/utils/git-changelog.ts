@@ -25,6 +25,12 @@
  *    window would be a lie about history, so the panel never serves
  *    one.
  *
+ * The serving shape is the owner's ledger mockup
+ * (night-cybermaster-3): each section is the version heading, the one
+ * "changed" label, then one entry per commit - its title line
+ * followed by its own short digest, never the full message body -
+ * newest tag at the top of the window, oldest at the bottom.
+ *
  * Authors and dates never enter the payload: the artifact provenance
  * gate (scripts/gates/check-artifact-provenance.ts) bans plaintext
  * identity from every shipped bundle, and the same law governs the
@@ -35,6 +41,16 @@
 
 import type { ChangelogEntry, ChangelogSection } from './changelog.ts';
 
+/** One commit as the panel serves it: the short digest and the title
+ *  line - the subject, never the full message body (the owner's
+ *  mockup law, night-cybermaster-3). */
+export interface GitCommit {
+	/** The short digest (`%h`), the provenance pill under the title. */
+	sha: string;
+	/** The raw commit subject (title) line. */
+	subject: string;
+}
+
 /** One release window worth of raw git material, newest first. */
 export interface TagWindow {
 	/** The tag name, always `v`-prefixed and trimmed. */
@@ -44,8 +60,9 @@ export interface TagWindow {
 	/** The boundary tag below this release (null for the oldest
 	 *  window in a cut - the range simply ends there). */
 	previousTag: string | null;
-	/** The raw commit subjects in the range, newest first. */
-	subjects: string[];
+	/** The raw commits in the range, newest first: each one's title
+	 *  line with its own short digest. */
+	commits: GitCommit[];
 }
 
 /** The resolved payload the virtual module ships. */
@@ -180,17 +197,39 @@ export function versionOfTag(tag: string): string {
  * end at the working tree's HEAD; a bare-tag read would dump the
  * repository's whole history into the current-version section.
  */
-export function headSubjectsFor(
+export function headCommitsFor(
 	newestTag: string,
-	subjectsFor: (range: string) => string[] | null
-): string[] | null {
-	return subjectsFor(`${newestTag}..HEAD`);
+	commitsFor: (range: string) => GitCommit[] | null
+): GitCommit[] | null {
+	return commitsFor(`${newestTag}..HEAD`);
 }
 
 /** Keep user-level `log.showSignature` from adding GPG verifier output
- *  to stdout, where the build would mistake it for commit subjects. */
-export function gitSubjectArgs(range: string): string[] {
-	return ['-c', 'log.showSignature=false', 'log', range, '--format=%s'];
+ *  to stdout, where the build would mistake it for commit lines. The
+ *  format asks for exactly the serving shape - the short digest, the
+ *  unit separator, the subject (title) line: one line per commit, the
+ *  title only, never the full message body. */
+export function gitCommitArgs(range: string): string[] {
+	return ['-c', 'log.showSignature=false', 'log', range, '--format=%h%x1f%s'];
+}
+
+/**
+ * Split one `git log --format=%h%x1f%s` stdout block into commits. A
+ * line without the digest-separator-title shape (an empty line, a
+ * stray read, a separator with no digest) is not a commit read - it
+ * drops whole, never ships as a bogus digest or a bogus title (the
+ * same drop law redactSubject follows on the subject side).
+ */
+export function parseCommitLines(lines: string[]): GitCommit[] {
+	const commits: GitCommit[] = [];
+	for (const line of lines) {
+		const separator = line.indexOf('\x1f');
+		if (separator < 1) continue;
+		const sha = line.slice(0, separator).trim();
+		if (!sha) continue;
+		commits.push({ sha, subject: line.slice(separator + 1) });
+	}
+	return commits;
 }
 
 /**
@@ -220,38 +259,41 @@ export function prepareGitHistory(runGit: (args: string[]) => string[] | null): 
 }
 
 /**
- * Fold one window's subjects into the shipped section: every subject
- * walks the redaction law, and a window whose every subject drops
- * (identity only - the release line ships) is no section - the same
- * honest-empty law the CHANGELOG.md extractor follows (a version
- * heading over a blank body never ships).
+ * Fold one window's commits into the shipped section, in the owner's
+ * ledger mockup shape: the one "changed" label over the entries, and
+ * every entry its commit's title line with its own short digest as
+ * the provenance pill. Each subject walks the redaction law, and a
+ * window whose every entry drops (identity only - the release line
+ * ships) is no section - the same honest-empty law the CHANGELOG.md
+ * extractor follows (a version heading over a blank body never
+ * ships).
  */
 export function windowToSection(window: TagWindow): ChangelogSection | null {
 	const entries: ChangelogEntry[] = [];
-	for (const subject of window.subjects) {
-		const redacted = redactSubject(subject);
+	for (const commit of window.commits) {
+		const redacted = redactSubject(commit.subject);
 		if (redacted === null) continue;
-		entries.push({ text: redacted, title: redacted, shas: [] });
+		entries.push({ text: redacted, title: redacted, shas: [commit.sha] });
 	}
 	if (entries.length === 0) return null;
 	return {
 		version: versionOfTag(window.tag),
-		groups: [{ title: '', entries }]
+		groups: [{ title: 'changed', entries }]
 	};
 }
 
 /**
  * Resolve the shipped payload from raw git material: the tag list
- * (any order, `refs/tags/` prefixes tolerated), the per-range
- * subject fetcher, the current package version, and the CHANGELOG.md
- * fallback for a checkout with no git (an extracted release zip).
+ * (any order, `refs/tags/` prefixes tolerated), the per-range commit
+ * fetcher, the current package version, and the CHANGELOG.md fallback
+ * for a checkout with no git (an extracted release zip).
  *
  * The sliding window: the last TAG_WINDOW tags newest-first, each
  * window spanning previous-tag..tag - the previous tag comes from
  * the FULL tag list, so a capped window's oldest section is bounded
  * by the next tag (the 11th), never by the beginning of history.
  * `version` ahead of the newest tag opens a current lead section
- * (subjects from that tag to HEAD) - the gap that birthed this
+ * (commits from that tag to HEAD) - the gap that birthed this
  * module. A version already tagged (or one that only exists in the
  * ledger) never duplicates a tagged window.
  *
@@ -263,12 +305,12 @@ export function windowToSection(window: TagWindow): ChangelogSection | null {
 export function buildGitChangelog(input: {
 	/** Every tag ref the repo holds (`refs/tags/v80.8.5` or `v80.8.5`). */
 	tags: string[];
-	/** Subjects (newest first) for one range string: `lower..tag`
+	/** Commits (newest first) for one range string: `lower..tag`
 	 *  walks a release window, `tag..HEAD` walks the current lead,
 	 *  a bare tag is the oldest window of a small repo. A null return
 	 *  means the range could not be resolved - the caller fails
 	 *  closed, it never substitutes an empty read. */
-	subjectsFor: (range: string) => string[] | null;
+	commitsFor: (range: string) => GitCommit[] | null;
 	/** The current package.json version, no `v`. */
 	version: string;
 	/** The CHANGELOG.md text for the no-git fallback. */
@@ -302,13 +344,13 @@ export function buildGitChangelog(input: {
 	const newest = tags[0];
 	const currentLead = versionOfTag(newest) !== input.version;
 	if (currentLead) {
-		const subjects = headSubjectsFor(newest, input.subjectsFor);
-		if (subjects === null) return ledger();
+		const commits = headCommitsFor(newest, input.commitsFor);
+		if (commits === null) return ledger();
 		const section = windowToSection({
 			tag: `v${input.version}`,
 			version: input.version,
 			previousTag: newest,
-			subjects
+			commits
 		});
 		if (section) history.push(section);
 	}
@@ -323,13 +365,13 @@ export function buildGitChangelog(input: {
 		// reads the bare tag, and there the range honestly ends at
 		// the beginning of history.
 		const lower = i + 1 < tags.length ? tags[i + 1] : null;
-		const subjects = input.subjectsFor(lower ? `${lower}..${tag}` : tag);
-		if (subjects === null) return ledger();
+		const commits = input.commitsFor(lower ? `${lower}..${tag}` : tag);
+		if (commits === null) return ledger();
 		const section = windowToSection({
 			tag,
 			version: versionOfTag(tag),
 			previousTag: lower,
-			subjects
+			commits
 		});
 		if (section) history.push(section);
 	}

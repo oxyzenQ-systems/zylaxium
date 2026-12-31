@@ -20,13 +20,16 @@
 		return _t(key);
 	}
 
-	// Resolved at build time (night-mclaren-720s): the git tag
-	// ranges themselves - the last ten `v*` tags newest-first with the
-	// current-version lead section while package.json sits ahead of
-	// the newest tag, the CHANGELOG.md extractor as the no-git
-	// fallback. The panel serves each entry's commit-title lead only
-	// (`entry.title`) - the full wrapped ledger text stays in the
-	// data, never in the UI (the dump law). No network, works offline.
+	// Resolved at build time (night-mclaren-720s, reshaped
+	// night-cybermaster-3): the git tag ranges themselves - the last
+	// ten `v*` tags newest-first with the current-version lead
+	// section while package.json sits ahead of the newest tag, the
+	// CHANGELOG.md extractor as the no-git fallback. Each section
+	// serves the owner's ledger mockup: the version heading, the one
+	// "changed" label, then the commit-title lead only (`entry.title`)
+	// with its short digest pill beside it - the full wrapped ledger
+	// text stays in the data, never in the UI (the dump law). No
+	// network, works offline.
 	const history = changelogLatest.history;
 	const versionTag = `v${changelogLatest.version}`;
 	// The sliding window's honest edge: the repo holds more tags than

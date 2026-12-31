@@ -1571,11 +1571,22 @@ Commit queries explicitly disable `log.showSignature`, so a developer's
 global Git setting cannot turn GPG verification chatter into fake
 history entries. A production build under `log.showSignature=true`
 confirmed the release subjects remain in the emitted bundle and the
-verification chatter is absent. Pinned by `git-changelog.test.ts`
-(twenty-four cases: the tag sort with
-pre-releases below their release, the window cap and truncation flag,
-the lead section, the fallback, the shallow-clone recovery, and the
-leak check).
+verification chatter is absent. The serving shape is the owner's
+ledger mockup (night-cybermaster-3, the reshape after the
+zyntralium-style bump landed): each section is the version heading,
+the one `changed` label, then one entry per commit - the title line
+followed by its own short digest pill, never the full message body.
+The digest used to live only in the splice-era ledger bullets; the
+git path now reads it straight from `git log` (`--format=%h%x1f%s`,
+split by `parseCommitLines`), newest tag at the top of the window
+and oldest at the bottom, and a line that is not the
+digest-separator-title shape drops whole rather than shipping a
+bogus entry. Pinned by `git-changelog.test.ts` (twenty-seven cases:
+the tag sort with pre-releases below their release, the window cap
+and truncation flag, the lead section, the fallback, the
+shallow-clone recovery, the leak check, the line parser, and a
+real-repository window run that proves the ten-section newest-first
+order and the digest git itself printed).
 
 ## Reading order for a new maintainer
 

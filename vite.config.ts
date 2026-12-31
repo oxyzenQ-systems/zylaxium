@@ -12,7 +12,9 @@ import path from 'path';
 import { extractChangelogHistory } from './src/lib/utils/changelog.ts';
 import {
 	buildGitChangelog,
-	gitSubjectArgs,
+	gitCommitArgs,
+	type GitCommit,
+	parseCommitLines,
 	prepareGitHistory
 } from './src/lib/utils/git-changelog.ts';
 
@@ -47,7 +49,8 @@ function pinCryptoDeps(): Plugin {
 
 /**
  * Serves the floating changelog's payload as a virtual module
- * (night-cafe-6, rebuilt night-mclaren-720s). The panel used to read
+ * (night-cafe-6, rebuilt night-mclaren-720s, reshaped
+ * night-cybermaster-3). The panel used to read
  * the CHANGELOG.md splice - written before the release commit exists,
  * so the newest release always showed one release late. It now reads
  * the git truth at build time: the last ten `v*` tag ranges (the
@@ -94,14 +97,15 @@ function changelogLatest(): Plugin {
 			return null;
 		}
 	}
-	/** Subjects (newest first) for one range string: `lower..tag`
+	/** Commits (newest first) for one range string: `lower..tag`
 	 *  walks a release window, `tag..HEAD` walks the current lead, a
 	 *  bare tag is the oldest window of a small repo. A null return
 	 *  passes through untouched - the module's fail-closed law sinks
 	 *  the whole payload to the ledger rather than serving a half-read
 	 *  window. */
-	function subjectsFor(range: string): string[] | null {
-		return gitLines(gitSubjectArgs(range));
+	function commitsFor(range: string): GitCommit[] | null {
+		const lines = gitLines(gitCommitArgs(range));
+		return lines === null ? null : parseCommitLines(lines);
 	}
 	return {
 		name: 'changelog-latest',
@@ -123,7 +127,7 @@ function changelogLatest(): Plugin {
 			const tags = buildCommand ? (prepareGitHistory(gitLines) ?? []) : [];
 			const payload = buildGitChangelog({
 				tags: tags ?? [],
-				subjectsFor,
+				commitsFor,
 				version: version.version,
 				ledgerMarkdown: markdown,
 				fallbackExtractor: extractChangelogHistory
