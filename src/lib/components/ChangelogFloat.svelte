@@ -413,16 +413,24 @@
 	           scrolling history - metadata, never a second panel. It sits
 	           outside the well so it never scrolls away with the history. */
 		align-self: center;
-		font-size: var(--text-sm);
+		font-size: var(--text-base);
+		font-weight: 500;
+		line-height: 1.4;
 		color: var(--violet-300-solid);
 		text-decoration: underline;
 		text-underline-offset: 0.2rem;
 		text-decoration-color: var(--violet-300-solid);
+		border-radius: var(--radius-sm);
+		padding: 0.2rem 0.4rem;
 		flex-shrink: 0;
 	}
 	.changelog-tags-link:hover,
 	.changelog-tags-link:focus-visible {
 		text-decoration-color: currentColor;
+	}
+	.changelog-tags-link:focus-visible {
+		outline: 2px solid var(--violet-300-solid);
+		outline-offset: 2px;
 	}
 	.changelog-actions {
 		display: flex;

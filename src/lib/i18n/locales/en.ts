@@ -542,7 +542,7 @@ const en: TranslationDict = {
 	'about.changelog_btn': 'Release changes',
 	'changelog.title': 'What changed in this release',
 	'changelog.empty': 'No changelog entry was recorded for this version.',
-	'changelog.all_tags': 'Browse all release tags on GitHub',
+	'changelog.all_tags': 'View full release history on GitHub',
 	'about.signature': 'Signature',
 	'about.contact': 'Contact',
 
