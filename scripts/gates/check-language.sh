@@ -8,7 +8,7 @@
 # Owner rule: the repository is English-only — comments, docs, script
 # text, and string literals alike (chat may be mixed-language;
 # committed artifacts never are). The emoji sweep (gate-keepers.sh
-# section [10]) already blocks emoji-class codepoints; this gate
+# section [11]) already blocks emoji-class codepoints; this gate
 # closes the two leak paths that sweep cannot see:
 #
 #   1. Non-Latin scripts (CJK ideographs, kana, Hangul, Cyrillic,

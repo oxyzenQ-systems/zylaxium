@@ -188,7 +188,7 @@ fi
 
 # ── [8] actions-pin health (the zylaxion engine, night-independent-7) ─────────
 
-header "[8] Actions-Pin Health (strict)"
+header "[9] Actions-Pin Health (strict)"
 if BMI_ACTIONS_HEALTH=strict bash scripts/gates/check-actions-pins.sh; then
         pass "every actions pin sits at a 40-hex SHA on its latest release commit (or an honest skip)"
 else
@@ -197,7 +197,7 @@ fi
 
 # ── [9] version surfaces ────────────────────────────────────────────────────
 
-header "[9] Version Surfaces"
+header "[10] Version Surfaces"
 if command -v deno >/dev/null 2>&1; then
         if deno task audit:version-sync >/dev/null 2>&1; then
                 pass "version surfaces in sync (package.json, DORMANT.md, README.md)"
@@ -210,7 +210,7 @@ fi
 
 # ── [10] emoji sweep (repo-wide) ────────────────────────────────────────────
 
-header "[10] Emoji Sweep (repo-wide)"
+header "[11] Emoji Sweep (repo-wide)"
 if python3 - <<'PY'
 import subprocess
 import sys
@@ -249,7 +249,7 @@ fi
 
 # ── [11] name-case rule ─────────────────────────────────────────────────────
 
-header "[11] Name-Case Rule (check-name-case.py)"
+header "[12] Name-Case Rule (check-name-case.py)"
 if [ -f scripts/gates/check-name-case.py ] && command -v python3 >/dev/null 2>&1; then
         if python3 scripts/gates/check-name-case.py 2>&1; then
                 pass "the project name is in a legal family everywhere (BRANDING 2.1)"
@@ -264,7 +264,7 @@ fi
 
 # ── [12] signature assets (BLAKE3) ──────────────────────────────────────
 
-header "[12] Signature Assets (b3sum)"
+header "[13] Signature Assets (b3sum)"
 if command -v b3sum >/dev/null 2>&1 || [ -x "$HOME/.local/bin/b3sum" ]; then
         if bash scripts/gates/check-signature-assets.sh 2>&1; then
                 pass "every brand asset matches its recorded BLAKE3 digest"
@@ -284,7 +284,7 @@ fi
 
 # ── [13] provenance generator (python oracle) ────────────────────────────
 
-header "[13] Provenance Generator (generate-provenance-words.py --check)"
+header "[14] Provenance Generator (generate-provenance-words.py --check)"
 if command -v python3 >/dev/null 2>&1; then
         if python3 scripts/release/generate-provenance-words.py --check 2>&1; then
                 pass "committed provenance block matches the generator and the D3 signature verifies (RFC 8032 reference)"
@@ -297,7 +297,7 @@ fi
 
 # ── [14] rust version sync ──────────────────────────────────────────────
 
-header "[13] Rust Version Sync (check-rust-version-sync.sh)"
+header "[15] Rust Version Sync (check-rust-version-sync.sh)"
 if bash scripts/gates/check-rust-version-sync.sh 2>&1; then
         pass "the engine toolchain version agrees across all three surfaces"
 else
@@ -306,7 +306,7 @@ fi
 
 # ── [15] Vite CVE-2026-140097 ──────────────────────────────────────────
 
-header "[15] Vite CVE-2026-140097"
+header "[16] Vite CVE-2026-140097"
 if deno task audit:vite-cve; then
         pass "Vite fixed version, lock resolution, and server exposure settings"
 else
@@ -324,7 +324,7 @@ fi
 
 # ── [16] documentation disclaimer ──────────────────────────────────────
 
-header "[16] Documentation Disclaimer (inject-disclaimer.sh)"
+header "[18] Documentation Disclaimer (inject-disclaimer.sh)"
 # The bottom-block law (night-dragon-2S, the zejtron port): every
 # living .md carries the stale-data disclaimer as its final block -
 # PLACEMENT is the verdict, marker presence never was. A misplaced
@@ -356,7 +356,7 @@ fi
 # .githooks/commit-msg shim, the one that still sees a commit made
 # with --no-verify or on an unwired clone).
 
-header "[18] commit trailer gate (check-commit-trailers.sh)"
+header "[19] commit trailer gate (check-commit-trailers.sh)"
 if [ -f scripts/gates/check-commit-trailers.sh ]; then
         if bash -c 'bash scripts/gates/check-commit-trailers.sh --self-test >/dev/null 2>&1 && bash scripts/gates/check-commit-trailers.sh --check ${TRAILER_GATE_RANGE:+"${TRAILER_GATE_RANGE}"}' 2>&1; then
                 pass "no vendor attribution trailer rides a commit (fixture matrix green, commits scanned)"
@@ -375,7 +375,7 @@ fi
 # refused classes mirror .gitignore by design; a pattern added there
 # joins here in the same change.
 
-header "[19] tracked names (check-tracked-names.sh)"
+header "[20] tracked names (check-tracked-names.sh)"
 if [ -f scripts/gates/check-tracked-names.sh ]; then
         if bash scripts/gates/check-tracked-names.sh 2>&1; then
                 pass "no secret or junk name is tracked (.gitignore is the first wall, this gate the second)"
@@ -395,7 +395,7 @@ fi
 # the Unicode-coverage tests declare themselves; the exemption lives
 # with the file, never in a hardcoded allowlist).
 
-header "[20] language discipline (check-language.sh)"
+header "[21] language discipline (check-language.sh)"
 if [ -f scripts/gates/check-language.sh ]; then
         if bash scripts/gates/check-language.sh 2>&1; then
                 pass "the tree is English-only (non-Latin and Indonesian seats green)"

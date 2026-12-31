@@ -798,7 +798,7 @@ bytes fails loudly; the embedded artifact's one writer stays the
 owner's deliberate `--refresh` flow). The toolchain version lives in
 three synced surfaces (`rust-toolchain.toml` channel, the Cargo.toml
 `rust-version` MSRV, the maintenance workflow's `RUST_VERSION`) tied by
-`scripts/gates/check-rust-version-sync.sh` in gate-keepers section 13,
+`scripts/gates/check-rust-version-sync.sh` in gate-keepers section 15,
 and cargo-audit scans the engine lockfile weekly (pinned scanner,
 `--deny warnings`, observation-only). The night-supply-1 hardening
 closes the arrayref incident class: the direct dependency is
