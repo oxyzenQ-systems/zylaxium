@@ -512,7 +512,7 @@
 	--green-300-solid: rgba(134, 239, 172, 1); /* #86efac — delta within range */
 	--green-500-solid: rgba(34, 197, 94, 1); /* #22c55e — debug log ok */
 	--cyan-500-solid: rgba(6, 182, 212, 1); /* #06b6d4 — debug log span */
-	--violet-300-solid: rgba(196, 181, 253, 1); /* #c4b5fd — debug badge/tab text */
+	--violet-300-solid: #a855f7; /* the brand purple itself — accent text, focus rings */
 	--slate-300-solid: rgba(203, 213, 225, 1); /* #cbd5e1 — sparkline stat text */
 	--emerald-solid: rgba(16, 185, 129, 1); /* #10b981 — normal weight category */
 	--warn-amber: rgba(245, 158, 11, 1); /* #f59e0b — warning/overweight icon */

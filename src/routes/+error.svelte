@@ -157,7 +157,7 @@
 	}
 
 	.error-link:hover {
-		color: var(--purple-80, #d8b4fe);
+		color: var(--purple-80, rgba(168, 85, 247, 0.8));
 	}
 
 	@media (prefers-reduced-motion: reduce) {

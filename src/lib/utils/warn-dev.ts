@@ -35,7 +35,7 @@ export function warnDev(module: string, fn: string, message: string, error?: unk
 	console.warn(
 		`%c[warn] %c${tag}`,
 		'color:#f59e0b;font-weight:bold',
-		'color:#c084fc;font-weight:bold',
+		'color:#a855f7;font-weight:bold',
 		message
 	);
 
