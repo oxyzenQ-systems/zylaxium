@@ -37,6 +37,10 @@
 #     an owner name (the oQs- agent family, the owner's handles), so
 #     an owner token is anchored at the head of the value and never
 #     shields a vendor name: "Z CLI <noreply@z.ai> (oxyzenQ)" fails.
+#   Every value is compared in its normalized form (see normalize
+#     below): a whitespace run or an invisible character inside the
+#     name ("Z  CLI", "Z<ZWSP>CLI") is the same name, not a way past
+#     the gate.
 #
 # Seats (one implementation, every place a commit could slip through):
 #   - commit time: .githooks/commit-msg (core.hooksPath=.githooks,
@@ -81,6 +85,7 @@ VENDOR_DOMAINS=(
 VENDOR_NAMES=(
 	'Z[ ._-]?CLI'
 	'Z[.]?ai[ ._-]?CLI'
+	'Z[.]ai'
 	'Copilot'
 	'GitHub Copilot'
 	'Gemini'
@@ -118,6 +123,21 @@ ATTRIBUTION_KEY='^(signed-off-by|co-authored-by|co-developed-by|acked-by|reviewe
 
 # ── the test ───────────────────────────────────────────────────────────────
 matched=""
+
+# normalize: the comparison form of a trailer value, read from stdin.
+# Whitespace and invisible characters never decide an identity: the
+# zero-width, bidi-control and soft-hyphen code points drop out and
+# every whitespace run (space, tab, non-breaking space) collapses to one
+# space, so "Z  CLI", "Z<TAB>CLI" and "Z<ZWSP>CLI" all read as the one
+# vendor name they are. Byte-wise on purpose (the C locale and the UTF-8
+# encodings spelled out), so the verdict never depends on the runner's
+# locale; the report still prints the value exactly as written.
+normalize() {
+	LC_ALL=C sed -E \
+		-e 's/\xe2\x80[\x8b\x8c\x8d]|\xe2\x81\xa0|\xef\xbb\xbf|\xc2\xad|\xe2\x80[\xaa-\xae]|\xe2\x81[\xa6-\xa9]//g' \
+		-e 's/\xc2\xa0/ /g' \
+		-e 's/[[:space:]]+/ /g'
+}
 
 is_vendor_domain() {
 	local fragment
@@ -158,14 +178,16 @@ leads_with_owner_name() {
 # twice (parsed seat and line seat both reach it).
 declare -A seen=()
 test_trailer() {
-	local key="$1" value="$2" domain_only="${3:-}" rule=""
+	local key="$1" value="$2" domain_only="${3:-}" rule="" norm
 
 	[ -n "${seen["${key}|${value}"]:-}" ] && return 0
 	seen["${key}|${value}"]=1
 
-	if is_vendor_domain "$value"; then
+	norm="$(printf '%s' "${value}" | normalize)"
+
+	if is_vendor_domain "$norm"; then
 		rule="vendor domain (${matched})"
-	elif [ -z "$domain_only" ] && is_vendor_name "$value" && ! leads_with_owner_name "$value"; then
+	elif [ -z "$domain_only" ] && is_vendor_name "$norm" && ! leads_with_owner_name "$norm"; then
 		rule="vendor agent name (${matched})"
 	fi
 
@@ -390,6 +412,32 @@ Co-Authored-By: Copilot (oxyzenQ) <198982749+Copilot@users.noreply.github.com>"
 
 ${owner_sob}
 Co-Authored-By: Claude Code"
+
+	add "vendor name split by a whitespace run (no address)" 1 \
+		"Internal research: night-x. do the thing
+
+${owner_sob}
+Co-Authored-By: Z  CLI"
+
+	add "vendor name split by invisible characters" 1 \
+		"Internal research: night-x. do the thing
+
+${owner_sob}
+Co-Authored-By: Z$(printf '\u200b')CLI
+Co-Authored-By: Z$(printf '\u00a0')CLI
+Co-Authored-By: Z$(printf '\t')CLI"
+
+	add "bare vendor agent name Z.ai (no address)" 1 \
+		"Internal research: night-x. do the thing
+
+${owner_sob}
+Co-Authored-By: Z.ai"
+
+	add "human name Zai stays legal" 0 \
+		"Internal research: night-x. do the thing
+
+${owner_sob}
+Co-Authored-By: Zai Doe <zai@example.com>"
 
 	add "attribution line above the trailer block" 1 \
 		"Internal research: night-x. do the thing

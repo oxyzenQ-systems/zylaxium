@@ -114,7 +114,7 @@ Enforced twice, one implementation
 (`scripts/gates/check-commit-trailers.sh`, the zyntralium lineage):
 `.githooks/commit-msg` rejects the commit the moment the message is
 written (git's own trailer parser plus a scan of every
-attribution-shaped line, proven by a 25-case fixture matrix), and
+attribution-shaped line, proven by a 29-case fixture matrix), and
 the gate-keepers wholesale seat re-scans every commit of a push in
 CI. `--no-verify` is git's own contract — the wholesale seat still
 sees the commit before anything ships.
