@@ -170,7 +170,7 @@ deno task preview   # serve the production build locally
 | `./scripts/build.sh check-all`                          | Wholesale gate: the full `scripts/build.sh` `check_all` chain — format:check, the audit battery, test:deno-audit, type-check, lint, test:ci, build, `audit:artifact` closing the chain (the exact enumeration lives in the script) |
 | `./scripts/proof/run-proof.sh [report]`                 | Runtime proof harness: eighteen fail-closed runtime claims (P1a–P16, enumerated in `scripts/proof/run-proof.ts`) against the production build in a pinned browser                                                                  |
 | `deno task audit:deps`                                  | Policy-gated dependency audit (blocking + allowlist-aware)                                                                                                                                                                         |
-| `deno task audit:axp1-znq`                              | AXP1-ZnQ (Architect's eXecution Protocol 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER)                                                                                           |
+| `deno task audit:oqs-bw1`                               | oQs-BW1 (oxyzenQ-systems Bot Work 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER)                                                                                                  |
 | `deno task lint:fix`                                    | ESLint auto-fix                                                                                                                                                                                                                    |
 | `deno task clean`                                       | Remove `.svelte-kit`, `build`, `dist`, `node_modules/.cache`                                                                                                                                                                       |
 | `deno task zylaxium-update-version <version>`           | Sync version across all canonical files                                                                                                                                                                                            |
@@ -198,7 +198,7 @@ src/
 scripts/                     # build.sh gatekeeper + gates/ audits + ci/ maintenance engines + tests/ filter batteries + dev/ version tools + proof/ runtime proofs (zelynic-aligned tree)
 assets/                      # Brand master plate + BLAKE3 signature digests
 docs/                        # Long-form docs (deep dive + frozen audit records)
-.github/workflows/           # CI, proofs, pr-ship, runtime-proof, docs-ci, gate-keepers, release, security-audit, maintenance, lane-janitor, codeql, axp1-znq
+.github/workflows/           # CI, proofs, pr-ship, runtime-proof, docs-ci, gate-keepers, release, security-audit, maintenance, lane-janitor, codeql, oqs-bw1
 ```
 
 ## Architecture
@@ -356,10 +356,10 @@ seriously. Found something? **Report it privately** via
 — the scope, supported versions, and crypto details live in
 [SECURITY.md](SECURITY.md).
 
-### AXP1-ZnQ (Architect's eXecution Protocol 1), the supply-chain defense bot
+### oQs-BW1 (oxyzenQ-systems Bot Work 1), the supply-chain defense bot
 
 Every Sunday at 10:00 WIB the weekly dependency maintenance refreshes
-`deno.lock`, and right after it AXP1-ZnQ (`.github/workflows/axp1-znq.yml`)
+`deno.lock`, and right after it oQs-BW1 (`.github/workflows/oqs-bw1.yml`)
 audits the refreshed tree and classifies every dangerous advisory by
 remediability, not just severity: an advisory a compatible refresh clears
 is an UPDATE-SOON warning the maintenance lane fixes; an advisory no
@@ -369,7 +369,7 @@ arrayref regression class) fails the same way. The engine replays the
 exact remediation in an isolated scratch tree instead of guessing from
 semver ranges, writes the verdict and per-advisory pointers into the run
 summary, and proves its contract on fixtures before the network gets a
-vote: `deno task audit:axp1-znq --selftest`.
+vote: `deno task audit:oqs-bw1 --selftest`.
 
 The protocol's second half is the address catalog (night-learning-
 into-darkness-1): the `repos-for-ci/` pool of tested mirror addresses
@@ -378,13 +378,13 @@ pass. No apt lane marries a hardcoded server anymore - the resolver
 hands each lane the first address that actually answers, line 1 down
 means the lane moves on, and the Sunday refresher writes back only the
 survivors that serve a fresh index. The contract, the write law and
-the honest edges live in [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md).
+the honest edges live in [docs/oQs-BW1.md](docs/oQs-BW1.md).
 
 ## Documentation
 
 - [CHANGELOG.md](CHANGELOG.md) — release ledger and dev/no-git fallback; production builds snapshot the latest ten release-tag windows from Git (night-mclaren-720s)
 - [docs/README.md](docs/README.md) — the documentation map
-- [docs/AXP1-ZnQ.md](docs/AXP1-ZnQ.md) — the AXP1-ZnQ (Architect's eXecution Protocol 1) contract: the repos-for-ci address catalog, the failover resolver and the Sunday refresher
+- [docs/oQs-BW1.md](docs/oQs-BW1.md) — the oQs-BW1 (oxyzenQ-systems Bot Work 1) contract: the repos-for-ci address catalog, the failover resolver and the Sunday refresher
 - [docs/furthermore.md](docs/furthermore.md) — the architectural deep dive: CSS cascade, pager, crypto, PWA, share image (the flagship reference)
 - [docs/AUDIT-2026-08.md](docs/AUDIT-2026-08.md) — frozen source code audit record (August 2026)
 - [docs/AUDIT-SEC-2026-11.md](docs/AUDIT-SEC-2026-11.md) — the consolidated security & provenance audit: privacy claims, crypto stack, burn bounds, D3 publisher binding, signed release channel (November 2026)

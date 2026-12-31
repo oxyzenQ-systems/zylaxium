@@ -215,10 +215,10 @@ jobs:
       - name: Install dependencies (frozen)
         run: deno install --frozen
 
-      - name: AXP1-ZnQ apt mirror pick (repos-for-ci)
+      - name: oQs-BW1 apt mirror pick (repos-for-ci)
         run: |
           set -euo pipefail
-          # AXP1-ZnQ (Architect's eXecution Protocol 1) resolver walks
+          # oQs-BW1 (oxyzenQ-systems Bot Work 1) resolver walks
           # the repos-for-ci catalog and hands back the first address
           # that actually answers (line 1 down, the lane moves on -
           # line 5 answering is the one the lane uses). Exit 1 with no
@@ -226,7 +226,7 @@ jobs:
           # repoint lands before apt-get update, so the release lane
           # pulls its digest tool from a tested mirror, never a
           # hardcoded default the tree prays for.
-          MIRROR="$(python3 scripts/ci/axp1znq_resolve.py \
+          MIRROR="$(python3 scripts/ci/oqsbw1_resolve.py \
             --file repos-for-ci/apt-mirrors.txt \
             --probe-path dists/resolute/InRelease \
             --first)"
@@ -234,7 +234,7 @@ jobs:
             /etc/apt/sources.list.d/*.sources 2>/dev/null || true
           sudo sed -i "s|http://azure.archive.ubuntu.com/ubuntu/|${MIRROR}/|g" \
             /etc/apt/sources.list 2>/dev/null || true
-          echo "AXP1-ZnQ picked: ${MIRROR}"
+          echo "oQs-BW1 picked: ${MIRROR}"
 
       # night-netrunner-1: the release archives carry a BLAKE3 sidecar
       # (b3sum, the zelynic mature-release digest lane). Ubuntu 26.04
@@ -461,7 +461,7 @@ jobs:
           name: zylaxium-release-payload
           path: payload
 
-      # b3sum for the payload check below. The AXP1 mirror pick ran in
+      # b3sum for the payload check below. The oQs-BW1 mirror pick ran in
       # the build job where the repo tree exists; this job installs the
       # digest tool from the runner default lane - if it cannot, the
       # job fails closed here, never silently.

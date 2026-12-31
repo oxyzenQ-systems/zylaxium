@@ -47,10 +47,10 @@ other ai/
 # Runtime proof harness (pinned browser binary)
 scripts/proof/.chrome/
 
-# AXP1-ZnQ (Architect's eXecution Protocol 1) maintenance lane scratch:
+# oQs-BW1 (oxyzenQ-systems Bot Work 1) maintenance lane scratch:
 # the address-refresh commit note. The artifact carries it to the commit
 # job's message; it never rides a commit itself.
-.axp1/
+.oqs-bw1/
 
 # The npm lockfile stays local: npm is the Vercel build machine's installer
 # (installCommand in vercel.json) and deno.lock is the committed lockfile.

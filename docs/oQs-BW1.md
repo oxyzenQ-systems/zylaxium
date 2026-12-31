@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
-# AXP1-ZnQ (Architect's eXecution Protocol 1)
+# oQs-BW1 (oxyzenQ-systems Bot Work 1)
 
 The maintenance bot's one protocol: no CI lane marries a hardcoded
 server again. The owner named the bottleneck after weeks of CI lanes
@@ -13,7 +13,7 @@ hardcoded address one bad hour could sink. The answer is a tested
 address pool the bot curates, not a hardcoded default the tree prays
 for.
 
-Identity: **AXP1-ZnQ** stands for **Architect's eXecution Protocol 1**
+Identity: **oQs-BW1** stands for **oxyzenQ-systems Bot Work 1**
 
 - the expansion rides every mention of the name across the docs, the
   workflows and the scripts, by the owner's standing law (the name was
@@ -21,9 +21,19 @@ Identity: **AXP1-ZnQ** stands for **Architect's eXecution Protocol 1**
   sentinel; night-learning-into-darkness-1 adds the protocol's second
   half, the address catalog, documented here). The protocol now runs two
   halves on the same Sunday 10:00 WIB anchor: the defense verdict
-  (`.github/workflows/axp1-znq.yml`, `deno task audit:axp1-znq`) that
+  (`.github/workflows/oqs-bw1.yml`, `deno task audit:oqs-bw1`) that
   classifies dangerous advisories by remediability, and the address
   catalog this page describes.
+
+> **The rename record (night-cybermaster-1, 2026-12-31).** The bot was
+> previously named ~~AXP1-ZnQ~~ (Architect's eXecution Protocol 1);
+> the estate rebranded it to the org-wide Bot Work name in one atomic
+> change - every living surface (this contract, the workflow, the
+> scripts, the fixtures, the deno task, the scratch dir) carries the
+> one name now. The retired name survives only where the historical
+> corpora keep it (the frozen release ledger, the dated audit records,
+> the IP evidence trail) and in this strikethrough record; the
+> name-case gate enforces the boundary mechanically.
 
 ## The catalog (repos-for-ci/*.txt)
 
@@ -59,14 +69,14 @@ Identity: **AXP1-ZnQ** stands for **Architect's eXecution Protocol 1**
 Both live in `scripts/ci/`, stdlib-only Python (urllib, socket,
 concurrent.futures - no third-party dependency joins the maintenance
 surface, the LTS law), and share one probe core
-(`scripts/ci/axp1znq_probe.py`) so a mirror the resolver picks and a
+(`scripts/ci/oqsbw1_probe.py`) so a mirror the resolver picks and a
 mirror the refresher keeps are measured the same way.
 
-**The resolver - `axp1znq_resolve.py`** - is the failover half, the
+**The resolver - `oqsbw1_resolve.py`** - is the failover half, the
 consumer CI lanes call:
 
 ```
-python3 scripts/ci/axp1znq_resolve.py \
+python3 scripts/ci/oqsbw1_resolve.py \
   --file repos-for-ci/apt-mirrors.txt \
   --probe-path dists/resolute/InRelease \
   --first
@@ -83,14 +93,14 @@ the pick - a minutes-old index still serves the lane; curation is the
 refresher's job. Report mode (no `--first`) prints the whole table or
 `--json` for machines.
 
-**The refresher - `axp1znq_refresh.py`** - is the catalog half, the
+**The refresher - `oqsbw1_refresh.py`** - is the catalog half, the
 Sunday pass the maintenance lane runs:
 
 ```
-python3 scripts/ci/axp1znq_refresh.py \
+python3 scripts/ci/oqsbw1_refresh.py \
   --root repos-for-ci \
   --probe-path dists/resolute/InRelease \
-  --note-file .axp1/axp1-address-note.txt
+  --note-file .oqs-bw1/oqs-bw1-address-note.txt
 ```
 
 It probes every catalog concurrently, keeps an address only when it
@@ -161,7 +171,7 @@ resolver call, the same way the apt lanes moved.
 
 ## The probe laws are proven, not claimed
 
-`scripts/dev/axp1znq_edge_proof.py` serves a loopback InRelease whose
+`scripts/dev/oqsbw1_edge_proof.py` serves a loopback InRelease whose
 `Date:` header the harness controls and walks the verdict paths end
 to end - the stale refusal (a frozen index fails the max-age law, the
 never-empty guard keeps the catalog untouched, the lane calls the

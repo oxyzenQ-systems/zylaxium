@@ -101,7 +101,7 @@ jobs:
           echo "Checking for security vulnerabilities..."
           deno audit || true
 
-      # AXP1-ZnQ (Architect's eXecution Protocol 1), the address refresh
+      # oQs-BW1 (oxyzenQ-systems Bot Work 1), the address refresh
       # (night-learning-into-darkness-1): the whole repos-for-ci catalog
       # is re-probed after the dependency update - alive AND fresh (the
       # InRelease Date header is the freshness witness, the max-age law)
@@ -111,13 +111,13 @@ jobs:
       # refresh rides AFTER the deps update by the owner's design so the
       # one weekly commit carries both, and it never blocks the ship
       # lane: a critical catalog state warns and names CALL THE OWNER.
-      - name: AXP1-ZnQ address refresh (repos-for-ci)
+      - name: oQs-BW1 address refresh (repos-for-ci)
         run: |
-          mkdir -p .axp1
-          python3 scripts/ci/axp1znq_refresh.py \
+          mkdir -p .oqs-bw1
+          python3 scripts/ci/oqsbw1_refresh.py \
             --root repos-for-ci \
             --probe-path dists/resolute/InRelease \
-            --note-file .axp1/axp1-address-note.txt
+            --note-file .oqs-bw1/oqs-bw1-address-note.txt
 
       - name: Enforce dependency-and-catalog diff
         id: changes
@@ -174,7 +174,7 @@ jobs:
           path: |
             deno.lock
             repos-for-ci
-            .axp1
+            .oqs-bw1
           if-no-files-found: error
 
   # night-independent-8, the weekly queue reset (the supersede law's
@@ -278,7 +278,7 @@ jobs:
         run: |
           set -euo pipefail
           cp .auto-update/deno.lock deno.lock
-          # The AXP1-ZnQ (Architect's eXecution Protocol 1) catalog
+          # The oQs-BW1 (oxyzenQ-systems Bot Work 1) catalog
           # lands beside the lockfile: the one weekly commit carries
           # deps AND addresses, the owner's single-commit contract.
           cp .auto-update/repos-for-ci/*.txt repos-for-ci/
@@ -301,12 +301,12 @@ jobs:
           # The commit title names what actually moved (the lockfile
           # lane, or an address-catalog-only week), and the refresher's
           # note lands in the body the same way the sweep note does.
-          note_file=".auto-update/.axp1/axp1-address-note.txt"
+          note_file=".auto-update/.oqs-bw1/oqs-bw1-address-note.txt"
           title="chore(deps): maintenance deps weekly"
           body="Automated weekly lockfile refresh."
           if ! grep -q '^deno\.lock$' /tmp/changed-files.txt; then
             title="chore(deps): maintenance address catalog weekly"
-            body="Automated weekly AXP1-ZnQ (Architect's eXecution Protocol 1) address refresh."
+            body="Automated weekly oQs-BW1 (oxyzenQ-systems Bot Work 1) address refresh."
           fi
           if [ -f "$note_file" ]; then
             body="${body}"$'\n'"$(cat "$note_file")"

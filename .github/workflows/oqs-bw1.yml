@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 ---
-name: zylaxium Guard - AXP1-ZnQ Defense Verdict
+name: zylaxium Guard - oQs-BW1 Defense Verdict
 
-# AXP1-ZnQ (night-solid-defense-1): the supply-chain defense bot of the
+# oQs-BW1 (night-solid-defense-1): the supply-chain defense bot of the
 # Sunday guardian anchor. It chains off the weekly dependency maintenance
 # run (10:00 WIB Sunday): by the time maintenance completes, its
 # validated lockfile refresh is committed, so this verdict audits the
@@ -39,7 +39,7 @@ env:
 
 jobs:
   verdict:
-    name: AXP1-ZnQ remediation verdict
+    name: oQs-BW1 remediation verdict
     # Scheduled maintenance runs on the default branch; a verdict for a
     # branch-scoped maintenance dispatch would audit a tree nobody sleeps
     # on. Manual dispatches run anywhere on purpose (testing).
@@ -84,24 +84,24 @@ jobs:
           # surface, no drift (the zejtron explicit-toolchain law).
           deno-version: ${{ steps.tool-versions.outputs.deno }}
 
-      - name: AXP1-ZnQ self-test (frozen clock, no network)
+      - name: oQs-BW1 self-test (frozen clock, no network)
         # The engine proves its verdict contract on the fixtures before
         # the network gets a vote: a bot that cannot prove itself has no
         # business waking the owner.
-        run: deno task audit:axp1-znq --selftest
+        run: deno task audit:oqs-bw1 --selftest
 
-      - name: AXP1-ZnQ remediation verdict
+      - name: oQs-BW1 remediation verdict
         # No deno install on purpose: the engine audits the lockfile and
         # replays the remediation (deno install --lockfile-only --package-json) inside an
         # isolated scratch tree - neither needs node_modules, verified
         # empirically on night-solid-defense-1.
-        run: deno task audit:axp1-znq
+        run: deno task audit:oqs-bw1
 
       - name: Publish verdict summary
         # The engine writes the summary markdown inside an mkdtemp'd
-        # /tmp/axp1-summary-* directory (inside its write grant,
+        # /tmp/oqs-bw1-summary-* directory (inside its write grant,
         # unpredictable path) and never reads runner env; this shell step
         # does the GitHub plumbing into $GITHUB_STEP_SUMMARY. always() so
         # a CALL-OWNER verdict still reaches the owner's summary tab.
         if: always()
-        run: 'cat /tmp/axp1-summary-*/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true'
+        run: 'cat /tmp/oqs-bw1-summary-*/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true'

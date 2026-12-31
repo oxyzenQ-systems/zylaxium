@@ -42,6 +42,15 @@ The single word "bmi" - the metric acronym - is not the project name
 and is not scanned; the app calculates BMI. The repository slug
 (oxyzenQ-systems/zylaxium) rides the identifier family and is not policed as
 prose.
+
+The retired maintenance-bot name (renamed to the estate's Bot Work
+name, oQs-BW1, in one atomic change - night-cybermaster-1) is banned
+under the same classes: every casing and separator of the compound
+and of its two halves, gone from every living file and path, legal
+only in the historical corpora and inside strikethrough quoting (the
+rename record in docs/oQs-BW1.md). The current name's legal forms:
+"oQs-BW1" in prose, the lowercase slug family (oqsbw1, oqs-bw1) as
+file, directory, task and module identifiers.
 """
 
 from __future__ import annotations
@@ -90,6 +99,18 @@ RETIRED_CAPS_RE = re.compile(r"\bBMI[ _\-]?" + _STEM.upper() + r"\b")
 # night-*- tokens are records of the worklog lineage.
 LONE_RETIRED_RE = re.compile(r"\b" + _STEM + r"\b", re.IGNORECASE)
 TASK_ID_RE = re.compile(r"\bnight-[a-z0-9-]*\b")
+
+# The retired maintenance-bot name (night-cybermaster-1): the compound
+# and both halves, any casing, any single separator - banned from
+# every living surface, same classes as the retired mark. The tokens
+# are concatenated at runtime so this source never spells them
+# standalone - self-clean by construction, the same trick above.
+_BOT_A = "axp" + "1"
+_BOT_B = "zn" + "q"
+RETIRED_BOT_RE = re.compile(
+    r"\b" + _BOT_A + r"[\s_.-]?" + _BOT_B + r"\b|\b" + _BOT_A + r"\b|\b" + _BOT_B + r"\b",
+    re.IGNORECASE,
+)
 
 # The protocol anchors (byte-exact): a line carrying one is exempt from
 # the retired-name scan - the constants are data-format contracts the
@@ -208,6 +229,15 @@ def main() -> int:
             )
             break
 
+        for match in re.finditer(_BOT_A + r"|" + _BOT_B, lowered):
+            if is_historical(path):
+                continue
+            failures.append(
+                f"FAIL PATH   {path} '{path[match.start(): match.end()]}' "
+                "- the retired bot name never rides a living path (docs/oQs-BW1.md)"
+            )
+            break
+
         target = ROOT / path
         if not target.is_file():
             continue
@@ -256,6 +286,19 @@ def main() -> int:
                     "stays only in the historical corpora and the night-*- task records (BRANDING 2.3)"
                 )
 
+            # The retired maintenance-bot name: same classes as the
+            # retired mark (strikethrough quoting, historical corpora).
+            for match in RETIRED_BOT_RE.finditer(line):
+                token = match.group(0)
+                tokens += 1
+                if span_exempt(line, match.start(), match.end()):
+                    continue
+                failures.append(
+                    f"FAIL RETIRED {path}:{lineno} '{token}' - the retired bot name "
+                    "stays only in the historical corpora and the strikethrough "
+                    "rename record (docs/oQs-BW1.md)"
+                )
+
     print("zylaxium name-case check: " + ("FAIL" if failures else "PASS"))
     for failure in failures[:MAX_REPORTED]:
         print(failure)
@@ -270,7 +313,9 @@ def main() -> int:
             "The law (BRANDING.md 2.1/2.2): the name is 'zylaxium' in prose, "
             "'zbmi' as the short mark; the retired name survives only in the "
             "historical corpora, the protocol anchors, and the night-*- task "
-            "records (BRANDING 2.3). Nothing else is excluded."
+            "records (BRANDING 2.3). The retired bot name survives only in the "
+            "historical corpora and its strikethrough rename record "
+            "(docs/oQs-BW1.md). Nothing else is excluded."
         )
         return 1
     return 0

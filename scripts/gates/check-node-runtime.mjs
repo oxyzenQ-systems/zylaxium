@@ -14,7 +14,7 @@ if (manifest.engines?.node !== '24.x') fail('package.json must select Node 24.x'
 if (!/^node 24\.x$/m.test(read('.tool-versions'))) fail('.tool-versions must select Node 24.x');
 if (process.versions.node.split('.')[0] !== '24') fail('Run this check with Node 24.x');
 
-for (const workflow of ['ci', 'release', 'maintenance', 'security-audit', 'axp1-znq', 'proofs']) {
+for (const workflow of ['ci', 'release', 'maintenance', 'security-audit', 'oqs-bw1', 'proofs']) {
 	const source = read(`.github/workflows/${workflow}.yml`);
 	if (/NODE_VERSION: 26|node-version: 26|nodejs26\.x/.test(source)) {
 		fail(`${workflow} still selects Node 26`);

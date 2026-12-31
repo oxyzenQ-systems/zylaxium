@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //
-// THE AXP1-ZNQ SOLID-DEFENSE VERDICT ENGINE (night-solid-defense-1).
+// THE oQs-BW1 SOLID-DEFENSE VERDICT ENGINE (night-solid-defense-1).
 //
-// AXP1-ZnQ is the scheduled supply-chain defense bot behind the Sunday
+// oQs-BW1 is the scheduled supply-chain defense bot behind the Sunday
 // guardian anchor. maintenance.yml refreshes the lockfile every Sunday
 // 10:00 WIB and commits whatever survives validation; this engine rides
 // right after it and answers the one question the raw audit gates never
@@ -39,8 +39,8 @@
 // (exit 1, hard). Anything the engine cannot verify fails closed: a
 // failed remediation replay or an unreadable audit is a CALL-OWNER tree.
 //
-// `deno task audit:axp1-znq --selftest` replays every class from
-// scripts/gates/fixtures/axp1-znq/scenarios.json with a frozen clock and
+// `deno task audit:oqs-bw1 --selftest` replays every class from
+// scripts/gates/fixtures/oqs-bw1/scenarios.json with a frozen clock and
 // asserts the verdict plus exit code - no network. The engine proves
 // itself before the network gets a vote.
 
@@ -92,7 +92,7 @@ interface ScenarioFixture {
 }
 
 const ALLOWLIST_PATH = 'scripts/audit-allowlist.json';
-const FIXTURES_PATH = 'scripts/gates/fixtures/axp1-znq/scenarios.json';
+const FIXTURES_PATH = 'scripts/gates/fixtures/oqs-bw1/scenarios.json';
 const KNOWN_SEVERITIES = new Set(['critical', 'high', 'moderate', 'low']);
 // The self-test replays the fixtures against a frozen clock so the
 // expired-entry scenario stays expired and the valid ones stay valid,
@@ -258,12 +258,12 @@ function resolveVerdict(classified: ClassifiedAdvisory[]): VerdictReport {
 function emitAnnotations(report: VerdictReport): void {
 	for (const c of report.updatable) {
 		console.log(
-			`::warning title=AXP1-ZnQ UPDATE-SOON::${c.advisory.name} ${c.advisory.ghsa}: ${c.detail}`
+			`::warning title=oQs-BW1 UPDATE-SOON::${c.advisory.name} ${c.advisory.ghsa}: ${c.detail}`
 		);
 	}
 	for (const c of report.escalations) {
 		console.log(
-			`::error title=AXP1-ZnQ CALL-OWNER::${c.advisory.name} ${c.advisory.ghsa}: ${c.detail}`
+			`::error title=oQs-BW1 CALL-OWNER::${c.advisory.name} ${c.advisory.ghsa}: ${c.detail}`
 		);
 	}
 }
@@ -307,7 +307,7 @@ function writeStepSummary(report: VerdictReport, now: Date): void {
 				`| ${mdCell(c.class)} | ${mdCell(c.advisory.name)} | ${mdCell(c.advisory.severity)} | ${mdCell(c.advisory.ghsa)} | ${mdCell(c.detail)} |`
 		);
 	const lines = [
-		'## AXP1-ZnQ solid-defense verdict',
+		'## oQs-BW1 solid-defense verdict',
 		'',
 		`**Verdict: ${report.verdict}** (exit ${report.exitCode}) - ${now.toISOString()}`,
 		'',
@@ -323,12 +323,12 @@ function writeStepSummary(report: VerdictReport, now: Date): void {
 				? 'Every dangerous advisory is one compatible refresh away from gone: run the maintenance lane, do not ignore it.'
 				: 'No dangerous advisory needs the owner today. The dragon can keep sleeping.'
 	];
-	const summaryDir = mkdtempSync(join('/tmp', 'axp1-summary-'));
+	const summaryDir = mkdtempSync(join('/tmp', 'oqs-bw1-summary-'));
 	writeFileSync(join(summaryDir, 'summary.md'), `${lines.join('\n')}\n`);
 }
 
 function printReport(report: VerdictReport, now: Date): void {
-	console.log(`AXP1-ZnQ solid-defense verdict (${now.toISOString().slice(0, 10)})`);
+	console.log(`oQs-BW1 solid-defense verdict (${now.toISOString().slice(0, 10)})`);
 	if (report.accepted.length > 0) {
 		console.log('\nAccepted (allowlisted with a reason and expiry):');
 		for (const c of report.accepted) {
@@ -392,7 +392,7 @@ function copyTreeInputs(scratch: string): void {
 }
 
 async function runReal(now: Date): Promise<number> {
-	console.log(`AXP1-ZnQ solid-defense scan (${now.toISOString()})`);
+	console.log(`oQs-BW1 solid-defense scan (${now.toISOString()})`);
 	if (!existsSync('deno.lock')) {
 		console.error('FAIL: deno.lock not found - run from the repository root');
 		return 1;
@@ -405,7 +405,7 @@ async function runReal(now: Date): Promise<number> {
 	// TMPDIR is unset node falls through to TMP/TEMP, a grant chase with
 	// no payoff. Keeping the base inside the granted path keeps the
 	// engine env-blind by construction.
-	const scratch = mkdtempSync(join('/tmp', 'axp1-znq-'));
+	const scratch = mkdtempSync(join('/tmp', 'oqs-bw1-'));
 	let classified: ClassifiedAdvisory[];
 	try {
 		const baseline = await runDenoAudit(process.cwd());
@@ -454,7 +454,7 @@ async function runReal(now: Date): Promise<number> {
 }
 
 function runSelftest(): number {
-	console.log('AXP1-ZnQ self-test (frozen clock, no network)');
+	console.log('oQs-BW1 self-test (frozen clock, no network)');
 	const raw = JSON.parse(readFileSync(FIXTURES_PATH, 'utf8')) as { scenarios?: ScenarioFixture[] };
 	const scenarios = Array.isArray(raw.scenarios) ? raw.scenarios : [];
 	if (scenarios.length === 0) {

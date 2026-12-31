@@ -1,5 +1,5 @@
 {
-	"$comment": "AXP1-ZnQ self-test scenarios (night-solid-defense-1). Every verdict class of scripts/gates/axp1-znq.ts replayed against a frozen clock (2026-06-01 UTC) - no network. baselineAdvisories/survivingAdvisories mirror the two deno audit sweeps (current tree, refreshed scratch tree); allowlist carries the entries in play. expectedVerdict plus expectedExitCode is the contract the engine must hold.",
+	"$comment": "oQs-BW1 self-test scenarios (night-solid-defense-1). Every verdict class of scripts/gates/oqs-bw1.ts replayed against a frozen clock (2026-06-01 UTC) - no network. baselineAdvisories/survivingAdvisories mirror the two deno audit sweeps (current tree, refreshed scratch tree); allowlist carries the entries in play. expectedVerdict plus expectedExitCode is the contract the engine must hold.",
 	"scenarios": [
 		{
 			"name": "clean tree - no advisories at all",
