@@ -56,10 +56,10 @@ echo "phase 3/3: commit gate wiring"
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 	hooks_path="$(git config --local core.hooksPath 2>/dev/null || true)"
 	if [ "$hooks_path" = ".githooks" ]; then
-		ok "pre-commit gate already wired (core.hooksPath=.githooks)"
+		ok "commit gates already wired (core.hooksPath=.githooks: pre-commit + commit-msg)"
 	else
 		git config --local core.hooksPath .githooks
-		ok "pre-commit gate wired (core.hooksPath=.githooks)"
+		ok "commit gates wired (core.hooksPath=.githooks: pre-commit + commit-msg)"
 	fi
 else
 	die "not inside a git work tree - run this from a clone of the repository."

@@ -171,6 +171,16 @@ with `git commit -s`) — it is the DCO acceptance of the
 until every commit carries it or the author comments the agreeing
 words the CLA names.
 
+The commit trailer law (RULES.md) rides the same message: **a tool
+vendor's attribution line never rides a commit.** Human co-authors
+and the owner's own `oQs-` agent family may co-author; a third-party
+AI vendor identity (the vendor's agent name or address) never does.
+The `commit-msg` gate
+(`scripts/gates/check-commit-trailers.sh`) rejects the commit on the
+spot, and the gate-keepers wholesale seat re-scans every commit of a
+push — writing prose about a tool stays legal, carrying its
+attribution trailer does not.
+
 ### Types
 
 | Type       | Purpose                                    |

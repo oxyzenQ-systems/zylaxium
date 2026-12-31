@@ -13,8 +13,11 @@
 #
 # The code lane (type-check, lint, tests, build) lives in
 # scripts/build.sh check-all and the ci.yml workflow; this lane owns
-# everything around the code. Commit-time enforcement rides
-# .githooks/pre-commit -> scripts/gates/check-commit-gate.sh.
+# everything around the code. Commit-time enforcement rides two
+# hooks: .githooks/pre-commit -> scripts/gates/check-commit-gate.sh
+# (the fast gates) and .githooks/commit-msg ->
+# scripts/gates/check-commit-trailers.sh (the vendor-attribution
+# law: a tool vendor's attribution line never rides a commit).
 #
 # Usage: scripts/gate-keepers.sh [--fix-all]
 #
@@ -56,28 +59,28 @@ skip() {
         echo "[SKIP] $2"
 }
 
-# ── [0] pre-commit hook (self-install) ──────────────────────────────────────
+# ── [0] commit hooks (self-install) ─────────────────────────────────────────
 
-header "[0] pre-commit hook (self-install)"
+header "[0] commit hooks (self-install: pre-commit + commit-msg)"
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         hooks_path="$(git config --local core.hooksPath 2>/dev/null || true)"
         if [ "$hooks_path" = ".githooks" ]; then
-                pass "pre-commit hook already wired (core.hooksPath=.githooks)"
+                pass "commit hooks already wired (core.hooksPath=.githooks)"
         else
                 if git config --local core.hooksPath .githooks; then
-                        pass "pre-commit hook wired (core.hooksPath=.githooks)"
+                        pass "commit hooks wired (core.hooksPath=.githooks)"
                 else
-                        fail "pre-commit hook" "git config core.hooksPath failed"
+                        fail "commit hooks" "git config core.hooksPath failed"
                 fi
         fi
 else
-        skip "pre-commit hook" "not inside a git work tree"
+        skip "commit hooks" "not inside a git work tree"
 fi
 
 # ── [1] bash -n (syntax) ────────────────────────────────────────────────────
 
 header "[1] bash -n (syntax)"
-sh_files="$(find scripts -name '*.sh' -type f 2>/dev/null; echo verify.sh; [ -f .githooks/pre-commit ] && echo .githooks/pre-commit)"
+sh_files="$(find scripts -name '*.sh' -type f 2>/dev/null; echo verify.sh; [ -f .githooks/pre-commit ] && echo .githooks/pre-commit; [ -f .githooks/commit-msg ] && echo .githooks/commit-msg)"
 # The list is one path per line by construction; read it into an array so
 # every expansion stays quoted (shellcheck SC2086) without losing the
 # word-split the loop needs.
@@ -341,6 +344,27 @@ else
         else
                 fail "documentation disclaimer" "a living .md is missing or carries a misplaced block (run: bash scripts/gates/inject-disclaimer.sh)"
         fi
+fi
+
+# ── [18] commit trailer gate (the vendor-attribution law) ───────────────────
+# night-cybermaster-1, the zyntralium check-commit-trailers lineage:
+# a tool vendor's attribution line never rides a commit. The seat
+# runs the gate's fixture matrix first, so a gate broken into
+# pass-everything is itself a finding, then scans commits — the tip
+# alone by default, or every commit of the push when the CI lane
+# hands over TRAILER_GATE_RANGE (the wholesale arm behind the
+# .githooks/commit-msg shim, the one that still sees a commit made
+# with --no-verify or on an unwired clone).
+
+header "[18] commit trailer gate (check-commit-trailers.sh)"
+if [ -f scripts/gates/check-commit-trailers.sh ]; then
+        if bash -c 'bash scripts/gates/check-commit-trailers.sh --self-test >/dev/null 2>&1 && bash scripts/gates/check-commit-trailers.sh --check ${TRAILER_GATE_RANGE:+"${TRAILER_GATE_RANGE}"}' 2>&1; then
+                pass "no vendor attribution trailer rides a commit (fixture matrix green, commits scanned)"
+        else
+                fail "commit trailer gate" "a vendor attribution trailer rides a commit, or the fixture matrix broke — see the lines above"
+        fi
+else
+        skip "commit trailer gate" "check-commit-trailers.sh not found"
 fi
 
 # ── summary ─────────────────────────────────────────────────────────────────

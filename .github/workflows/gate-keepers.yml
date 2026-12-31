@@ -32,6 +32,14 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, SHA pin
+        with:
+          # GITHUB_TOKEN hardening (the estate-wide rule, the
+          # cla-dco lane's own comment): the token never persists
+          # into the workspace's .git/config.
+          persist-credentials: false
+          # The full history: the commit trailer gate scans every
+          # commit a push carries, so the push's base has to be here.
+          fetch-depth: 0
 
       - name: Read .tool-versions pins
         id: tool-versions
@@ -76,7 +84,34 @@ jobs:
           sudo mv /tmp/b3sum /usr/local/bin/b3sum
           b3sum --version
 
+      # The commit range this run carries: base..head for a push or a
+      # pull request, the tip alone for a manual run, a new branch or
+      # a base the clone does not hold. Handed to the commit trailer
+      # gate section so a vendor line buried under later commits is
+      # seen, not only the tip.
+      - name: Commit range of this run
+        id: commit-range
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          case "${EVENT_NAME}" in
+            push) before="${PUSH_BEFORE}"; after="${PUSH_AFTER}" ;;
+            pull_request) before="${PR_BASE}"; after="${PR_HEAD}" ;;
+            *) before=""; after="" ;;
+          esac
+          if [ -n "${before}" ] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            echo "range=${before}..${after}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "range=HEAD" >> "${GITHUB_OUTPUT}"
+          fi
+
       - name: Run the wholesale gate
         env:
           BMI_ACTIONS_HEALTH: strict
+          TRAILER_GATE_RANGE: ${{ steps.commit-range.outputs.range }}
         run: bash scripts/gate-keepers.sh

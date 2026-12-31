@@ -343,7 +343,10 @@ verify` is the lighter local variant (a four-audit slice, with
 `test:run` in place of `test:ci`). Development standards live in
 [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), release operations
 in [.github/RELEASE.md](.github/RELEASE.md). Contributions land with
-the DCO-style `Signed-off-by:` line on your commits (`git commit -s`).
+the DCO-style `Signed-off-by:` line on your commits (`git commit -s`),
+and never carry a third-party AI vendor attribution line — the
+commit trailer law ([RULES.md](RULES.md)) is enforced by the
+`commit-msg` gate.
 
 ## Security
 

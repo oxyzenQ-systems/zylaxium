@@ -90,6 +90,35 @@ and path - nothing excluded, untracked-but-not-ignored files included so
 a violation fails before the commit - with `file:line:token` output
 (night-improve-8, the zelynic name-case discipline).
 
+## Commit Trailer Law
+
+Every commit message may credit the humans and the owner-built
+agents who did the work — and no one else. The law: **a tool
+vendor's attribution line never rides a commit.**
+
+- Required: the DCO `Signed-off-by:` line on every commit
+  ([.github/CONTRIBUTING.md](.github/CONTRIBUTING.md)).
+- Legal: human co-authors, and co-authorship by the owner's own
+  agent family (the `oQs-` identities — an agent the owner built may
+  co-author).
+- Banned: any attribution line that carries a third-party AI vendor
+  identity — the vendor's agent name (`Z CLI`, `Claude`, `Copilot`,
+  ...) or the vendor's address (`z.ai`, `anthropic.com`,
+  `openai.com`, ...), under any attribution key. A session tool that
+  appends its attribution by default is told to omit it; the gate
+  enforces it mechanically either way.
+- Prose is free: naming a tool in the body prose of a commit is not
+  attribution and is not policed.
+
+Enforced twice, one implementation
+(`scripts/gates/check-commit-trailers.sh`, the zyntralium lineage):
+`.githooks/commit-msg` rejects the commit the moment the message is
+written (git's own trailer parser plus a scan of every
+attribution-shaped line, proven by a 25-case fixture matrix), and
+the gate-keepers wholesale seat re-scans every commit of a push in
+CI. `--no-verify` is git's own contract — the wholesale seat still
+sees the commit before anything ships.
+
 ## CI Time Budget
 
 Every workflow job declares `timeout-minutes`. The compute law: a job
