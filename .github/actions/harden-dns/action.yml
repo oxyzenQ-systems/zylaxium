@@ -21,9 +21,10 @@
 #        does NOT re-read a hardened host file (the zejtron evidence:
 #        the host fetched qemu fine while its rootfs container could
 #        not resolve archive.ubuntu.com). Restart the daemon so it
-#        re-captures the hardened file. The docker run calls pin
-#        --dns explicitly too — that half rides
-#        scripts/supermassive/supermassive-test-v3.py.
+#        re-captures the hardened file. The docker-run --dns pinning
+#        half of that lesson rides the sibling repos' supermassive
+#        docker tests (the zejtron lineage; no docker seat exists in
+#        this tree, so the evidence is quoted, not linked).
 #   L3 — the archive probes already ride the LIVE archive.ubuntu.com
 #        (Fastly) with curl --retry and apt Acquire::Retries; with L1
 #        in front, those retries resolve through the clean path too.

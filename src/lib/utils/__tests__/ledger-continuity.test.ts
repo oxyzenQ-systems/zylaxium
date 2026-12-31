@@ -3,7 +3,7 @@
 
 // @vitest-environment node
 //
-// night-frontier-Z3 - the Ledger Continuity Chain supermassive battery.
+// night-frontier-Z3 - the Ledger Continuity Chain depth battery.
 //
 // Proves, in order of severity:
 //   1. Chain math: the module's chain equals an INDEPENDENT reference
