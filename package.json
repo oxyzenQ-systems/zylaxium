@@ -27,7 +27,6 @@
 		"audit:loc": "deno run --allow-read=. --no-prompt scripts/gates/check-loc.ts",
 		"audit:headers": "deno run --allow-read=. --no-prompt scripts/gates/check-headers.ts",
 		"audit:version-sync": "deno run --allow-read=. --no-prompt scripts/gates/check-version-sync.ts",
-		"audit:release-ledger": "deno run --allow-read=. --allow-run=git --no-prompt scripts/gates/check-release-ledger.ts",
 		"audit:pwa-offline": "deno run --allow-read=. --no-prompt scripts/gates/check-pwa-offline-shell.ts",
 		"audit:branding": "deno run --allow-read=. --allow-run=grep --no-prompt scripts/gates/check-branding.ts",
 		"audit:signature": "deno run --allow-read=. --no-prompt scripts/gates/check-signature.ts",

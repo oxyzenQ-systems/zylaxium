@@ -1524,7 +1524,12 @@ manager closes it mechanically at both moments (the post-tagging
 `--release-line` step and, defensively, every bump), inserts the
 commit's subject verbatim and short SHA in the exact autofill shape,
 is idempotent, warns without writing on every path it cannot prove,
-and the bookkeeping subject never reports itself as a bullet.
+and the bookkeeping subject never reports itself as a bullet. Retired
+with the sections it healed (night-cybermaster-3): the one-write
+ledger left no section to backfill, so the sweep, its
+`check-release-ledger.ts` gate, and the `audit:release-ledger` task
+left with the frozen record - which stays frozen in git history,
+verbatim, nothing rewritten.
 
 **41. The Build-Time Git Changelog Window (night-mclaren-720s).** The
 floating changelog used to serve the CHANGELOG.md splice, and the
@@ -1559,9 +1564,12 @@ subject walks the same mechanical redaction the ledger parser
 enforces, and a subject a redaction cannot clear (the squash
 trailer that folded `Acked-by: <handle>` into a subject line) drops
 whole - the artifact provenance gate stays green because the bundle
-never carries it. (4) Fail-closed fallback: a checkout with no git
-(the extracted release zip) falls back to the CHANGELOG.md extractor,
-so the panel never renders empty-by-construction. (5) Build-time tag
+never carries it. (4) Fail-closed fallback: a checkout with no git at
+all (the extracted release zip) falls back to the CHANGELOG.md
+extractor - which since the one-write rewrite (night-cybermaster-3)
+serves the honest empty state: the ledger records versions, not
+entries, and the git truth is the only content source. (5) Build-time
+tag
 refresh handles partial shallow clones too: every production build
 fetches the complete tag set, and a shallow clone requests an unshallow
 fetch even when it already contains older tags. This closes the case

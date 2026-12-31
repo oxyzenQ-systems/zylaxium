@@ -212,7 +212,6 @@ check_all() {
   run_step "audit:headers"     deno task audit:headers
   run_step "audit:proof-manifest" deno task audit:proof-manifest
   run_step "audit:version-sync" deno task audit:version-sync
-  run_step "audit:release-ledger" deno task audit:release-ledger
   run_step "audit:branding"    deno task audit:branding
   run_step "audit:signature"   deno task audit:signature
   run_step "audit:pwa-offline" deno task audit:pwa-offline
@@ -231,7 +230,6 @@ quick() {
   run_step "audit:headers"     deno task audit:headers
   run_step "audit:proof-manifest" deno task audit:proof-manifest
   run_step "audit:version-sync" deno task audit:version-sync
-  run_step "audit:release-ledger" deno task audit:release-ledger
   run_step "audit:branding"    deno task audit:branding
   run_step "audit:signature"   deno task audit:signature
   run_step "audit:pwa-offline" deno task audit:pwa-offline
@@ -251,7 +249,6 @@ audit_only() {
   run_step "audit:headers"     deno task audit:headers
   run_step "audit:proof-manifest" deno task audit:proof-manifest
   run_step "audit:version-sync" deno task audit:version-sync
-  run_step "audit:release-ledger" deno task audit:release-ledger
   run_step "audit:branding"    deno task audit:branding
   run_step "audit:signature"   deno task audit:signature
   run_step "audit:pwa-offline" deno task audit:pwa-offline
@@ -284,11 +281,11 @@ case "$MODE" in
 Usage: scripts/build.sh <mode>
 
 Modes:
-  check-all  Full CI gate (default). 19 steps: format:check, 13 audits,
+  check-all  Full CI gate (default). 18 steps: format:check, 12 audits,
              test:deno-audit, type-check, lint, test:ci, build — the
              exact enumeration is the check_all function below.
   quick      Same as check-all but uses test:fast (skips crypto/history-io slow tests).
-  audit      Only format:check + 11 audit steps (the audit_only enumeration below).
+  audit      Only format:check + 10 audit steps (the audit_only enumeration below).
   test       Only vitest test:ci.
   build      Only vite production build.
   doctor     Environment diagnostics (Deno/Node pins, git identity, hooks,

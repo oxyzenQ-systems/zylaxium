@@ -18,20 +18,6 @@
 #   ./scripts/dev/version-to.sh patch|minor|major   # bump word from the current version
 #   ./scripts/dev/version-to.sh <target> --dry-run  # preview every rewrite, write nothing
 #   ./scripts/dev/version-to.sh <target> --commit   # update, then stage + commit the surfaces
-#   ./scripts/dev/version-to.sh --release-line      # sweep every reachable release
-#                                                   #   commit into its ledger section: each
-#                                                   #   section gains its own release commit
-#                                                   #   line (the one-release-late gap), a
-#                                                   #   mis-attributed line is corrected in
-#                                                   #   place; run it right after the release
-#                                                   #   commit and BEFORE tagging so the
-#                                                   #   shipped UI carries the line, commit
-#                                                   #   the heal with "chore: the ledger
-#                                                   #   backfills the release line" - a
-#                                                   #   subject the autofill skips so the
-#                                                   #   bookkeeping never reports itself as
-#                                                   #   a bullet
-#
 # Surfaces updated (the night-improve-3 contracts, unchanged from the
 # TypeScript tool this file replaces):
 #   package.json  "version" - the source of truth, full X.Y.Z
@@ -49,12 +35,13 @@
 #                 from the repo's v* tags (newest first by tag creation
 #                 date). No release section is spliced, no Unreleased
 #                 bullet migrates, no history is recomposed into the
-#                 file: the release sections below the ledger are the
-#                 frozen splice-era record (policed by the
-#                 check-release-ledger gate, healable by --release-line),
-#                 and the floating changelog reads the git truth at
-#                 build time (the night-mclaren-720s panel) - the ledger
-#                 line is the only living surface this script writes
+#                 file: the ledger is the whole living record since
+#                 night-cybermaster-3 retired the frozen splice-era
+#                 sections (with the check-release-ledger gate and the
+#                 --release-line heal that policed them), and the
+#                 floating changelog reads the git truth at both build
+#                 and dev time - the ledger line is the only living
+#                 surface this script writes
 #
 # A pre-release target (X.Y.Z-<suffix>, e.g. 80.0.0-night.1) moves the
 # same surfaces - the suffix rides every pattern below.
@@ -115,107 +102,6 @@ trim_blank_edges() {
         awk '{ l[NR] = $0 } END { n = NR; while (n > 0 && l[n] == "") n--; s = 1; while (s <= n && l[s] == "") s++; for (i = s; i <= n; i++) print l[i] }'
 }
 
-# --- the release-line sweep (the one-release-late gap, ba942cf's
-# lesson made mechanical, the whole-reachable sweep of night-ux-1) ---
-# The splice records the history since the previous reachable tag, so a
-# release section always lacks its own release commit: that commit is
-# born after the section was written, and its short SHA cannot be known
-# before the commit exists. The gap was patched by hand once and bit
-# again on the very next release. This heal closes it mechanically for
-# EVERY reachable release commit, not just the ledger's newest version:
-# each version's section gains the release line - the commit's own
-# subject verbatim and its short SHA, in the exact shape the splice
-# writes - as the first bullet of its first group. A section that
-# already records its own commit's SHA is left alone (the idempotency
-# check is per section: a SHA recorded in a sibling section does not
-# satisfy this one). A section carrying a release line attributed to a
-# DIFFERENT release commit (the loose prefix match of the early heal
-# recorded v80.5.2-night.1's line inside ## [80.5.2]) is corrected in
-# place - the true line replaces the mis-attribution. The subject scan
-# is boundary-hardened: 'release v80.5.2-night.1 ...' can never claim
-# the version 80.5.2 - the exact mistake that produced the
-# mis-attribution. Every failure path warns and writes nothing (a
-# shallow history, a missing section, a section with no bullet to sit
-# above), so a heal this tool cannot prove is never a heal it pretends
-# to have made.
-backfill_release_line() {
-        local candidates sha ver subj bullet mode reln
-        candidates="$(git log --format='%h%x09%s' 2>/dev/null | awk -F'\t' '
-                NF == 2 && $2 ~ /^release v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?($| )/ {
-                        ver = $2
-                        sub(/^release v/, "", ver)
-                        sub(/ .*$/, "", ver)
-                        if (!(ver in seen)) { seen[ver] = 1; print $1 "\t" ver "\t" $2 }
-                }')"
-        if [ -z "${candidates}" ]; then
-                warn "release line - no release commit reachable from HEAD (shallow history?), nothing to write"
-                return 1
-        fi
-        while IFS=$'\t' read -r sha ver subj; do
-                [ -n "${sha}" ] || continue
-                bullet="- **${subj}** _(${sha})_"
-                if ! grep -qF "## [${ver}]" CHANGELOG.md; then
-                        warn "release line - no ## [${ver}] section in the ledger, ${sha} stays unrecorded"
-                        continue
-                fi
-                # The per-section idempotency probe: the section is healed
-                # only when its own body lacks this commit's SHA.
-                if awk -v ver="${ver}" -v sha="${sha}" '
-                        /^## \[/ { insec = ($0 == "## [" ver "]") }
-                        insec && index($0, "_(" sha ")_") { found = 1; exit }
-                        END { exit found ? 0 : 1 }
-                ' CHANGELOG.md; then
-                        same "release line - release v${ver} (${sha}) already recorded in its section, nothing to write"
-                        continue
-                fi
-                # Replace-or-insert probe: an existing release line in the
-                # section is corrected in place; without one, the true line
-                # inserts above the section's first bullet.
-                read -r mode reln <<<"$(awk -v ver="${ver}" '
-                        /^## \[/ { insec = ($0 == "## [" ver "]") }
-                        insec && /^- \*\*release v/ && !reln { reln = NR }
-                        insec && /^- / && !firstn { firstn = NR }
-                        END {
-                                if (reln) print "replace", reln
-                                else if (firstn) print "insert", firstn
-                                else print "none", 0
-                        }
-                ' CHANGELOG.md)"
-                if [ "${mode}" = "none" ]; then
-                        warn "release line - section ## [${ver}] holds no bullet to sit above, nothing to write"
-                        continue
-                fi
-                awk -v ver="${ver}" -v bullet="${bullet}" -v mode="${mode}" -v reln="${reln}" '
-                        /^## \[/ { insec = ($0 == "## [" ver "]") }
-                        {
-                                if (mode == "replace" && NR == reln) { print bullet; done = 1; next }
-                                if (mode == "insert" && insec && !inserted && $0 ~ /^- /) { print bullet; done = 1; inserted = 1 }
-                                print
-                        }
-                        END { exit done ? 0 : 3 }
-                ' CHANGELOG.md >"${TMP_WORK}.heal" || {
-                        rm -f "${TMP_WORK}.heal"
-                        warn "release line - section ## [${ver}] holds no bullet to sit above, nothing to write"
-                        continue
-                }
-                if [ "${DRY_RUN}" = true ]; then
-                        if [ "${mode}" = "replace" ]; then
-                                same "release line - would correct ## [${ver}] to record its own commit: '${subj}' (${sha}) (dry run)"
-                        else
-                                same "release line - would insert '- **${subj}** _(${sha})_' above the first bullet of ## [${ver}] (dry run)"
-                        fi
-                        continue
-                fi
-                mv "${TMP_WORK}.heal" CHANGELOG.md
-                if [ "${mode}" = "replace" ]; then
-                        ok "release line - ## [${ver}] corrected to its own commit: '${subj}' (${sha})"
-                else
-                        ok "release line - '${subj}' (${sha}) recorded at the top of ## [${ver}]"
-                fi
-        done <<<"${candidates}"
-        return 0
-}
-
 # Print CHANGELOG.md lines [start, end] (end empty = through EOF). An
 # inverted range prints nothing - GNU sed prints the start line of an
 # inverted range once instead, which would duplicate a heading mid-splice.
@@ -247,7 +133,6 @@ show_usage() {
         printf '  ./scripts/dev/version-to.sh patch|minor|major   bump from the current version\n'
         printf '  ./scripts/dev/version-to.sh <target> --dry-run  preview every rewrite, write nothing\n'
         printf '  ./scripts/dev/version-to.sh <target> --commit   update, then stage + commit the surfaces\n'
-        printf '  ./scripts/dev/version-to.sh --release-line      backfill every reachable release section with its release commit line (the frozen splice-era record; honors --dry-run)\n'
         printf '\n'
         printf 'Surfaces: package.json (source of truth), every product-family\n'
         printf 'Cargo.toml + its Cargo.lock (the adaptive family law), README.md\n'
@@ -256,17 +141,15 @@ show_usage() {
 }
 
 TMP_WORK="$(mktemp)"
-trap 'rm -f "${TMP_WORK}" "${TMP_WORK}.out" "${TMP_WORK}.raw" "${TMP_WORK}.body" "${TMP_WORK}.section" "${TMP_WORK}.ledger" "${TMP_WORK}.head" "${TMP_WORK}.stack" "${TMP_WORK}.unrel" "${TMP_WORK}.piece" "${TMP_WORK}.p1" "${TMP_WORK}.p2" "${TMP_WORK}.p3" "${TMP_WORK}.heal" "${TMP_WORK}.ubody"' EXIT
+trap 'rm -f "${TMP_WORK}" "${TMP_WORK}.ledger" "${TMP_WORK}.head" "${TMP_WORK}.stack" "${TMP_WORK}.unrel" "${TMP_WORK}.piece"' EXIT
 
 DRY_RUN=false
 COMMIT=false
-RELEASE_LINE_ONLY=false
 POSITIONAL=""
 for arg in "$@"; do
         case "${arg}" in
         --dry-run) DRY_RUN=true ;;
         --commit | -c) COMMIT=true ;;
-        --release-line) RELEASE_LINE_ONLY=true ;;
         -h | --help)
                 show_usage
                 exit 0
@@ -288,16 +171,6 @@ fi
 # The bare call, the zelynic no-argument shape: show the current
 # version and the usage, touch nothing.
 if [ -z "${POSITIONAL}" ]; then
-        if [ "${RELEASE_LINE_ONLY}" = true ]; then
-                # The post-release heal, the machine's own step: the tag
-                # exists, the release commit's SHA is now knowable, the
-                # section that could not record it while being written
-                # gains its line. Honors --dry-run.
-                [ -f CHANGELOG.md ] || die "CHANGELOG.md not found - run from the repository root"
-                printf '\033[0;36m  zylaxium - release-line backfill\033[0m\n\n'
-                backfill_release_line
-                exit $?
-        fi
         if [ "${DRY_RUN}" = true ] || [ "${COMMIT}" = true ]; then
                 die "no version target given (patch|minor|major or X.Y.Z)"
         fi
@@ -563,12 +436,12 @@ fi
 # never rebuilt from the anchor down (the night-log-3 fix: that rebuild
 # used to eat the header). Nothing else moves: no release section is
 # spliced, no Unreleased bullet migrates, no history is recomposed into
-# the file. The release sections below the ledger are the frozen
-# splice-era record (their release lines stay policed by the
-# check-release-ledger gate and healable by --release-line), and the
-# floating changelog reads the git truth at build time (the
-# night-mclaren-720s panel) - the ledger line is the only living
-# surface this script writes.
+# the file - the ledger is the whole living record since
+# night-cybermaster-3 retired the frozen splice-era sections (with the
+# check-release-ledger gate and the --release-line heal that policed
+# them), and the floating changelog reads the git truth at both build
+# and dev time - the ledger line is the only living surface this
+# script writes.
 if [ ! -f CHANGELOG.md ]; then
         warn "CHANGELOG.md - file absent, nothing to write"
 elif grep -qxF "v${NEW}" CHANGELOG.md; then
