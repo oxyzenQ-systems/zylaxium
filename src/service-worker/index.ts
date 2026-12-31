@@ -349,9 +349,18 @@ sw.addEventListener('fetch', (event) => {
 						url.pathname.endsWith('.webp')
 					) {
 						const responseToCache = response.clone();
-						caches.open(RUNTIME_CACHE).then((cache) => {
-							cache.put(request, responseToCache).then(() => trimRuntimeCacheOnce());
-						});
+						caches
+							.open(RUNTIME_CACHE)
+							.then((cache) => {
+								cache.put(request, responseToCache).then(() => trimRuntimeCacheOnce());
+							})
+							.catch(() => {
+								// A full or poisoned cache store degrades to a
+								// cache miss, never an unhandled rejection in
+								// the worker (night-oQs-1, the storage
+								// degradation law's SW seat: the response is
+								// already returning to the page).
+							});
 					}
 
 					return response;

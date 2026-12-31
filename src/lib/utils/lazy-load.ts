@@ -20,6 +20,7 @@
  */
 
 import { browser } from '$app/env';
+import { warnDev } from './warn-dev';
 
 interface LazyLoaderOptions<T> {
 	/** Dynamic import function returning the module */
@@ -69,6 +70,13 @@ export function createLazyLoader<T>(opts: LazyLoaderOptions<T>): LazyLoaderResul
 					loaded = mod.default;
 					ref.value = loaded;
 					if (onLoad) onLoad(loaded);
+				})
+				.catch((err) => {
+					// A failed chunk import degrades with a dev warning,
+					// never an unhandled rejection (night-oQs-1): the
+					// finally below resets pending, so the next ensure()
+					// retries the import instead of parking the section.
+					warnDev('lazy-load', 'ensure', 'dynamic import failed; retrying on next ensure', err);
 				})
 				.finally(() => {
 					pending = null;
