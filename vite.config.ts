@@ -15,7 +15,8 @@ import {
 	gitCommitArgs,
 	type GitCommit,
 	parseCommitLines,
-	prepareGitHistory
+	prepareGitHistory,
+	tagRefArgs
 } from './src/lib/utils/git-changelog.ts';
 
 /**
@@ -67,11 +68,17 @@ function pinCryptoDeps(): Plugin {
  * repository's own record, never a generated artifact that can go
  * stale.
  *
- * Git history is collected only for `vite build`, never during the
- * hot dev server. Before resolving, the build refreshes every tag and
- * unshallows shallow checkouts; a partial tag list is not considered
- * complete. Fetches stay best-effort, and the history builder falls
- * back to CHANGELOG.md if the checkout cannot provide the full window.
+ * Git is read by both seats, each with its own law (the
+ * night-cybermaster-3 reshape): the production build refreshes every
+ * tag and unshallows shallow checkouts before resolving (a partial
+ * tag list is not considered complete), while the hot dev server
+ * reads the local tag refs read-only - no fetch, no unshallow, a dev
+ * server never mutates the checkout - and serves the ledger only
+ * when the checkout carries no tags at all (a shallow clone, an
+ * extracted zip). Any range the local checkout cannot resolve fails
+ * closed to the ledger, the module's own law. Fetches stay
+ * best-effort, and the history builder falls back to CHANGELOG.md if
+ * the checkout cannot provide the full window.
  */
 function changelogLatest(): Plugin {
 	const VIRTUAL_ID = 'virtual:changelog-latest';
@@ -121,10 +128,16 @@ function changelogLatest(): Plugin {
 				'./package.json'
 			) as { version: string };
 			const markdown = readFileSync(path.resolve(process.cwd(), 'CHANGELOG.md'), 'utf-8');
-			// Dev serves the checked-in ledger and never runs Git history
-			// discovery. Production output snapshots the complete window
-			// once, before assets are emitted.
-			const tags = buildCommand ? (prepareGitHistory(gitLines) ?? []) : [];
+			// The production build refreshes every tag and unshallows
+			// shallow checkouts before reading; the dev server reads the
+			// local tag refs read-only (no fetch, no unshallow - a dev
+			// server never mutates the checkout) and serves the ledger
+			// when the checkout carries no tags at all. Any range the
+			// local checkout cannot resolve fails closed to the ledger,
+			// the module's own law.
+			const tags = buildCommand
+				? (prepareGitHistory(gitLines) ?? [])
+				: (gitLines(tagRefArgs()) ?? []);
 			const payload = buildGitChangelog({
 				tags: tags ?? [],
 				commitsFor,

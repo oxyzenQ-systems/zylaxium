@@ -16,6 +16,7 @@ import {
 	redactSubject,
 	sortTags,
 	TAG_WINDOW,
+	tagRefArgs,
 	versionOfTag,
 	windowToSection
 } from '../git-changelog';
@@ -129,6 +130,12 @@ describe('parseCommitLines', () => {
 });
 
 describe('prepareGitHistory', () => {
+	it('shares the read-only tag listing with the dev seat', () => {
+		// The dev plugin seat reads the local tag refs with exactly this
+		// command - read-only, no fetch, no unshallow.
+		expect(tagRefArgs()).toEqual(['for-each-ref', '--format=%(refname)', 'refs/tags']);
+	});
+
 	it('refreshes tags and fully fetches ancestry from a shallow checkout', () => {
 		const calls: string[][] = [];
 		let shallowReads = 0;

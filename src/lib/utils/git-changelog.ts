@@ -233,6 +233,16 @@ export function parseCommitLines(lines: string[]): GitCommit[] {
 }
 
 /**
+ * The read-only tag ref listing - the one command shape that names
+ * the tag refs, shared by the two seats: the production build (which
+ * refreshes and deepens first, prepareGitHistory) and the dev server
+ * (which reads the local refs as-is, never mutating the checkout).
+ */
+export function tagRefArgs(): string[] {
+	return ['for-each-ref', '--format=%(refname)', 'refs/tags'];
+}
+
+/**
  * Refresh the tag refs and ancestry before a production build reads
  * release windows. Vercel can provide a shallow checkout with some
  * older tags already present; the presence of any tag is not proof
@@ -255,7 +265,7 @@ export function prepareGitHistory(runGit: (args: string[]) => string[] | null): 
 		// do not present a partial tag window as complete history.
 		if (fetched === null || stillShallow) return null;
 	}
-	return runGit(['for-each-ref', '--format=%(refname)', 'refs/tags']);
+	return runGit(tagRefArgs());
 }
 
 /**
