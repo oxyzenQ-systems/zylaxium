@@ -166,12 +166,72 @@ Every surface re-verified with reads and greps, not trust:
   An ultra-scale audit would be auditing a different product.
   **Skip, by charter.**
 
+## The re-issued pass (same day, second session) — verified, not trusted
+
+The owner re-issued the ask with one instruction: prove the previous
+pass is precision, not gimmick. Every claim above was re-run against
+the tree at `bbeb50c` before anything was changed; three gaps were
+found and closed as their own commits.
+
+1. **The trailer gate is real.** Fixture matrix green; the eight
+   commits of this repository's history that carry a vendor
+   attribution line (three of 2026-04-08 with a vendor-domain address,
+   five of 2026-05 with the Copilot Autofix co-author name) reject
+   when replayed through the gate; a planted commit is rejected by
+   the hook with HEAD unchanged; and the gate rejected this session's
+   own first attempt at its second commit because the message quoted
+   the vendor address in prose — the address rule bites on real
+   commits, not only on fixtures. **For the owner's decision:** those
+   eight historical commits are not rewritten here (the ruleset blocks
+   force pushes and the owner's law forbids it); the gate denies every
+   one of their shapes today. A white-hat probe found five
+   address-less shapes the name rule passed (a whitespace run or an
+   invisible character inside the vendor name, and the bare vendor
+   dot-ai name) — closed in `8d72597`, proven by the four new fixtures
+   under the default, C, and C.UTF-8 locales.
+2. **The junk wall did not mirror .gitignore** despite saying so:
+   fourteen ignored classes were absent from the tracked-names gate
+   and five in-tree CI staging seats were in neither wall
+   (maintenance.yml's `.auto-update`, release.yml's `payload/`,
+   `signatures/` and the release archive, runtime-proof.yml's two root
+   outputs). Closed in `3eb61c6`: fourteen planted tracked paths are
+   each named, two negative controls are not.
+3. **The gate-keepers section labels had drifted** (two `[8]`, two
+   `[13]`, `[17]` before `[16]`), so "section 13" named two gates.
+   Renumbered in file order in `1e9d0d9`; the two living references
+   follow, the dated records keep their day's numbers.
+
+Re-verified at peak, nothing to change: the three Rust surfaces agree
+on 1.101.0 and the artifact chain rebuilt independently on the pinned
+toolchain (fresh build == recorded digest == embedded bytes, 68003
+bytes); the Build Law holds on the plain-rustc route (a planted dead
+function fails the build) and clippy-driver runs clean over
+`--all-targets` on both the host and wasm32 targets; the GitHub
+release page is the platform's native notes (`generate_release_notes`
+with no body override and no post-edit); the Node runtime pin agrees
+across engines, .tool-versions, CI and the deployment config.
+
+Skipped by identity, with the why: a kernel 7.4 witness lane would
+boot a kernel under a product that has no kernel-facing surface — no
+eBPF program, no kernel interface of its own; it runs inside a browser
+and a hosted serverless runtime — so the lane would prove the runner,
+not the product. kernel.org on this day lists 7.4 as mainline with 7.5
+unreleased, and the 7.4 family witness lives in the estate's
+kernel-facing repositories. The CLI surface parity ask (help, version,
+update check, doctor) has no seat here: zylaxium ships no binary, and
+its scripts carry their own menu (`./scripts/build.sh doctor`, `-V`).
+The prebuilt-directory ask has no seat either: there is no eBPF
+program, and the committed prebuilt is the embedded wasm module whose
+provenance lane is its manifest.
+
 ## Re-verification
 
 ```bash
 ./scripts/build.sh check-all -q        # the full chain (CI owns the heavy lanes)
 bash scripts/gate-keepers.sh           # the wholesale non-code lane
 bash scripts/gates/check-actions-pins.sh  # the pin health table (strict-safe)
+bash scripts/gates/check-commit-trailers.sh --self-test  # the trailer fixture matrix
+bash scripts/ci/wasm-provenance.sh     # the artifact chain: rebuild == embedded
 deno task test:ci kdf-wasm             # the wasm battery incl. the hygiene proof
 ```
 
