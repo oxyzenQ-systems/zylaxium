@@ -17,26 +17,24 @@ deno task verify
 #    discovered dynamically wherever a manifest sits in the tree)
 ./scripts/dev/version-to.sh <version>   # the zelynic-style direct entry
 deno task zylaxium-update-version <version>    # the package task entry point
-#   CHANGELOG.md gets two automatic writes: the bare vX.Y.Z line in the
-#   ## [Released] ledger (newest first) and the ## [X.Y.Z] release
-#   section spliced into the Released area, right after the ledger,
-#   pre-filled from git history or the migrated Unreleased bullets -
-#   never under ## [Unreleased], which sits at the bottom of the file
-#   and starts fresh after every release. The draft states the what -
-#   write the why by hand before tagging.
+#   CHANGELOG.md gets one automatic write (night-cybermaster-2, the
+#   mature zyntralium shape): the bare vX.Y.Z line in the ## [Released]
+#   ledger, newest first. No release section is spliced and no
+#   Unreleased bullet migrates - the floating changelog reads the git
+#   truth at build time (the last ten v* tag ranges plus the
+#   current-version lead, vite.config.ts), so the release story lives
+#   in the repository's own history, and the sections below the ledger
+#   are the frozen splice-era record.
 git add -A && git commit -m "chore: prepare for release v<major>.<minor>.<patch>"
 git push origin main
 
-# 3. Tag (signed) and push - on the heal commit, never on the bare
-#    release commit:
-#   The release commit (its subject starts with "release v<version>")
-#   is the moment the section becomes healable: the .githooks/post-commit
-#   hook (755, shebang-parity) runs the sweep and commits the heal itself
-#   as "chore: the ledger backfills the release line". Tag THAT commit -
-#   the release build reads CHANGELOG.md at build time, so a tag cut on
-#   the bare release commit ships a UI whose newest section lacks its own
-#   title line (the v80.7.1 lesson). If the hook missed, run the manual
-#   block below, commit, then tag.
+# 3. Tag (signed) and push - on the release commit itself:
+#   The floating changelog reads the git truth at build time (the last
+#   ten v* tag ranges plus the current-version lead section for a
+#   package.json that sits ahead of the newest tag), so the tag lands
+#   straight on the release commit - no heal commit, no ordering
+#   constraint (the v80.7.1 one-release-late lesson belongs to the
+#   retired splice; see 3.5).
 git tag -s v<major>.<minor>.<patch> -m "v<major>.<minor>.<patch>"
 git push origin v<major>.<minor>.<patch>
 ```
@@ -117,53 +115,43 @@ names (`GPG_KEYSECRET`, `GPG_SIGNING_KEY`, `GPG_SIGNING_PASSPHRASE`)
 are retired — a stale secret under an old name is dead weight, the
 workflow cannot see it.
 
-### 3.5 The release line and the tag order (the one-release-late gap)
+### 3.5 The release line and the frozen record
 
-The splice writes the section before the release commit exists, so every
-fresh section is born without its own release line - the one-release-late
-gap (ba942cf patched it by hand once and it bit again on the very next
-release). The tool heals it mechanically now, at every moment it can:
+The splice era is retired (night-cybermaster-2): the bump records the
+bare ledger line only, the floating changelog reads the git truth at
+build time, and no section is born before its release commit exists -
+the one-release-late gap cannot recur. What remains is the frozen
+splice-era record below the ledger, and it stays policed and healable:
 
 ```bash
-# right after the release commit, BEFORE tagging (the machine's own
-# step - the post-commit hook runs this same sweep and commits the
-# heal itself; the manual block is the fallback for a missed hook):
 ./scripts/dev/version-to.sh --release-line      # or --release-line --dry-run to preview
 git add CHANGELOG.md
 git commit -m "chore: the ledger backfills the release line"
 git push origin main
-# ...then tag the heal commit (see step 3 above) and push the tag.
 ```
 
 - The sweep scans every reachable release commit (subject
   `release v<semver>`, boundary-hardened so `v80.5.2-night.1` can never
-  claim the stable `80.5.2`) and heals each version's section: the
+  claim the stable `80.5.2`) and heals each recorded section: the
   release line - the commit's own subject verbatim and its short SHA,
-  in the exact shape the splice writes - rides above the first bullet.
+  in the exact shape the splice wrote - rides above the first bullet.
   A section already recording its own commit's SHA is left alone (the
   idempotency check is per section; a SHA in a sibling section does not
   satisfy this one), and a section carrying a release line attributed
   to a DIFFERENT release commit is corrected in place (the loose
   prefix match of the early heal recorded v80.5.2-night.1's line inside
   `## [80.5.2]`). Every failure path warns and writes nothing.
-- Every bump runs the same sweep defensively before the ledger work, so
-  a missed post-release step self-heals on the next bump.
-- The `chore: the ledger backfills the release line` subject is on the
-  autofill's skip list - the bookkeeping never reports itself as a
-  bullet.
-- `.githooks/post-commit` runs the same sweep the moment a
-  `release v*` commit lands. The hook file carries the executable bit
-  (100755, the shebang-parity law) - git silently ignores a
-  non-executable hook, which is exactly how five sections lost their
-  lines while the hook sat at 100644.
+- The `.githooks/post-commit` hook that ran the same sweep at release
+  time is retired with the splice - there is no new section to heal.
 - `audit:release-ledger` (scripts/gates/check-release-ledger.ts,
-  wired into `check-all`) is the fail-closed seat: for every reachable
-  release commit, the section carrying that version must record that
-  commit's digest, read through the UI's own extractor. It fails with
-  the heal command the day the hook misses again.
-- Amending the release commit after the heal moves its SHA: re-run the
-  sweep - the mis-attribution correction replaces the stale line with
-  the new commit's in place.
+  wired into `check-all`) is the fail-closed seat over the frozen
+  record: for every reachable release commit whose section the ledger
+  records, the section must carry that commit's digest, read through
+  the UI's own extractor. It fails with the heal command the day the
+  frozen record drifts.
+- Amending a historical release commit after its heal moves its SHA:
+  re-run the sweep - the mis-attribution correction replaces the stale
+  line with the new commit's in place.
 
 ## Artifacts
 

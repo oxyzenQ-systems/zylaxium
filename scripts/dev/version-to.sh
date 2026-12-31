@@ -35,35 +35,26 @@
 # Surfaces updated (the night-improve-3 contracts, unchanged from the
 # TypeScript tool this file replaces):
 #   package.json  "version" - the source of truth, full X.Y.Z
-#   README.md     the "Current release: `vX.Y.Z`" line, the "zylaxium (zbmi)
-#                 vX.Y.Z" display title, the "badge/version-vX.Y.Z-" badge
-#                 URL, and the 'alt="Version vX.Y.Z"' alt - full vX.Y.Z
+#   README.md     the "Current release: `vX.Y.Z`" line - full vX.Y.Z
+#                 (the display-title, badge-URL and alt-text surfaces of
+#                 the old header are probed every run and warn absent -
+#                 the README carries none of them today, and a surface
+#                 that returns rides the bump without an edit here)
 #   DORMANT.md    the "Version: `X.Y.Z`" capsule line - full X.Y.Z
-#   CHANGELOG.md  two writes (night-log-2, the night-log-1 lesson: the
-#                 old empty splice let 80.0.0-80.0.4 and 80.0.6 ship as
-#                 bare headings nobody filled):
-#                 1. the zelynic Released ledger (NIGHT-improve-76
-#                    shape): "## [Released]" gains the bare "vX.Y.Z"
-#                    line under the blank spacer, newest first;
-#                    created on first use, backfilled from the repo's
-#                    v* tags (newest first by tag creation date)
-#                 2. the "## [X.Y.Z]" release section is never an
-#                    empty heading and never lands under
-#                    "## [Unreleased]" - it splices into the Released
-#                    area, right after the ledger, newest first
-#                    (night-log-3): existing Unreleased bullets
-#                    migrate into it (the Keep a Changelog release
-#                    event), an empty Unreleased autofills from git
-#                    history (commits since the nearest previous
-#                    reachable tag, grouped feat/fix/chore/rest into
-#                    Added/Changed/Fixed/Chore bullets with short
-#                    SHAs), and no reachable tag or an empty range
-#                    splices an italic manual-fill note instead - the
-#                    draft states the what, the why gets written by
-#                    hand before the tag. "## [Unreleased]" lives at
-#                    the bottom of the file and starts fresh after
-#                    every release; the first-use run relocates it
-#                    there from wherever it sat
+#   CHANGELOG.md  one write (night-cybermaster-2, the owner's call:
+#                 the mature zyntralium shape replaced the two-write
+#                 splice): the zelynic Released ledger (NIGHT-improve-76
+#                 shape) gains the bare "vX.Y.Z" line under the blank
+#                 spacer, newest first; created on first use, backfilled
+#                 from the repo's v* tags (newest first by tag creation
+#                 date). No release section is spliced, no Unreleased
+#                 bullet migrates, no history is recomposed into the
+#                 file: the release sections below the ledger are the
+#                 frozen splice-era record (policed by the
+#                 check-release-ledger gate, healable by --release-line),
+#                 and the floating changelog reads the git truth at
+#                 build time (the night-mclaren-720s panel) - the ledger
+#                 line is the only living surface this script writes
 #
 # A pre-release target (X.Y.Z-<suffix>, e.g. 80.0.0-night.1) moves the
 # same surfaces - the suffix rides every pattern below.
@@ -116,45 +107,6 @@ validate_version() {
 # superseded it, wherever version order would rank it.
 release_tag_list() {
         git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/v*' 2>/dev/null
-}
-
-# The numeric core of a version string - everything before a -suffix.
-version_core() {
-        printf '%s' "$1" | sed 's/-.*//'
-}
-
-# The nearest previous tag BELOW the target that HEAD can actually
-# reach. Squashed history (the 2026-11 re-root) left the older tags on
-# a disconnected lineage, so reachability is probed per tag, never
-# assumed: the first tag in newest-first order whose numeric core is
-# below the target's AND that is an ancestor of HEAD wins. Prints the
-# v-prefixed tag name; fails when nothing qualifies.
-autofill_base_tag() {
-        local tgt_core tgt_num t t_core t_num
-        tgt_core="$(version_core "${NEW}")"
-        IFS=. read -r a b c <<<"${tgt_core}"
-        tgt_num=$((a * 1000000 + b * 1000 + c))
-        while IFS= read -r t; do
-                t_core="$(version_core "${t#v}")"
-                IFS=. read -r a b c <<<"${t_core}"
-                t_num=$((a * 1000000 + b * 1000 + c))
-                if [ "${t_num}" -lt "${tgt_num}" ] && git merge-base --is-ancestor "${t}" HEAD >/dev/null 2>&1; then
-                        printf '%s\n' "${t}"
-                        return 0
-                fi
-        done < <(release_tag_list)
-        return 1
-}
-
-# Every line between the Unreleased anchor and the next release heading
-# (or a --- separator): the bullets the owner wrote since the last
-# release, which migrate into the new release section verbatim.
-unreleased_body() {
-        awk '
-                /^## \[Unreleased\]$/ { inu = 1; next }
-                inu && (/^## \[/ || /^---$/) { exit }
-                inu { print }
-        ' CHANGELOG.md
 }
 
 # Strip leading and trailing blank lines, dependency-free - the body
@@ -286,26 +238,6 @@ emit_block() {
         fi
 }
 
-# Compose the spliced CHANGELOG on stdout: the file arguments arrive in
-# order, the first surviving piece prints trimmed and bare, every
-# following piece prints as one blank line plus its trimmed content, and
-# the file ends on a fresh "## [Unreleased]" anchor - so every boundary
-# in the composed file carries exactly one blank line.
-compose_splice() {
-        first=1
-        for piece in "$@"; do
-                trim_blank_edges <"${piece}" >"${TMP_WORK}.piece"
-                if [ -s "${TMP_WORK}.piece" ]; then
-                        if [ "${first}" -eq 0 ]; then
-                                printf '\n'
-                        fi
-                        cat "${TMP_WORK}.piece"
-                        first=0
-                fi
-        done
-        printf '\n## [Unreleased]\n'
-}
-
 show_usage() {
         printf '\033[0;36mzylaxium version manager\033[0m - the zelynic dev lane shape\n'
         printf '\n'
@@ -315,12 +247,12 @@ show_usage() {
         printf '  ./scripts/dev/version-to.sh patch|minor|major   bump from the current version\n'
         printf '  ./scripts/dev/version-to.sh <target> --dry-run  preview every rewrite, write nothing\n'
         printf '  ./scripts/dev/version-to.sh <target> --commit   update, then stage + commit the surfaces\n'
-        printf '  ./scripts/dev/version-to.sh --release-line      backfill the newest release with its release commit line (the one-release-late gap; honors --dry-run)\n'
+        printf '  ./scripts/dev/version-to.sh --release-line      backfill every reachable release section with its release commit line (the frozen splice-era record; honors --dry-run)\n'
         printf '\n'
         printf 'Surfaces: package.json (source of truth), every product-family\n'
         printf 'Cargo.toml + its Cargo.lock (the adaptive family law), README.md\n'
-        printf '(vX.Y.Z), DORMANT.md (X.Y.Z), CHANGELOG.md (Released ledger + the\n'
-        printf 'pre-filled release section).\n'
+        printf '(vX.Y.Z), DORMANT.md (X.Y.Z), CHANGELOG.md (the Released\n'
+        printf 'ledger, one write).\n'
 }
 
 TMP_WORK="$(mktemp)"
@@ -552,7 +484,7 @@ for manifest in $(family_manifests); do
         fi
 done
 
-# --- README.md (the four display surfaces, short vX.Y) ---
+# --- README.md (the probed display surfaces, short vX.Y) ---
 # Probed first, the NIGHT-hunt-32 rule: a surface that is absent warns
 # instead of claiming a rewrite that never happened.
 if [ ! -f README.md ]; then
@@ -622,259 +554,103 @@ else
         fi
 fi
 
-# --- CHANGELOG.md (the Released ledger + the pre-filled release section) ---
-# Two writes, one command (night-log-2, the night-log-1 lesson: the old
-# empty splice let 80.0.0-80.0.4 and 80.0.6 ship as bare headings nobody
-# filled):
-# 1. The zelynic Released ledger (NIGHT-improve-76): "## [Released]" with
-#    the bare vX.Y.Z lines, newest first by tag creation date. Created on
-#    first use with a backfill from the repo's v* tags - spliced in after
-#    the header prose, never rebuilt from the anchor down (the night-log-3
-#    fix: that rebuild used to eat the header); "## [Unreleased]" relocates
-#    to the bottom of the file with its body intact. The new version
-#    splices in under the blank spacer. An unexpected shape warns and
-#    writes nothing - a ledger this script did not create is not one it
-#    rewrites.
-# 2. The "## [X.Y.Z]" release section is never an empty heading and never
-#    lands under "## [Unreleased]" (the night-log-3 fix: the bump used to
-#    file the release under Unreleased): it splices into the Released
-#    area, right after the ledger, newest first. The git history since
-#    the nearest previous reachable tag is the record (the night-log-4
-#    fix: the v80.5.5 splice shipped seven of the thirteen tagged commits
-#    because hand-listed Unreleased bullets replaced the history) -
-#    grouped feat/fix/chore/rest into Added/Changed/Fixed/Chore bullets
-#    with short SHAs, skipping every commit a shipped section already
-#    records so the post-bump, pre-tag window never double-reports. The
-#    Unreleased bullets fill in only when no reachable tag exists or the
-#    range is empty, and no history at all splices an italic manual-fill
-#    note instead. The draft is editorial - the why still gets written
-#    by hand before the tag.
+# --- CHANGELOG.md (the Released ledger, the zyntralium shape) ---
+# One write, one command (night-cybermaster-2, the owner's call: the
+# mature sibling zyntralium shape replaced the two-write splice). The
+# "## [Released]" ledger gains the bare "vX.Y.Z" line under the blank
+# spacer, newest first (NIGHT-improve-76); created on first use with a
+# backfill from the repo's v* tags - spliced in after the header prose,
+# never rebuilt from the anchor down (the night-log-3 fix: that rebuild
+# used to eat the header). Nothing else moves: no release section is
+# spliced, no Unreleased bullet migrates, no history is recomposed into
+# the file. The release sections below the ledger are the frozen
+# splice-era record (their release lines stay policed by the
+# check-release-ledger gate and healable by --release-line), and the
+# floating changelog reads the git truth at build time (the
+# night-mclaren-720s panel) - the ledger line is the only living
+# surface this script writes.
 if [ ! -f CHANGELOG.md ]; then
         warn "CHANGELOG.md - file absent, nothing to write"
-elif ! grep -q '^## \[Unreleased\]$' CHANGELOG.md; then
-        warn "CHANGELOG.md - no ## [Unreleased] anchor found, nothing to write"
-else
-        # --- 0. the release-line sweep (the one-release-late gap) ---
-        # A bump is also the moment the previous releases' lines become
-        # knowable: heal every reachable release section here when the
-        # post-release step missed it - the sweep covers every release
-        # commit, not just the ledger's newest version. A shallow
-        # history warns inside and lets the bump continue.
-        backfill_release_line || true
-
-        # --- 1. the Released ledger ---
-        if grep -qxF "v${NEW}" CHANGELOG.md; then
-                same "CHANGELOG.md ledger - v${NEW} already recorded, nothing to write"
-        elif grep -q '^## \[Released\]$' CHANGELOG.md; then
-                if [ -z "$(sed -n '/^## \[Released\]$/{n;p;}' CHANGELOG.md)" ]; then
-                        awk -v ver="v${NEW}" '
-                                /^## \[Released\]$/ && !done {
-                                        print
-                                        getline spacer
-                                        print spacer
-                                        print ver
-                                        done = 1
-                                        next
-                                }
-                                { print }
-                        ' CHANGELOG.md >"${TMP_WORK}"
-                        if [ "${DRY_RUN}" = true ]; then
-                                CHANGED=1
-                                same "CHANGELOG.md ledger - would splice v${NEW} (## [Released], newest first) (dry run)"
-                        else
-                                mv "${TMP_WORK}" CHANGELOG.md
-                                CHANGED=1
-                                ok "CHANGELOG.md ledger - v${NEW} recorded (## [Released], newest first)"
-                        fi
-                else
-                        warn "CHANGELOG.md ledger - unexpected ## [Released] shape (no blank spacer under the heading), nothing to write"
-                fi
-        else
-                # First use: restructure into the canonical shape as the
-                # ledger lands. The header prose (everything above the
-                # released stack, --- separator included) stays untouched;
-                # the "## [Released]" ledger slots in right after it,
-                # backfilled from the repo's v* tags (newest first by tag
-                # creation date), the new version on top; and
-                # "## [Unreleased]" moves to the bottom of the file with its
-                # body intact - the section step below migrates that body
-                # into the new release section. The ledger is spliced into
-                # the file, never rebuilt from the anchor down (the
-                # night-log-3 fix: that rebuild used to eat the header).
-                REL1="$(awk '/^## \[Unreleased\]$/ { next } !r && /^## \[/ { r = NR } END { print r }' CHANGELOG.md)"
-                ANCH="$(awk '/^## \[Unreleased\]$/ { print NR; exit }' CHANGELOG.md)"
-                UNREL_END="$(awk -v a="${ANCH}" '
-                        NR > a && /^## \[/ && !f { print NR - 1; f = 1; exit }
-                        END { if (!f) print NR }
-                ' CHANGELOG.md)"
-                if [ -z "${REL1}" ] || [ "${ANCH}" -lt "${REL1}" ]; then
-                        # legacy shape: the anchor sits above the released
-                        # stack (or there is no release section at all)
-                        sed_lines 1 "$((ANCH - 1))" >"${TMP_WORK}.head"
-                        sed_lines "${ANCH}" "${UNREL_END}" >"${TMP_WORK}.unrel"
-                        sed_lines "$((UNREL_END + 1))" "" >"${TMP_WORK}.stack"
-                else
-                        # the anchor already sits below the released stack
-                        sed_lines 1 "$((REL1 - 1))" >"${TMP_WORK}.head"
-                        sed_lines "${REL1}" "$((ANCH - 1))" >"${TMP_WORK}.stack"
-                        sed_lines "${ANCH}" "${UNREL_END}" >"${TMP_WORK}.unrel"
-                fi
-                {
-                        trim_blank_edges <"${TMP_WORK}.head" >"${TMP_WORK}.piece"
-                        if [ -s "${TMP_WORK}.piece" ]; then
-                                cat "${TMP_WORK}.piece"
-                                printf '\n'
-                        fi
-                        printf '## [Released]\n\n'
-                        printf 'v%s\n' "${NEW}"
-                        release_tag_list
-                        emit_block "${TMP_WORK}.stack"
-                        emit_block "${TMP_WORK}.unrel"
-                } >"${TMP_WORK}.ledger"
+elif grep -qxF "v${NEW}" CHANGELOG.md; then
+        same "CHANGELOG.md ledger - v${NEW} already recorded, nothing to write"
+elif grep -q '^## \[Released\]$' CHANGELOG.md; then
+        if [ -z "$(sed -n '/^## \[Released\]$/{n;p;}' CHANGELOG.md)" ]; then
+                awk -v ver="v${NEW}" '
+                        /^## \[Released\]$/ && !done {
+                                print
+                                getline spacer
+                                print spacer
+                                print ver
+                                done = 1
+                                next
+                        }
+                        { print }
+                ' CHANGELOG.md >"${TMP_WORK}"
                 if [ "${DRY_RUN}" = true ]; then
                         CHANGED=1
-                        same "CHANGELOG.md ledger - would create ## [Released] after the header prose, backfilled from the v* tags, and relocate ## [Unreleased] to the bottom (dry run)"
-                else
-                        mv "${TMP_WORK}.ledger" CHANGELOG.md
-                        CHANGED=1
-                        ok "CHANGELOG.md ledger - ## [Released] created after the header prose, backfilled from the v* tags, v${NEW} on top; ## [Unreleased] relocated to the bottom"
-                fi
-                TAGN="$(release_tag_list | wc -l)"
-                if [ "${TAGN}" -lt 2 ]; then
-                        warn "ledger backfilled from ${TAGN} local v* tag(s) - run 'git fetch --tags origin' and top the ledger up by hand if this looks short"
-                fi
-        fi
-
-        # --- 2. the pre-filled release section ---
-        if grep -qF "## [${NEW}]" CHANGELOG.md; then
-                same "CHANGELOG.md - ## [${NEW}] already recorded, nothing to write"
-        else
-                # The git history is the record (night-log-4, the v80.5.5
-                # lesson): the range since the previous reachable tag is
-                # complete by construction, while migrated Unreleased
-                # bullets carry only what was listed by hand - the v80.5.5
-                # splice shipped seven of the thirteen tagged commits
-                # because the migration replaced the history instead of
-                # yielding to it. History fills the section first; the
-                # Unreleased bullets fall back only when no range exists or
-                # the range is empty; and a commit whose short SHA any
-                # shipped section already records is skipped, so the
-                # post-bump, pre-tag window never double-reports in the
-                # next release's section.
-                SECTION_SOURCE="autofilled from git history"
-                if BASE="$(autofill_base_tag)"; then
-                        git log --no-merges --format='%h%x09%s' "${BASE}..HEAD" >"${TMP_WORK}.raw" 2>/dev/null || :
-                        while IFS=$'\t' read -r sha subj; do
-                                [ -n "${sha}" ] || continue
-                                if grep -qF "_(${sha})_" CHANGELOG.md; then
-                                        continue
-                                fi
-                                case "${subj}" in
-                                "chore: prepare for release"*) continue ;;
-                                "chore: the ledger backfills the release line"*) continue ;;
-                                feat*) sec="Added" ;;
-                                fix*) sec="Fixed" ;;
-                                chore*) sec="Chore" ;;
-                                *) sec="Changed" ;;
-                                esac
-                                bullet="${subj}"
-                                if printf '%s' "${subj}" | grep -E '^[A-Za-z]+(\([^)]*\))?:[[:space:]]' >/dev/null; then
-                                        bullet="$(printf '%s' "${subj}" | sed -E 's/^[A-Za-z]+(\([^)]*\))?:[[:space:]]+//')"
-                                fi
-                                printf '%s\t- **%s** _(%s)_\n' "${sec}" "${bullet}" "${sha}"
-                        done <"${TMP_WORK}.raw" | awk -F'\t' '
-                                { buf[$1] = buf[$1] $2 "\n"; seen[$1] = 1 }
-                                END {
-                                        first = 1
-                                        split("Added Changed Fixed Chore", ord, " ")
-                                        for (i = 1; i <= 4; i++) {
-                                                if (!seen[ord[i]]) continue
-                                                if (!first) printf "\n"
-                                                first = 0
-                                                printf "### %s\n\n", ord[i]
-                                                printf "%s", buf[ord[i]]
-                                        }
-                                }
-                        ' >"${TMP_WORK}.body"
-                        rm -f "${TMP_WORK}.raw"
-                fi
-                if [ ! -s "${TMP_WORK}.body" ]; then
-                        unreleased_body | trim_blank_edges >"${TMP_WORK}.ubody"
-                        if [ -s "${TMP_WORK}.ubody" ]; then
-                                cp "${TMP_WORK}.ubody" "${TMP_WORK}.body"
-                                SECTION_SOURCE="migrated the Unreleased bullets (no git history range)"
-                        elif [ -n "${BASE:-}" ]; then
-                                printf '_No commits recorded since %s - fill the section from the release diff manually._\n' "${BASE}" >"${TMP_WORK}.body"
-                                SECTION_SOURCE="empty range since ${BASE}"
-                        else
-                                printf '_No previous tag reachable from HEAD - fill the section from the release diff manually._\n' >"${TMP_WORK}.body"
-                                SECTION_SOURCE="no reachable previous tag"
-                        fi
-                        rm -f "${TMP_WORK}.ubody"
-                fi
-                # Splice into the Released area (night-log-3): the release
-                # record belongs right after the ledger, newest first - never
-                # under the Unreleased anchor. The anchor block dissolves (its
-                # body became this section's body) and the file ends on a
-                # fresh "## [Unreleased]" at the bottom.
-                {
-                        printf '## [%s]\n\n' "${NEW}"
-                        cat "${TMP_WORK}.body"
-                } >"${TMP_WORK}.section"
-                ANCH="$(awk '/^## \[Unreleased\]$/ { print NR; exit }' CHANGELOG.md)"
-                UNREL_END="$(awk -v a="${ANCH}" '
-                        NR > a && /^## \[/ && !f { print NR - 1; f = 1; exit }
-                        END { if (!f) print NR }
-                ' CHANGELOG.md)"
-                REL_LEDGER="$(awk '/^## \[Released\]$/ { print NR; exit }' CHANGELOG.md)"
-                if [ -n "${REL_LEDGER}" ]; then
-                        INSERT_AT="$(awk -v r="${REL_LEDGER}" '
-                                NR > r && /^## \[/ && $0 !~ /^## \[Unreleased\]$/ { print NR; exit }
-                        ' CHANGELOG.md)"
-                        if [ -z "${INSERT_AT}" ] && [ "${ANCH}" -gt "${REL_LEDGER}" ]; then
-                                # The ledger is the last release heading and the
-                                # anchor follows it - the new section becomes the
-                                # first release section, right before the anchor.
-                                INSERT_AT="${ANCH}"
-                        fi
-                else
-                        INSERT_AT="$(awk '/^## \[/ && $0 !~ /^## \[Unreleased\]$/ { print NR; exit }' CHANGELOG.md)"
-                fi
-                if [ -n "${INSERT_AT}" ] && [ "${INSERT_AT}" -gt "${ANCH}" ]; then
-                        # Degenerate shape: the anchor sits above the splice
-                        # point, inside the released area. Dissolve the anchor
-                        # block, land the section at the splice point, and end
-                        # on a fresh anchor.
-                        sed_lines 1 "$((ANCH - 1))" >"${TMP_WORK}.p1"
-                        sed_lines "$((UNREL_END + 1))" "$((INSERT_AT - 1))" >"${TMP_WORK}.p2"
-                        sed_lines "${INSERT_AT}" "" >"${TMP_WORK}.p3"
-                        compose_splice "${TMP_WORK}.p1" "${TMP_WORK}.p2" "${TMP_WORK}.section" "${TMP_WORK}.p3" >"${TMP_WORK}"
-                elif [ -n "${INSERT_AT}" ]; then
-                        # The normal shape: the section lands right after the
-                        # ledger (or after the header prose when no ledger
-                        # exists yet), before the released stack.
-                        sed_lines 1 "$((INSERT_AT - 1))" >"${TMP_WORK}.p1"
-                        sed_lines "${INSERT_AT}" "$((ANCH - 1))" >"${TMP_WORK}.p2"
-                        sed_lines "$((UNREL_END + 1))" "" >"${TMP_WORK}.p3"
-                        compose_splice "${TMP_WORK}.p1" "${TMP_WORK}.section" "${TMP_WORK}.p2" "${TMP_WORK}.p3" >"${TMP_WORK}"
-                else
-                        # No release section anywhere and no ledger: the section
-                        # lands right after the header prose, before the anchor.
-                        sed_lines 1 "$((ANCH - 1))" >"${TMP_WORK}.p1"
-                        sed_lines "$((UNREL_END + 1))" "" >"${TMP_WORK}.p2"
-                        compose_splice "${TMP_WORK}.p1" "${TMP_WORK}.section" "${TMP_WORK}.p2" >"${TMP_WORK}"
-                fi
-                if [ "${DRY_RUN}" = true ]; then
-                        CHANGED=1
-                        same "CHANGELOG.md - would splice ## [${NEW}] into the Released area (${SECTION_SOURCE}) (dry run)"
+                        same "CHANGELOG.md ledger - would splice v${NEW} (## [Released], newest first) (dry run)"
                 else
                         mv "${TMP_WORK}" CHANGELOG.md
                         CHANGED=1
-                        ok "CHANGELOG.md - ## [${NEW}] spliced into the Released area (${SECTION_SOURCE})"
+                        ok "CHANGELOG.md ledger - v${NEW} recorded (## [Released], newest first)"
                 fi
+        else
+                warn "CHANGELOG.md ledger - unexpected ## [Released] shape (no blank spacer under the heading), nothing to write"
         fi
+elif grep -q '^## \[Unreleased\]$' CHANGELOG.md; then
+        # First use: restructure into the canonical shape as the ledger
+        # lands. The header prose (everything above the released stack,
+        # --- separator included) stays untouched; the "## [Released]"
+        # ledger slots in right after it, backfilled from the repo's v*
+        # tags (newest first by tag creation date), the new version on
+        # top; and "## [Unreleased]" moves to the bottom of the file
+        # with its body intact - the owner's draft area, never touched
+        # by the bump.
+        REL1="$(awk '/^## \[Unreleased\]$/ { next } !r && /^## \[/ { r = NR } END { print r }' CHANGELOG.md)"
+        ANCH="$(awk '/^## \[Unreleased\]$/ { print NR; exit }' CHANGELOG.md)"
+        UNREL_END="$(awk -v a="${ANCH}" '
+                NR > a && /^## \[/ && !f { print NR - 1; f = 1; exit }
+                END { if (!f) print NR }
+        ' CHANGELOG.md)"
+        if [ -z "${REL1}" ] || [ "${ANCH}" -lt "${REL1}" ]; then
+                # legacy shape: the anchor sits above the released
+                # stack (or there is no release section at all)
+                sed_lines 1 "$((ANCH - 1))" >"${TMP_WORK}.head"
+                sed_lines "${ANCH}" "${UNREL_END}" >"${TMP_WORK}.unrel"
+                sed_lines "$((UNREL_END + 1))" "" >"${TMP_WORK}.stack"
+        else
+                # the anchor already sits below the released stack
+                sed_lines 1 "$((REL1 - 1))" >"${TMP_WORK}.head"
+                sed_lines "${REL1}" "$((ANCH - 1))" >"${TMP_WORK}.stack"
+                sed_lines "${ANCH}" "${UNREL_END}" >"${TMP_WORK}.unrel"
+        fi
+        {
+                trim_blank_edges <"${TMP_WORK}.head" >"${TMP_WORK}.piece"
+                if [ -s "${TMP_WORK}.piece" ]; then
+                        cat "${TMP_WORK}.piece"
+                        printf '\n'
+                fi
+                printf '## [Released]\n\n'
+                printf 'v%s\n' "${NEW}"
+                release_tag_list
+                emit_block "${TMP_WORK}.stack"
+                emit_block "${TMP_WORK}.unrel"
+        } >"${TMP_WORK}.ledger"
+        if [ "${DRY_RUN}" = true ]; then
+                CHANGED=1
+                same "CHANGELOG.md ledger - would create ## [Released] after the header prose, backfilled from the v* tags, and relocate ## [Unreleased] to the bottom (dry run)"
+        else
+                mv "${TMP_WORK}.ledger" CHANGELOG.md
+                CHANGED=1
+                ok "CHANGELOG.md ledger - ## [Released] created after the header prose, backfilled from the v* tags, v${NEW} on top; ## [Unreleased] relocated to the bottom"
+        fi
+        TAGN="$(release_tag_list | wc -l)"
+        if [ "${TAGN}" -lt 2 ]; then
+                warn "ledger backfilled from ${TAGN} local v* tag(s) - run 'git fetch --tags origin' and top the ledger up by hand if this looks short"
+        fi
+else
+        warn "CHANGELOG.md - neither a ## [Released] ledger nor a ## [Unreleased] anchor found, nothing to write"
 fi
-
 printf '\n'
 if [ "${CHANGED}" -eq 0 ]; then
         printf '\033[0;33mAlready at v%s, nothing to change.\033[0m\n' "${NEW}"

@@ -5,18 +5,18 @@
  * check-release-ledger.ts - the release-line completeness gate
  * (night-ux-1).
  *
- * The release lane's splice writes a release section before its own
- * release commit exists, so every section is born without its own
- * release line; the post-commit hook heals it the moment the commit
- * lands. That hook has its own failure mode (a 100644 hook file is
- * silently ignored by git - the exact way five sections lost their
- * lines and one section recorded another release's commit). This gate
- * closes the loop fail-closed: for every reachable `release v<semver>`
- * commit, the ledger must record that commit's digest inside the
- * section carrying that version, read through the UI's own extractor -
- * the gate proves exactly what the floating changelog serves, nothing
- * more. A section the ledger does not record at all is noted and
- * skipped (the gate never polices history it cannot see), and a
+ * The splice era wrote a release section before its own release commit
+ * existed, and the post-commit hook healed it the moment the commit
+ * landed. That machinery is retired (night-cybermaster-2: the bump now
+ * records the bare ledger line only, and the floating changelog reads
+ * the git truth at build time), so no new section is born without its
+ * line - but the frozen splice-era sections below the ledger stay
+ * policed exactly as they were: for every reachable
+ * `release v<semver>` commit whose section the ledger records, the
+ * section must carry that commit's digest, read through the UI's own
+ * extractor. A section the ledger does not record at all is noted and
+ * skipped (the gate never polices history it cannot see - every
+ * release from the one-write era on has no section by design), and a
  * shallow checkout is reported honestly with the commit count scanned.
  *
  * Fix for a red: `./scripts/dev/version-to.sh --release-line`, commit
