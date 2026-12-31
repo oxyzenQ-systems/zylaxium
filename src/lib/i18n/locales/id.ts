@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
-
-// NON_LATIN_FIXTURE: the id UI dictionary — product localization data, not repo prose.
 /**
- * Bahasa Indonesia (id) — Terjemahan
+ * Bahasa Indonesia (id) — Terjemahan (NON_LATIN_FIXTURE: product localization data, not repo prose.)
  */
 
 import type { TranslationDict } from '../types';

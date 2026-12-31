@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 import type { TranslationDict } from '../types';
 
-// NON_LATIN_FIXTURE: the zh UI dictionary — product localization data, not repo prose.
-
 const zh: TranslationDict = {
-	// ── Meta / SEO ──
+	// ── Meta / SEO ── NON_LATIN_FIXTURE: the zh UI dictionary — product localization data, not repo prose.
 	'meta.title': 'zylaxium {version} \u2014 \u9690\u79c1\u4f18\u5148\u7684BMI\u4f34\u4fa3',
 	'meta.description':
 		'\u4f7f\u7528 zylaxium \u8ba1\u7b97 BMI\u3001TDEE\u3001\u4f53\u8102\u4f30\u7b97\u548c\u7406\u60f3\u4f53\u91cd\u8303\u56f4 \u2014 \u9690\u79c1\u4f18\u5148\u3001\u79bb\u7ebf\u53ef\u7528\u3001\u5e26\u56fe\u8868\u548c\u52a0\u5bc6\u5907\u4efd\u7684\u5065\u5eb7\u4f34\u4fa3\u3002',

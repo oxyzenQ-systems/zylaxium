@@ -6,7 +6,6 @@
 		"src/lib/components/BmiHistorySparkline.svelte": 751,
 		"src/lib/components/DebugPanel.svelte": 903,
 		"src/lib/i18n/locales/en.ts": 600,
-		"src/lib/i18n/locales/id.ts": 600,
 		"src/lib/i18n/locales/ja.ts": 673,
 		"scripts/proof/run-proof.ts": 1000,
 		"src/lib/utils/__tests__/crypto-at-rest.test.ts": 625,

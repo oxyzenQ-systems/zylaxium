@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 import type { TranslationDict } from '../types';
 
-// NON_LATIN_FIXTURE: the ja UI dictionary — product localization data, not repo prose.
-
 const ja: TranslationDict = {
-	// ── Meta / SEO ──
+	// ── Meta / SEO ── NON_LATIN_FIXTURE: the ja UI dictionary — product localization data, not repo prose.
 	'meta.title':
 		'zylaxium {version} \u2014 \u30d7\u30e9\u30a4\u30d0\u30b7\u30fc\u91cd\u8996\u306eBMI\u30b3\u30f3\u30d1\u30cb\u30aa\u30f3',
 	'meta.description':
