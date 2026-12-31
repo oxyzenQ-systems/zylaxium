@@ -10,7 +10,6 @@
 		"scripts/proof/run-proof.ts": 1000,
 		"src/lib/utils/__tests__/crypto-at-rest.test.ts": 625,
 		"src/lib/utils/__tests__/history-io.test.ts": 700,
-		"src/lib/utils/__tests__/git-changelog.test.ts": 620,
 		"src/lib/utils/history-io.ts": 751,
 		"src/lib/utils/storage.ts": 612,
 		"src/lib/utils/share-image.ts": 960,

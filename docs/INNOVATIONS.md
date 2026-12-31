@@ -1550,7 +1550,16 @@ read, and the one-write ledger holds no sections to fall back to,
 so the read-only law alone served the empty panel on a repository
 with forty-one tagged releases (the owner's test, healed in the
 same series). A heal the checkout cannot reach (no git, offline)
-keeps the fail-closed ledger path exactly as before.
+keeps the fail-closed ledger path exactly as before. The production
+seat met the same wall from the other side: the Vercel build
+container's checkout is shallow, and its origin cannot always serve
+the refresh (the clone credentials die before the build reads git).
+A public repository has a mirror no credential can lock out - its
+own anonymous https URL, from the manifest's repository field - and
+a failed origin refresh now retries through it once
+(`prepareGitHistory`'s public mirror). A build that still serves no
+window says so in the build log: the empty panel never renders
+silently again.
 `vite.config.ts`'s `changelogLatest()` plugin reads Git during the
 production build only
 (`for-each-ref` for the tag list, `log prevTag..tag` for each range)
@@ -1581,7 +1590,12 @@ refresh handles partial shallow clones too: every production build
 fetches the complete tag set, and a shallow clone requests an unshallow
 fetch even when it already contains older tags. This closes the case
 where a Vercel checkout appeared tagged but omitted the newest release.
-Fetch failure remains best-effort; the history builder falls back to
+A fetch failure against the checkout's origin retries once through
+the repository's own anonymous public mirror (`prepareGitHistory`'s
+publicRemote, the manifest's repository URL) - the Vercel build
+container's clone credentials can die before the build reads git,
+and a public repository's mirror needs none. Failure the mirror
+cannot cover remains best-effort; the history builder falls back to
 the ledger if any range is unavailable. A local build uses its
 existing complete history if the remote is offline. The regression
 test creates a real depth-1 clone carrying only v80.11.0, runs the
@@ -1601,13 +1615,16 @@ git path now reads it straight from `git log` (`--format=%h%x1f%s`,
 split by `parseCommitLines`), newest tag at the top of the window
 and oldest at the bottom, and a line that is not the
 digest-separator-title shape drops whole rather than shipping a
-bogus entry. Pinned by `git-changelog.test.ts` (thirty cases:
-the tag sort with pre-releases below their release, the window cap
-and truncation flag, the lead section, the fallback, the
-shallow-clone recovery, the dev-seat zero-tags heal, the leak
-check, the line parser, and a real-repository window run that proves
-the ten-section newest-first order and the digest git itself
-printed).
+bogus entry. Pinned by `git-changelog.test.ts` (twenty-eight cases: the tag sort
+with pre-releases below their release, the window cap and truncation
+flag, the lead section, the fallback, the shallow-clone recovery,
+the leak check, the line parser, and a real-repository window run
+that proves the ten-section newest-first order and the digest git
+itself printed) and by `git-changelog-seats.test.ts` (six cases:
+the dev seat's read-only law and zero-tags heal, the public mirror
+retry, and the broken-origin shallow checkout that heals through it
+
+- the Vercel shape).
 
 ## Reading order for a new maintainer
 

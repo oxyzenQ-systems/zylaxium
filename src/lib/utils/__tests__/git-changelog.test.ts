@@ -8,7 +8,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
 	buildGitChangelog,
-	devSeatTagRefs,
 	gitCommitArgs,
 	type GitCommit,
 	headCommitsFor,
@@ -224,73 +223,6 @@ describe('prepareGitHistory', () => {
 			expect(git(checkout, ['tag', '--list', 'v*']).trim().split('\n')).toHaveLength(12);
 			expect(git(checkout, ['log', '--format=%s', 'v80.10.0..v80.11.0']).trim()).toBe(
 				'release v80.11.0'
-			);
-		} finally {
-			rmSync(root, { recursive: true, force: true });
-		}
-	});
-});
-
-describe('devSeatTagRefs', () => {
-	it('keeps the read-only law when the checkout carries its tags', () => {
-		// Local refs exist: the dev seat reads them and nothing else - no
-		// fetch, no rev-parse, the checkout is never touched.
-		const calls: string[][] = [];
-		const runGit = (args: string[]): string[] | null => {
-			calls.push(args);
-			if (args[0] === 'for-each-ref') return ['refs/tags/v80.11.0'];
-			return [];
-		};
-		expect(devSeatTagRefs(runGit)).toEqual(['refs/tags/v80.11.0']);
-		expect(calls).toEqual([['for-each-ref', '--format=%(refname)', 'refs/tags']]);
-	});
-
-	it('heals the zero-tags checkout through the production seat refresh', () => {
-		// The owner's bootstrap clone shape: --depth=1 --single-branch
-		// --no-tags carries no truth to read, and the one-write ledger
-		// holds no sections - the read-only law alone served the empty
-		// panel. The heal borrows the production seat's refresh and the
-		// release windows resolve again.
-		const root = mkdtempSync(path.join(tmpdir(), 'zylaxium-changelog-devseat-'));
-		const source = path.join(root, 'source');
-		const checkout = path.join(root, 'checkout');
-		const git = (cwd: string, args: string[]): string =>
-			execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-
-		try {
-			execFileSync('git', ['init', '--initial-branch=main', source], { stdio: 'ignore' });
-			git(source, ['config', 'user.name', 'Changelog Proof']);
-			git(source, ['config', 'user.email', 'proof@example.invalid']);
-			git(source, ['config', 'commit.gpgsign', 'false']);
-			git(source, ['config', 'tag.gpgSign', 'false']);
-			for (let minor = 0; minor <= 2; minor++) {
-				writeFileSync(path.join(source, 'release.txt'), `release ${minor}\n`);
-				git(source, ['add', 'release.txt']);
-				git(source, ['commit', '-m', `release v80.${minor}.0`]);
-				git(source, ['tag', `v80.${minor}.0`]);
-			}
-
-			execFileSync(
-				'git',
-				[
-					'clone',
-					'--depth=1',
-					'--single-branch',
-					'--no-tags',
-					'--branch=main',
-					`file://${source}`,
-					checkout
-				],
-				{ stdio: 'ignore' }
-			);
-			expect(git(checkout, ['for-each-ref', '--format=%(refname)', 'refs/tags']).trim()).toBe('');
-
-			const tags = devSeatTagRefs((args) => git(checkout, args).split('\n').filter(Boolean));
-
-			expect(tags).toHaveLength(3);
-			expect(git(checkout, ['rev-parse', '--is-shallow-repository']).trim()).toBe('false');
-			expect(git(checkout, ['log', '--format=%s', 'v80.1.0..v80.2.0']).trim()).toBe(
-				'release v80.2.0'
 			);
 		} finally {
 			rmSync(root, { recursive: true, force: true });

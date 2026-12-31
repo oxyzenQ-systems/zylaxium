@@ -250,16 +250,40 @@ export function tagRefArgs(): string[] {
  * that the newest tag or the range history is available. Always fetch
  * tags, and ask shallow clones for the complete tagged history.
  *
+ * The build container's origin cannot always serve that fetch (the
+ * Vercel checkout rides the clone's credentials in its remote, and
+ * they do not live until the build reads git - the platform's own
+ * shallow-clone shape). A public repository has a mirror no
+ * credential can lock out: its own anonymous https URL, taken from
+ * the manifest's repository field. When the origin fetch fails and
+ * the caller passes that mirror, the same refresh runs against it
+ * once - fetch the tags, unshallow a shallow clone, read - and a
+ * checkout whose origin cannot serve still reads the whole tag
+ * truth.
+ *
  * The injected runner keeps this decision testable without allowing
  * Git or filesystem access into the pure history fold above.
  */
-export function prepareGitHistory(runGit: (args: string[]) => string[] | null): string[] | null {
+export function prepareGitHistory(
+	runGit: (args: string[]) => string[] | null,
+	publicRemote?: string
+): string[] | null {
 	const shallow = runGit(['rev-parse', '--is-shallow-repository'])?.[0] === 'true';
-	const fetched = runGit(
-		shallow
-			? ['fetch', '--unshallow', '--tags', '--quiet', '--no-recurse-submodules']
-			: ['fetch', '--tags', '--quiet', '--no-recurse-submodules']
-	);
+	const refreshArgs = (source?: string): string[] => [
+		'fetch',
+		...(source === undefined ? [] : [source]),
+		...(shallow ? ['--unshallow'] : []),
+		'--tags',
+		'--quiet',
+		'--no-recurse-submodules'
+	];
+	let fetched = runGit(refreshArgs());
+	// The origin could not serve the refresh (a dead build credential
+	// in the remote, a checkout the platform fabricated shallow): the
+	// public mirror answers for a public repository, anonymously.
+	if (fetched === null && publicRemote !== undefined) {
+		fetched = runGit(refreshArgs(publicRemote));
+	}
 	if (shallow) {
 		const stillShallow = runGit(['rev-parse', '--is-shallow-repository'])?.[0] === 'true';
 		// If the unshallow fetch failed or the checkout remains shallow,
@@ -284,12 +308,17 @@ export function prepareGitHistory(runGit: (args: string[]) => string[] | null): 
  * commits between the newest tag and HEAD hang on no tag), a
  * half-read window the fail-closed law forbids. A checkout the heal
  * cannot reach (no git at all, offline) keeps the ledger path
- * exactly as before.
+ * exactly as before. The heal carries the public mirror the
+ * production seat retries through, for the checkout whose origin
+ * cannot serve even the heal's own fetch.
  */
-export function devSeatTagRefs(runGit: (args: string[]) => string[] | null): string[] | null {
+export function devSeatTagRefs(
+	runGit: (args: string[]) => string[] | null,
+	publicRemote?: string
+): string[] | null {
 	const local = runGit(tagRefArgs());
 	if (local !== null && local.length > 0) return local;
-	return prepareGitHistory(runGit);
+	return prepareGitHistory(runGit, publicRemote);
 }
 
 /**

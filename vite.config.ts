@@ -80,9 +80,14 @@ function pinCryptoDeps(): Plugin {
  * ledger holds no sections to fall back to - the read-only law
  * alone served the empty panel on a fully tagged repository. Any
  * range the checkout cannot resolve fails closed to the ledger, the
- * module's own law. Fetches stay best-effort, and the history
- * builder falls back to CHANGELOG.md if the checkout cannot provide
- * the full window.
+ * module's own law. A refresh whose origin cannot serve it (the
+ * Vercel build container's shallow checkout rides clone credentials
+ * that die before the build reads git) retries once through the
+ * repository's own anonymous https URL - a public repository's
+ * mirror. The history builder falls back to CHANGELOG.md if the
+ * checkout still cannot provide the full window, and a build that
+ * serves no window says so in the build log - the empty panel never
+ * renders silently again.
  */
 function changelogLatest(): Plugin {
 	const VIRTUAL_ID = 'virtual:changelog-latest';
@@ -128,10 +133,16 @@ function changelogLatest(): Plugin {
 		},
 		load(id) {
 			if (id !== RESOLVED_ID) return null;
-			const version = createRequire(path.resolve(process.cwd(), 'package.json'))(
+			const manifest = createRequire(path.resolve(process.cwd(), 'package.json'))(
 				'./package.json'
-			) as { version: string };
+			) as { version: string; repository?: { url?: string } };
 			const markdown = readFileSync(path.resolve(process.cwd(), 'CHANGELOG.md'), 'utf-8');
+			// The public mirror a failed origin refresh retries through
+			// (prepareGitHistory): the manifest's own repository URL, the
+			// anonymous https form a public repository always serves.
+			const publicRemote = manifest.repository?.url?.startsWith('git+https://')
+				? manifest.repository.url.slice('git+'.length)
+				: undefined;
 			// The production build refreshes every tag and unshallows
 			// shallow checkouts before reading; the dev server reads the
 			// local tag refs read-only while the checkout carries its
@@ -141,15 +152,24 @@ function changelogLatest(): Plugin {
 			// serve otherwise. Any range the checkout cannot resolve
 			// fails closed to the ledger, the module's own law.
 			const tags = buildCommand
-				? (prepareGitHistory(gitLines) ?? [])
-				: (devSeatTagRefs(gitLines) ?? []);
+				? (prepareGitHistory(gitLines, publicRemote) ?? [])
+				: (devSeatTagRefs(gitLines, publicRemote) ?? []);
 			const payload = buildGitChangelog({
 				tags: tags ?? [],
 				commitsFor,
-				version: version.version,
+				version: manifest.version,
 				ledgerMarkdown: markdown,
 				fallbackExtractor: extractChangelogHistory
 			});
+			// The honest build log: the window reads the git tag truth,
+			// so a build that serves none of it says so. The silent empty
+			// panel shipped twice (the dev seat, the Vercel origin) - it
+			// is a defect class, not a state to render quietly.
+			if (buildCommand && payload.history.length === 0) {
+				console.warn(
+					`[changelog-latest] no release history served: ${tags.length} tag refs in the checkout after the refresh - the panel reads the last ten v* tags (vite.config.ts)`
+				);
+			}
 			return `export const changelogLatest = ${JSON.stringify(payload)};`;
 		}
 	};
