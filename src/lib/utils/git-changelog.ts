@@ -257,9 +257,9 @@ export function tagRefArgs(): string[] {
  * credential can lock out: its own anonymous https URL, taken from
  * the manifest's repository field. When the origin fetch fails and
  * the caller passes that mirror, the same refresh runs against it
- * once - fetch the tags, unshallow a shallow clone, read - and a
- * checkout whose origin cannot serve still reads the whole tag
- * truth.
+ * once when the origin fails, leaves the checkout shallow, or reports
+ * success without exposing any tag refs - and a checkout whose origin
+ * cannot serve still reads the whole tag truth.
  *
  * The injected runner keeps this decision testable without allowing
  * Git or filesystem access into the pure history fold above.

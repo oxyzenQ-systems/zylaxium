@@ -541,7 +541,7 @@ const id: TranslationDict = {
 	'about.changelog_btn': 'Perubahan rilis',
 	'changelog.title': 'Yang berubah di rilis ini',
 	'changelog.empty': 'Tidak ada catatan perubahan untuk versi ini.',
-	'changelog.all_tags': 'Lihat semua tag rilis di GitHub',
+	'changelog.all_tags': 'Jelajahi semua tag rilis di GitHub',
 	'about.signature': 'Tanda tangan',
 	'about.contact': 'Kontak',
 
