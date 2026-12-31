@@ -233,6 +233,23 @@ async function instantiateEmbeddedEngine(): Promise<Argon2idWasmEngine | null> {
 		return ptr;
 	}
 
+	/**
+	 * Zeroize a secret-bearing output region after its copy-out, before
+	 * its free (night-oQs-1): the derived-key and decrypted-plaintext
+	 * staging bytes must not linger in linear memory past the call. The
+	 * engine volatile-wipes every secret INPUT it owns (passphrase,
+	 * secret, seal plaintexts, custody stages) before returning; the
+	 * two host-read outputs are wiped here because only the host knows
+	 * when its copy is out. Fresh view at wipe time - the same
+	 * buffer-detach discipline the copy-outs use. Public-by-design
+	 * material (ciphertext, tags, salt, nonce, aad) dies plain.
+	 */
+	function wipe(ptr: number, len: number): void {
+		if (ptr > 0 && len > 0) {
+			new Uint8Array(e.memory.buffer, ptr, len).fill(0);
+		}
+	}
+
 	const engine: Argon2idWasmEngine = {
 		abiVersion,
 		derive(password: Uint8Array, salt: Uint8Array, options: WasmEngineOptions): Uint8Array {
@@ -290,10 +307,14 @@ async function instantiateEmbeddedEngine(): Promise<Argon2idWasmEngine | null> {
 				return out;
 			} finally {
 				// Engine-owned copies die here; the engine zeroized the
-				// passphrase and secret regions before returning.
+				// passphrase and secret regions before returning, and the
+				// derived-key output dies wiped (its copy is already out).
 				if (passPtr) e.engine_free(passPtr, password.length);
 				if (saltPtr) e.engine_free(saltPtr, salt.length);
-				if (outPtr) e.engine_free(outPtr, dkLen);
+				if (outPtr) {
+					wipe(outPtr, dkLen);
+					e.engine_free(outPtr, dkLen);
+				}
 				if (secretPtr) e.engine_free(secretPtr, options.key!.length);
 				if (adPtr) e.engine_free(adPtr, options.personalization!.length);
 			}
@@ -427,6 +448,10 @@ async function instantiateEmbeddedEngine(): Promise<Argon2idWasmEngine | null> {
 				e.engine_free(noncePtr, nonce.length);
 				if (aadPtr) e.engine_free(aadPtr, aad.length);
 				e.engine_free(msgPtr, ctTag.length);
+				// The decrypted plaintext dies wiped - its copy is already
+				// out (the engine wipes the same region only on the failed
+				// open; the successful open leaves the wipe to the host).
+				wipe(outPtr, ctTag.length - 16);
 				e.engine_free(outPtr, ctTag.length - 16);
 			}
 		}

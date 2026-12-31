@@ -464,3 +464,108 @@ describe('kdf wasm engine keystore seat (night-frontier-Z6)', () => {
 		engine.keystoreWipe(handleB);
 	});
 });
+
+// ── 8. Staging hygiene (night-oQs-1) ────────────────────────────────────
+// The two host-read secret outputs (the derived key, the decrypted
+// plaintext) must die wiped in linear memory, not just freed. Proven
+// against a recording fake instance: a real WebAssembly.Memory, stub
+// exports whose free snapshots the region bytes at free time, and the
+// wrapper's real code path driving it - the wipe under test is the
+// module's own, only the engine beyond the ABI is faked.
+describe('staging hygiene: secret outputs die wiped (night-oQs-1)', () => {
+	it('wipes the derived-key and decrypted-plaintext regions before their free', async () => {
+		const mem = new WebAssembly.Memory({ initial: 1 });
+		const freedRegions: Array<{ ptr: number; len: number; bytes: Uint8Array }> = [];
+		let nextPtr = 16;
+		const KEY_PATTERN = 0xa5;
+		const stubExports = {
+			memory: mem,
+			engine_abi_version: () => 2,
+			engine_alloc: (len: number): number => {
+				if (len === 0) return 0;
+				const ptr = nextPtr;
+				nextPtr += len + 8;
+				return ptr;
+			},
+			engine_free: (ptr: number, len: number): void => {
+				freedRegions.push({
+					ptr,
+					len,
+					bytes: new Uint8Array(mem.buffer, ptr, len).slice()
+				});
+			},
+			engine_argon2id: (...args: number[]): number => {
+				const outPtr = args[11];
+				const outLen = args[12];
+				new Uint8Array(mem.buffer, outPtr, outLen).fill(KEY_PATTERN);
+				return 0;
+			},
+			engine_keystore_slots: () => 8,
+			engine_keystore_put: () => 1,
+			engine_keystore_hmac: () => 0,
+			engine_keystore_wipe: () => 0,
+			engine_keystore_is_zeroed: () => 1,
+			engine_seal_put: () => 1,
+			engine_seal_seal: () => 0,
+			engine_seal_open: (...args: number[]): number => {
+				const outPtr = args[7];
+				const outLen = args[8];
+				new Uint8Array(mem.buffer, outPtr, outLen).fill(KEY_PATTERN);
+				return 0;
+			}
+		};
+		// The wrapper digest-verifies the embedded bytes before any
+		// instantiate: point the mocked module at fake bytes whose
+		// digest the mock also carries, so the gate opens for the fake.
+		const fakeBytes = new Uint8Array([0x00, 0x61, 0x73, 0x6d]);
+		const fakeDigest = await crypto.subtle.digest('SHA-256', Buffer.from(fakeBytes));
+		const fakeSha = Buffer.from(fakeDigest).toString('hex');
+		const savedSha = embeddedState.sha;
+		const savedB64 = embeddedState.b64;
+		embeddedState.sha = fakeSha;
+		embeddedState.b64 = Buffer.from(fakeBytes).toString('base64');
+		_resetArgon2idEngineForTesting();
+		const instantiateSpy = vi
+			.spyOn(WebAssembly, 'instantiate')
+			.mockResolvedValue({ instance: { exports: stubExports } } as unknown as never);
+		try {
+			const fakeEngine = await loadArgon2idEngine();
+			expect(fakeEngine).not.toBeNull();
+
+			// The derived-key seat: the copy comes out intact, and the
+			// freed 32-byte staging region was already all-zero.
+			const key = fakeEngine!.derive(
+				new TextEncoder().encode('hygiene probe'),
+				new Uint8Array(8).fill(0x11),
+				{
+					m: 8,
+					t: 1,
+					p: 1,
+					dkLen: 32
+				}
+			);
+			expect(key).toEqual(new Uint8Array(32).fill(KEY_PATTERN));
+			const keyRegion = freedRegions.find((r) => r.len === 32);
+			expect(keyRegion).toBeDefined();
+			expect(Array.from(keyRegion!.bytes)).toEqual(new Array(32).fill(0));
+
+			// The seal-open seat: same contract over the plaintext.
+			freedRegions.length = 0;
+			const plaintext = fakeEngine!.sealOpen(
+				1,
+				new Uint8Array(12).fill(0x22),
+				new Uint8Array(),
+				new Uint8Array(48).fill(0x33)
+			);
+			expect(plaintext).toEqual(new Uint8Array(32).fill(KEY_PATTERN));
+			const plainRegion = freedRegions.find((r) => r.len === 32);
+			expect(plainRegion).toBeDefined();
+			expect(Array.from(plainRegion!.bytes)).toEqual(new Array(32).fill(0));
+		} finally {
+			instantiateSpy.mockRestore();
+			embeddedState.sha = savedSha;
+			embeddedState.b64 = savedB64;
+			_resetArgon2idEngineForTesting();
+		}
+	});
+});
