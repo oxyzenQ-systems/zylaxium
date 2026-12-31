@@ -12,11 +12,11 @@ import path from 'path';
 import { extractChangelogHistory } from './src/lib/utils/changelog.ts';
 import {
 	buildGitChangelog,
+	devSeatTagRefs,
 	gitCommitArgs,
 	type GitCommit,
 	parseCommitLines,
-	prepareGitHistory,
-	tagRefArgs
+	prepareGitHistory
 } from './src/lib/utils/git-changelog.ts';
 
 /**
@@ -69,16 +69,20 @@ function pinCryptoDeps(): Plugin {
  * stale.
  *
  * Git is read by both seats, each with its own law (the
- * night-cybermaster-3 reshape): the production build refreshes every
- * tag and unshallows shallow checkouts before resolving (a partial
- * tag list is not considered complete), while the hot dev server
- * reads the local tag refs read-only - no fetch, no unshallow, a dev
- * server never mutates the checkout - and serves the ledger only
- * when the checkout carries no tags at all (a shallow clone, an
- * extracted zip). Any range the local checkout cannot resolve fails
- * closed to the ledger, the module's own law. Fetches stay
- * best-effort, and the history builder falls back to CHANGELOG.md if
- * the checkout cannot provide the full window.
+ * night-cybermaster-3 reshape, its zero-tags heal): the production
+ * build refreshes every tag and unshallows shallow checkouts before
+ * resolving (a partial tag list is not considered complete), while
+ * the hot dev server reads the local tag refs read-only - no fetch,
+ * no unshallow, a dev server never mutates a checkout that carries
+ * its tags. The zero-tags checkout (the owner's bootstrap clone
+ * shape, --depth=1 --single-branch --no-tags) borrows the production
+ * seat's refresh once through devSeatTagRefs, because the one-write
+ * ledger holds no sections to fall back to - the read-only law
+ * alone served the empty panel on a fully tagged repository. Any
+ * range the checkout cannot resolve fails closed to the ledger, the
+ * module's own law. Fetches stay best-effort, and the history
+ * builder falls back to CHANGELOG.md if the checkout cannot provide
+ * the full window.
  */
 function changelogLatest(): Plugin {
 	const VIRTUAL_ID = 'virtual:changelog-latest';
@@ -130,14 +134,15 @@ function changelogLatest(): Plugin {
 			const markdown = readFileSync(path.resolve(process.cwd(), 'CHANGELOG.md'), 'utf-8');
 			// The production build refreshes every tag and unshallows
 			// shallow checkouts before reading; the dev server reads the
-			// local tag refs read-only (no fetch, no unshallow - a dev
-			// server never mutates the checkout) and serves the ledger
-			// when the checkout carries no tags at all. Any range the
-			// local checkout cannot resolve fails closed to the ledger,
-			// the module's own law.
+			// local tag refs read-only while the checkout carries its
+			// tags, and a checkout with no tags at all (the bootstrap
+			// clone shape) borrows the same refresh once through
+			// devSeatTagRefs - the one-write ledger has no sections to
+			// serve otherwise. Any range the checkout cannot resolve
+			// fails closed to the ledger, the module's own law.
 			const tags = buildCommand
 				? (prepareGitHistory(gitLines) ?? [])
-				: (gitLines(tagRefArgs()) ?? []);
+				: (devSeatTagRefs(gitLines) ?? []);
 			const payload = buildGitChangelog({
 				tags: tags ?? [],
 				commitsFor,

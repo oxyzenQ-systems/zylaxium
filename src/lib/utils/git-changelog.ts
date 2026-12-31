@@ -236,7 +236,8 @@ export function parseCommitLines(lines: string[]): GitCommit[] {
  * The read-only tag ref listing - the one command shape that names
  * the tag refs, shared by the two seats: the production build (which
  * refreshes and deepens first, prepareGitHistory) and the dev server
- * (which reads the local refs as-is, never mutating the checkout).
+ * (which reads the local refs as-is while the checkout carries its
+ * tags - devSeatTagRefs owns the zero-tags exception).
  */
 export function tagRefArgs(): string[] {
 	return ['for-each-ref', '--format=%(refname)', 'refs/tags'];
@@ -266,6 +267,29 @@ export function prepareGitHistory(runGit: (args: string[]) => string[] | null): 
 		if (fetched === null || stillShallow) return null;
 	}
 	return runGit(tagRefArgs());
+}
+
+/**
+ * The dev seat's tag read. The hot dev server reads the local tag
+ * refs read-only - no fetch, no unshallow, a dev server never
+ * mutates a checkout that already carries the truth. The zero-tags
+ * checkout is the one exception, and it is the owner's own bootstrap
+ * shape (`--depth=1 --single-branch --no-tags`): it carries no truth
+ * to read, and the one-write ledger holds no sections to fall back
+ * to, so the read-only law alone served the empty panel on a fully
+ * tagged repository. The exception borrows the production seat's
+ * refresh once - fetch the tags, unshallow a shallow clone, then
+ * read - and not a bare `fetch --tags`, which leaves a shallow
+ * clone's `newestTag..HEAD` lead grafted at the boundary (the
+ * commits between the newest tag and HEAD hang on no tag), a
+ * half-read window the fail-closed law forbids. A checkout the heal
+ * cannot reach (no git at all, offline) keeps the ledger path
+ * exactly as before.
+ */
+export function devSeatTagRefs(runGit: (args: string[]) => string[] | null): string[] | null {
+	const local = runGit(tagRefArgs());
+	if (local !== null && local.length > 0) return local;
+	return prepareGitHistory(runGit);
 }
 
 /**

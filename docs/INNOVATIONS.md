@@ -1539,11 +1539,18 @@ shipped one release behind the repository (the owner watched
 v80.8.4's history: the one-release-late gap, the second time it bit).
 Production builds read the Git history (refreshing every tag and
 unshallowing shallow checkouts first); the dev server reads the
-local tag refs read-only - no fetch, no unshallow, a dev server
-never mutates the checkout (night-cybermaster-3, the dev half of
-the reshape; `tagRefArgs` is the one listing both seats share) - and
-serves the ledger only when the checkout carries no tags at all (a
-shallow clone, an extracted zip).
+local tag refs read-only while the checkout carries its tags - no
+fetch, no unshallow, a dev server never mutates a checkout that
+already holds the truth (night-cybermaster-3, the dev half of the
+reshape; `tagRefArgs` is the one listing both seats share). The
+zero-tags checkout is the exception that borrows the production
+seat's refresh once (`devSeatTagRefs`): the owner's bootstrap clone
+shape (`--depth=1 --single-branch --no-tags`) carries no truth to
+read, and the one-write ledger holds no sections to fall back to,
+so the read-only law alone served the empty panel on a repository
+with forty-one tagged releases (the owner's test, healed in the
+same series). A heal the checkout cannot reach (no git, offline)
+keeps the fail-closed ledger path exactly as before.
 `vite.config.ts`'s `changelogLatest()` plugin reads Git during the
 production build only
 (`for-each-ref` for the tag list, `log prevTag..tag` for each range)
@@ -1594,12 +1601,13 @@ git path now reads it straight from `git log` (`--format=%h%x1f%s`,
 split by `parseCommitLines`), newest tag at the top of the window
 and oldest at the bottom, and a line that is not the
 digest-separator-title shape drops whole rather than shipping a
-bogus entry. Pinned by `git-changelog.test.ts` (twenty-eight cases:
+bogus entry. Pinned by `git-changelog.test.ts` (thirty cases:
 the tag sort with pre-releases below their release, the window cap
 and truncation flag, the lead section, the fallback, the
-shallow-clone recovery, the leak check, the line parser, and a
-real-repository window run that proves the ten-section newest-first
-order and the digest git itself printed).
+shallow-clone recovery, the dev-seat zero-tags heal, the leak
+check, the line parser, and a real-repository window run that proves
+the ten-section newest-first order and the digest git itself
+printed).
 
 ## Reading order for a new maintainer
 
