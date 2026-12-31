@@ -367,6 +367,25 @@ else
         skip "commit trailer gate" "check-commit-trailers.sh not found"
 fi
 
+# ── [19] tracked names (the wall behind .gitignore) ─────────────────────────
+# night-cybermaster-1, the zyntralium check-tracked-names lineage:
+# .gitignore stops a careless git add; this seat stops the path
+# around it (git add -f, a rename, a tool writing into the tree) by
+# failing the wholesale run on the tracked path itself, by name. The
+# refused classes mirror .gitignore by design; a pattern added there
+# joins here in the same change.
+
+header "[19] tracked names (check-tracked-names.sh)"
+if [ -f scripts/gates/check-tracked-names.sh ]; then
+        if bash scripts/gates/check-tracked-names.sh 2>&1; then
+                pass "no secret or junk name is tracked (.gitignore is the first wall, this gate the second)"
+        else
+                fail "tracked names" "a secret or junk name is tracked — untrack it: git rm --cached <path> (see the list above)"
+        fi
+else
+        skip "tracked names" "check-tracked-names.sh not found"
+fi
+
 # ── summary ─────────────────────────────────────────────────────────────────
 
 echo ""

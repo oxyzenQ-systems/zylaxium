@@ -1,6 +1,5 @@
 # Node-compatible modules installed by Deno or the deployment platform
 node_modules/
-*.log
 
 # Build
 .svelte-kit/
@@ -16,10 +15,23 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Environment
+# Logs
+*.log
+
+# Environment and secrets — a credential never rides a commit. This
+# block is the first wall (a stray key cannot be staged by a careless
+# git add); the tracked-names gate is the second, so a file that
+# slipped past -f fails the wholesale run by name.
 .env
 .env.*
 !.env.example
+.secret
+*.secret
+secrets/
+*.pem
+*.key
+id_rsa*
+id_ed25519*
 
 # Temporary files
 *.tmp
@@ -40,13 +52,41 @@ scripts/proof/.chrome/
 # job's message; it never rides a commit itself.
 .axp1/
 
-# Rust engine build output (the committed truth is the embedded module
-# plus the crate source; the wasm is rebuilt by wasm-provenance.sh)
-engine/argon2id/target/
-
 # The npm lockfile stays local: npm is the Vercel build machine's installer
 # (installCommand in vercel.json) and deno.lock is the committed lockfile.
 package-lock.json
 
-# Rust/wasm build output (wasm-provenance rebuilds it from the committed crate)
+# Rust/wasm build output (the committed truth is the embedded module plus
+# the crate source; the wasm is rebuilt by wasm-provenance.sh) — said once
 engine/argon2id/target/
+
+# Object files — no prebuilt object rides this tree
+*.o
+
+# Python bytecode and tool caches (the gate scripts' imports; the cache
+# classes ride the same law)
+__pycache__/
+*.pyc
+*.pyo
+.ruff_cache
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
+.tox/
+.nox/
+*.egg-info/
+.venv/
+venv/
+
+# Other toolchains' caches and build trees. None has a seat in the
+# project today; the wall goes up before the first file, not after it.
+# The tracked-names gate (scripts/gates/check-tracked-names.sh)
+# carries the same classes as its second wall.
+.cache/
+.eslintcache
+*.tsbuildinfo
+.direnv/
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
