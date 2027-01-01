@@ -26,10 +26,12 @@
  * .gitignore), so a new source file missing its header fails the check
  * BEFORE it can be committed (pre-commit proxy parity).
  * Excluded: CHANGELOG.md - a frozen historical record, never rewritten
- * (the same exclusion policy as every other gate) - and everything
- * under docs/archive/ (the frozen era records). Machine-generated
- * files (locks, JSON manifests, images) carry no comment form and are
- * out of scope by extension.
+ * (the same exclusion policy as every other gate) - everything
+ * under docs/archive/ (the frozen era records), and IP-EVIDENCE/ (the
+ * digest-pinned evidence records: the three manifests hash those bytes,
+ * so the bytes never move - a living header law cannot rewrite frozen
+ * evidence). Machine-generated files (locks, JSON manifests, images)
+ * carry no comment form and are out of scope by extension.
  */
 
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -65,7 +67,7 @@ const EXCLUDED_DIRS = new Set([
 ]);
 
 const EXCLUDED_FILES = new Set(['CHANGELOG.md']);
-const EXCLUDED_PREFIXES = ['docs/archive/'];
+const EXCLUDED_PREFIXES = ['docs/archive/', 'IP-EVIDENCE/'];
 
 const HOLDER = 'SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)';
 
