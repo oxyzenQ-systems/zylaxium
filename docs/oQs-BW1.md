@@ -135,11 +135,12 @@ gated on nothing extra - it probes every Sunday even when the
 lockfile did not move, because a stale pool is its own weekly risk.
 The owner's sequencing law: the address refresh rides AFTER the
 dependency update finishes, and the commit job stages both, so the
-one weekly commit carries deps AND addresses - a lockfile-only week
-keeps its `chore(deps): maintenance deps weekly` title, an
-address-catalog-only week gets its own honest title, and the
-refresher's note lands in the commit body either way. The refresher
-never blocks the ship lane: it exits 0 with warnings recorded.
+one weekly commit carries deps AND addresses - a lockfile week keeps
+its `chore(deps): the weekly lock refresh` title, an
+address-catalog-only week its `chore(deps): the weekly address
+catalog refresh`, and the refresher's note lands in the commit body
+either way. The refresher never blocks the ship lane: it exits 0
+with warnings recorded.
 
 Every apt lane in the CI estate walks the resolver: no repoint target
 is a hardcoded server anymore. Two lanes wired on

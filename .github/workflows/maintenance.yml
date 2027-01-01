@@ -298,22 +298,38 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add deno.lock
           git add repos-for-ci/*.txt
-          # The commit title names what actually moved (the lockfile
-          # lane, or an address-catalog-only week), and the refresher's
-          # note lands in the body the same way the sweep note does.
+          # The commit rides the master style: the title names the
+          # weekly refresh, the body tells the whole lane in one run -
+          # what the refresher swept, what the validate job proved on
+          # this tree before the branch pushed, and the auto-merge
+          # verdict - and the sign-off carries the oQs-BW1 identity.
           note_file=".auto-update/.oqs-bw1/oqs-bw1-address-note.txt"
-          title="chore(deps): maintenance deps weekly"
-          body="Automated weekly lockfile refresh."
+          title="chore(deps): the weekly lock refresh"
+          body="deno update --compatible --lockfile-only refreshed deno.lock "
+          body+="and the oQs-BW1 catalog pass re-probed the repos-for-ci "
+          body+="addresses; format, lint, tests and the build ran green on "
+          body+="this tree before this branch pushed. The dispatched estate "
+          body+="gate gives every oQs Guard lane the full verdict on the "
+          body+="pull request head; the required check green merges this "
+          body+="lane automatically, red closes it with one decision left "
+          body+="to the owner."
           if ! grep -q '^deno\.lock$' /tmp/changed-files.txt; then
-            title="chore(deps): maintenance address catalog weekly"
-            body="Automated weekly oQs-BW1 (oxyzenQ-systems Bot Work 1) address refresh."
+            title="chore(deps): the weekly address catalog refresh"
+            body="the oQs-BW1 catalog pass re-probed the repos-for-ci "
+            body+="addresses and the lockfile stayed current; format, "
+            body+="lint, tests and the build ran green on this tree before "
+            body+="this branch pushed. The dispatched estate gate gives "
+            body+="every oQs Guard lane the full verdict on the pull "
+            body+="request head; the required check green merges this lane "
+            body+="automatically, red closes it with one decision left to "
+            body+="the owner."
           fi
           if [ -f "$note_file" ]; then
-            body="${body}"$'\n'"$(cat "$note_file")"
+            body="${body}"$'\n\n'"$(cat "$note_file")"
           fi
           git commit -m "$title" \
             -m "$body" \
-            -m "Validated before commit: formatting, lint, tests, build (the validate job's gate)."
+            -m "Signed-off-by: oQs-BW1 <130107241+oxyzenQ@users.noreply.github.com>"
 
           # night-independent-7: the dated branch replaces the eternal
           # night-maintenance-weekly slot - one branch per week, so a
@@ -594,9 +610,20 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           bash scripts/ci/sweep-rust-workspaces.sh --print-locks | xargs -r git add --
-          git commit -m "chore(deps): rust engine maintenance weekly" \
-            -m "Automated weekly Cargo.lock refresh for engine/argon2id." \
-            -m "Validated before commit: formatting, clippy strict, wasm artifact parity."
+          # The master style rides the rust lane too: the sweep named,
+          # the gates the validate job proved before the branch pushed,
+          # the auto-merge verdict, and the oQs-BW1 sign-off.
+          body="scripts/ci/sweep-rust-workspaces.sh refreshed every tracked "
+          body+="Cargo.lock; formatting, clippy strict, the dependency "
+          body+="policy gate and the wasm artifact parity proved the swept "
+          body+="engine tree before this branch pushed. The dispatched "
+          body+="estate gate gives every oQs Guard lane the full verdict on "
+          body+="the pull request head; the required check green merges "
+          body+="this lane automatically, red closes it with one decision "
+          body+="left to the owner."
+          git commit -m "chore(deps): the weekly rust lock refresh" \
+            -m "$body" \
+            -m "Signed-off-by: oQs-BW1 <130107241+oxyzenQ@users.noreply.github.com>"
 
           # night-independent-7: the dated branch replaces the eternal
           # night-rust-maintenance-weekly slot - same law as the
@@ -624,7 +651,7 @@ jobs:
           lane branch is deleted by the watchdog's own hand (GitHub's
           auto-delete setting never fires for a job-token merge)."
           if ! pr_url="$(gh pr create --repo "$REPO" --base main \
-              --head "$BRANCH" --title "chore(deps): rust engine maintenance weekly" --body "$body" 2>&1)"; then
+              --head "$BRANCH" --title "chore(deps): the weekly rust lock refresh" --body "$body" 2>&1)"; then
             echo "::error::the pull request could not be opened: ${pr_url}"
             echo "::error::if the error reads 'GitHub Actions is not permitted to"
             echo "::error::create or approve pull requests', the repository setting"
