@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 /**
@@ -9,7 +9,7 @@
  * first 10 lines - the machine-readable disclosure every corporate
  * scanner (FOSSA, Black Duck) reads, plus the dual-license expression:
  *
- *   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+ *   SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
  *   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
  *
  * wrapped in the comment syntax of the file type: line comments for
@@ -67,7 +67,7 @@ const EXCLUDED_DIRS = new Set([
 const EXCLUDED_FILES = new Set(['CHANGELOG.md']);
 const EXCLUDED_PREFIXES = ['docs/archive/'];
 
-const HOLDER = 'SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)';
+const HOLDER = 'SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)';
 
 interface LawfulFile {
 	path: string;

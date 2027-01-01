@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 # SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 #
@@ -102,7 +102,7 @@ size_ceiling_check "the fresh artifact" "$SIZE"
 if [ "$MODE" = "refresh" ]; then
 	TMP="${EMBEDDED}.tmp"
 	{
-		echo '// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)'
+		echo '// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)'
 		echo '// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial'
 		echo ''
 		echo '// GENERATED FILE - do not edit by hand.'

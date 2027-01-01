@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+// SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 /**
@@ -506,7 +506,7 @@ export function provenanceView(): ProvenanceView {
  * hands - never derive it from the current clock. The range never loses its first year. Not identity material:
  * a date range rides plaintext the same way the SPDX headers do.
  */
-export const COPYRIGHT_YEAR = '2025-2026';
+export const COPYRIGHT_YEAR = '2025-2027';
 
 /** The dual-license disclosure, byte-aligned with the SPDX headers. */
 export const LICENSE_LINE = 'AGPL-3.0-only OR LicenseRef-Commercial';

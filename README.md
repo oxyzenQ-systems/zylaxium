@@ -1,5 +1,5 @@
 <!--
-  SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+  SPDX-FileCopyrightText: 2025-2027 rezky_nightky (oxyzenQ)
   SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
@@ -614,7 +614,7 @@ for the commercial ladder; trademark questions route through
 ---
 
 <p align="center">
-  © 2025-2026 rezky_nightky (oxyzenQ). All rights reserved. zylaxium (zbmi)
+  © 2025-2027 rezky_nightky (oxyzenQ). All rights reserved. zylaxium (zbmi)
   and the zylaxium logo are trademarks of rezky_nightky (oxyzenQ).
 </p>
 
