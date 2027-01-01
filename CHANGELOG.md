@@ -23,6 +23,7 @@ guidance, see [`DORMANT.md`](DORMANT.md).
 
 ## [Released]
 
+v80.10.1
 v80.10.0
 v80.10.0-rc.1
 v80.9.5
