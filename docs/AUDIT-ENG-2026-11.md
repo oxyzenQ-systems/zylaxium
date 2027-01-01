@@ -234,6 +234,12 @@ engines upper bound moved with the runtime). The table above keeps its
 2026-11-04 wording by the consolidation rule; this note and §4.3 carry
 the current surfaces.
 
+**Sync note (2027-01-01, night-cleaning):** the Deno-era re-pin returned
+every Node surface to 24 — CI `NODE_VERSION: 24`, Vercel runtime
+`nodejs24.x`, `engines "24.x"`, and `.tool-versions` reads `node 24.x`.
+The 2026-11-29 note above keeps its era; this note now carries the
+current surfaces, and DORMANT.md remains the capsule's own statement.
+
 ### 4.2 CI actions and gate-tool supply chain
 
 Every `uses:` across the workflows is a 40-hex SHA with a version

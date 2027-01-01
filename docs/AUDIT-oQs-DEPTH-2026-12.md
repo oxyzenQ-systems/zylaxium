@@ -61,7 +61,7 @@ Three commits, each with its proof in the body and the gates green:
   catch against a contract the module's law and tests pin would be
   over-engineering.
 - **Stress surface**: the crash hunt rides the existing proof
-  architecture rather than a new harness — the 882-test battery,
+  architecture rather than a new harness — the 936-test battery,
   the runtime-proof lane (headless Chrome, PROVEN 19/19), the
   atomicity/durability pins, and the crypto abuse fixtures
   (poisoned JSON, `1e999` literals, mid-write aborts). All green on

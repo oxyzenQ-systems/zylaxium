@@ -91,7 +91,7 @@ as such in `README.md` (at-rest paragraph) and `SECURITY.md`. Not ransomware.
 Swept across `src/` (app + tests), `scripts/`, `engine/`, and workflow YAML:
 
 - `eval(`, `new Function`, `setTimeout("...")`, `document.write`, remote
-  `innerHTML`/`{@html}` sources — none. The eleven `{@html}` uses
+  `innerHTML`/`{@html}` sources — none. The twelve `{@html}` uses
   (`src/lib/components/sections/AboutSection.svelte`) render only keys from the
   four bundled i18n locale dictionaries (`src/lib/i18n/locales/`), static
   first-party strings shipped in the same artifact. No remote HTML ever enters.

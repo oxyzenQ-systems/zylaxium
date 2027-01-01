@@ -259,6 +259,9 @@ the same steps CI runs, split across invocations.
 
 ## 6. Re-verification commands
 
+Expected outputs are the 2026-12-24 readings; the wholesale lane and
+the vitest battery grow with the tree.
+
 ```sh
 bash scripts/gate-keepers.sh                  # 20 sections, all pass
 deno task test:ci                            # 71 files / 936 tests
