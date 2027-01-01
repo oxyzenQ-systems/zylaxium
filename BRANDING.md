@@ -143,7 +143,7 @@ move in the same commit as the new bytes.
 ### 3.2. Usage rules
 
 - **Clear space**: maintain padding equal to at least 20% of the logo height on all sides
-- **Background**: designed for dark backgrounds (`#0F172A`); avoid placing on light-colored surfaces without a dark container
+- **Background**: designed for dark backgrounds (`#0A0E1A`); avoid placing on light-colored surfaces without a dark container
 - **Aspect ratio**: always preserve the original aspect ratio — do not stretch or distort
 
 ---
@@ -154,12 +154,13 @@ The zylaxium palette is a professional, dark-themed system with vibrant accents.
 
 ### 4.1. Primary colors
 
-| Role           | Color     | Hex       | Usage                   |
-| -------------- | --------- | --------- | ----------------------- |
-| Background     | Slate 950 | `#020617` | Main app background     |
-| Surface        | Slate 900 | `#0F172A` | Cards, modals, sections |
-| Text Primary   | White     | `#FFFFFF` | Headings, primary text  |
-| Text Secondary | Slate 400 | `#94A3B8` | Subtext, labels         |
+| Role           | Color         | Hex       | Usage                                                         |
+| -------------- | ------------- | --------- | ------------------------------------------------------------- |
+| Background     | Cosmic Deep   | `#0A0E1A` | The fallback background beneath the wallpaper layer           |
+| Surface        | Deep Void     | `#120420` | The brand-hue near-black under card, gradient, and nav layers |
+| Text Primary   | White         | `#FFFFFF` | Headings, primary text                                        |
+| Text Secondary | Cosmic Silver | `#D6CCFF` | Subtext, labels                                               |
+| Text Muted     | Slate 400     | `#94A3B8` | Muted description text                                        |
 
 ### 4.2. Accent colors
 

@@ -129,11 +129,11 @@ The application is a single-page experience segmented into six primary sections:
 
 `animation-config.ts` implements a three-tier animation system that adapts to device capability at runtime:
 
-| Tier       | Criteria                                           | Marker Duration | Pager Duration | Gauge Tween |
-| ---------- | -------------------------------------------------- | --------------- | -------------- | ----------- |
-| **High**   | cores >= 8 AND memory >= 8 GiB AND (4g or offline) | 860ms           | 360ms          | 1200ms      |
-| **Medium** | cores >= 4 AND memory >= 4 GiB                     | 780ms           | 340ms          | 900ms       |
-| **Low**    | everything else                                    | 680ms           | 320ms          | 420ms       |
+| Tier       | Criteria                                           | Marker Duration | Gauge Tween |
+| ---------- | -------------------------------------------------- | --------------- | ----------- |
+| **High**   | cores >= 8 AND memory >= 8 GiB AND (4g or offline) | 860ms           | 1200ms      |
+| **Medium** | cores >= 4 AND memory >= 4 GiB                     | 780ms           | 900ms       |
+| **Low**    | everything else                                    | 680ms           | 420ms       |
 
 The default tier is **medium** (applied when hardware APIs are unavailable or during SSR). Navigation styles in `nav.css` apply GPU containment (`contain: layout style paint`) on high-tier devices and disable `backdrop-filter` on low-tier.
 
@@ -505,20 +505,22 @@ The service worker (`src/service-worker/index.ts`) is registered as an ES module
 
 GitHub workflows are located in `.github/workflows/`.
 
-| Workflow             | Purpose                                                                                                                                                                                                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ci.yml`             | Executes format, audits, type-checking, linting, tests, and the final build — mirrored by `scripts/build.sh check-all`, which adds `audit:supply-chain` locally                                                                                                                                  |
-| `proofs.yml`         | The for-all proof tier (night-netrunner-Z2): one invocation per theorem harness over every push, plus the census guard that re-reads the tier table out of the tree                                                                                                                              |
-| `codeql.yml`         | Performs automated GitHub CodeQL security analysis                                                                                                                                                                                                                                               |
-| `release.yml`        | Publishes GitHub Release with GitHub-default auto notes and artifacts                                                                                                                                                                                                                            |
-| `maintenance.yml`    | The weekly zero-secret maintenance ship: dual dated-branch PR lanes (deps + addresses, rust engine), the dispatched estate gate, the rebase auto-merge arm, the post-ship watchdog, and the always-on queue reset                                                                                |
-| `lane-janitor.yml`   | The daily never-linger lane (night-master-infra-1, the zejtron port): the expiry pass closes `chore/(rust-)?deps-YYYY-MM-DD` pull requests past their 24-hour TTL with a dated comment, then the branch sweep deletes every lane branch no open pull request claims (the merged-lane linger fix) |
-| `pr-ship.yml`        | The task ship lane: opens the PR for every `night-*` branch push, rebase-merges (the ruleset's merge-method law) once the five push-event review lanes are green, and closes-and-deletes the branch automatically on a red verdict (night-independent-4)                                         |
-| `oqs-bw1.yml`        | The Sunday supply-chain defense verdict (night-learning-into-darkness-1): audits the post-maintenance tree and classifies every changed lockfile byte                                                                                                                                            |
-| `runtime-proof.yml`  | Weekly/on-demand runtime proofs: the fail-closed runtime claims, exact values through seal custody, in a pinned browser (the claim enumeration lives in `scripts/proof/run-proof.ts`)                                                                                                            |
-| `security-audit.yml` | Weekly scheduled dependency + policy audit (deps, supply-chain, loc, headers, pwa-offline)                                                                                                                                                                                                       |
-| `docs-ci.yml`        | The documentation spelling check (codespell, pinned to the same version gate-keepers.yml installs)                                                                                                                                                                                               |
-| `gate-keepers.yml`   | The wholesale non-code lane: shellcheck, yamllint, actionlint, codespell, permissions, LOC cap, action pins, version surfaces                                                                                                                                                                    |
+| Workflow                 | Purpose                                                                                                                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ci.yml`                 | Executes format, audits, type-checking, linting, tests, and the final build — mirrored by `scripts/build.sh check-all`, which adds `audit:supply-chain` locally                                                                                                                                  |
+| `proofs.yml`             | The for-all proof tier (night-netrunner-Z2): one invocation per theorem harness over every push, plus the census guard that re-reads the tier table out of the tree                                                                                                                              |
+| `codeql.yml`             | Performs automated GitHub CodeQL security analysis                                                                                                                                                                                                                                               |
+| `release.yml`            | Publishes GitHub Release with GitHub-default auto notes and artifacts                                                                                                                                                                                                                            |
+| `maintenance.yml`        | The weekly zero-secret maintenance ship: dual dated-branch PR lanes (deps + addresses, rust engine), the dispatched estate gate, the rebase auto-merge arm, the post-ship watchdog, and the always-on queue reset                                                                                |
+| `lane-janitor.yml`       | The daily never-linger lane (night-master-infra-1, the zejtron port): the expiry pass closes `chore/(rust-)?deps-YYYY-MM-DD` pull requests past their 24-hour TTL with a dated comment, then the branch sweep deletes every lane branch no open pull request claims (the merged-lane linger fix) |
+| `pr-ship.yml`            | The task ship lane: opens the PR for every `night-*` branch push, rebase-merges (the ruleset's merge-method law) once the five push-event review lanes are green, and closes-and-deletes the branch automatically on a red verdict (night-independent-4)                                         |
+| `oqs-bw1.yml`            | The Sunday supply-chain defense verdict (night-learning-into-darkness-1): audits the post-maintenance tree and classifies every dangerous advisory by remediability (UPDATE-SOON vs CALL-OWNER)                                                                                                  |
+| `runtime-proof.yml`      | Weekly/on-demand runtime proofs: the fail-closed runtime claims, exact values through seal custody, in a pinned browser (the claim enumeration lives in `scripts/proof/run-proof.ts`)                                                                                                            |
+| `security-audit.yml`     | Weekly scheduled dependency + policy audit (deps, supply-chain, loc, headers, pwa-offline)                                                                                                                                                                                                       |
+| `docs-ci.yml`            | The documentation spelling check (codespell, pinned to the same version gate-keepers.yml installs)                                                                                                                                                                                               |
+| `gate-keepers.yml`       | The wholesale non-code lane: shellcheck, yamllint, actionlint, codespell, permissions, LOC cap, action pins, version surfaces                                                                                                                                                                    |
+| `cla-dco.yml`            | The CLA/DCO acceptance gate (night-master-hardening-1): every pull request carries one of the two CLA.md acceptances — a Signed-off-by line on every commit, or the author's own agreeing comment — with the owner, bot, and cla-exempt exemptions                                               |
+| `node-runtime-audit.yml` | The daily Node runtime policy check: the engines major proven against the release index (`scripts/gates/check-node-runtime.mjs --latest`)                                                                                                                                                        |
 
 ## Release Process
 
@@ -529,7 +531,7 @@ GitHub workflows are located in `.github/workflows/`.
 # Preview changes before applying
 deno task zylaxium-update-version --dry-run <version>
 
-# Apply version update (syncs package.json, README.md, and DORMANT.md)
+# Apply version update (syncs package.json, README.md, DORMANT.md, and every family Cargo.toml)
 deno task zylaxium-update-version <version>
 
 # Verify integrity before tagging
@@ -543,7 +545,7 @@ Release tags must adhere to the format: `v<major>.<minor>.<patch>` (for example,
 - **Backdrop Filters:** Older browsers lacking `backdrop-filter` support fallback to opaque surfaces via `responsive-backdrop.css` feature detection.
 - **Mobile Performance:** Touch devices utilize simpler, dark transparent surfaces in heavy scroll areas to reduce paint/compositor work. The `responsive-mobile-perf.css` layer disables or softens expensive effects such as `backdrop-filter`, heavy glows, and hover-only transitions on `(hover: none) and (pointer: coarse)` devices.
 - **Accessibility:** Users with `prefers-reduced-motion` enabled will experience disabled animations. Visual styling is preserved — only motion is suppressed.
-- **Build Environment:** This 2026-11 snapshot records the previous runtime and Node `24.x`; the current toolchain pins Deno `2.9.8` and Node `26.x` in `.tool-versions`. CI and release workflows build on Node 26 (`NODE_VERSION=26`, Vercel runtime `nodejs26.x`); the `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true` flag only pins the runtime of JavaScript-based Actions, not the build. The `engines` field declares `node >=22 <27`.
+- **Build Environment:** The current toolchain pins Deno `2.9.8` and Node `24.x` in `.tool-versions`. CI and release workflows build on Node 24 (`NODE_VERSION=24`, Vercel runtime `nodejs24.x`); the `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24=true` flag pins the runtime of JavaScript-based Actions, not the build. The `engines` field declares `node 24.x`.
 - **Security Finality:** Encrypted backups fundamentally cannot be recovered without the user's passphrase. This is by design — there is no backdoor.
 - **Dormant Maintenance:** The project follows a low-touch maintenance cadence (see [`DORMANT.md`](../DORMANT.md)). When waking it up after a quiet period, expect `deno task audit:deps` to flag advisories published against pinned transitive deps in the interim — bump `overrides` in `package.json` (never weaken crypto deps), or add a temporary reason-and-expiry entry to `scripts/audit-allowlist.json` when no fixed release exists within the pinned major, and re-run `./scripts/build.sh check-all`.
 

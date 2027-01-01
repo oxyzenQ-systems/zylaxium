@@ -96,9 +96,10 @@ infrastructure.
 
 ### Why the entry tier is $1,899, not $99.
 
-zylaxium is not a hobbyist app. It ships four frozen, public audit
-records covering architecture, privacy, and infrastructure, a signed
-license certificate for every grant, and a gatekeeper suite that keeps
+zylaxium is not a hobbyist app. It ships the frozen public audit
+records under `docs/` covering architecture, privacy, and
+infrastructure, a signed license certificate for every grant, and a
+gatekeeper suite that keeps
 every claim in this repository checkable. Its commercial buyer is a
 professional whose local-first infrastructure value pays off the
 Professional license in one shift, not a hobbyist whose commercial use

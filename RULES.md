@@ -54,6 +54,10 @@ wholesale orchestrator, nothing loose at the tree root.
 
 - `scripts/build.sh` - the build/check orchestrator (the one contract:
   the CI lane invokes this script itself, night-stellar-dragon-1)
+- `scripts/gate-keepers.sh` - the wholesale non-code orchestrator (the
+  numbered-section lane)
+- `scripts/setup.sh` - the one-command bring-up (toolchain check, frozen
+  install, hook wiring)
 - `scripts/gates/` - atomic audit gates, one concern per file (`check-loc.ts`,
   `check-headers.ts`, `check-branding.ts`, `check-pwa-offline-shell.ts`,
   `audit-deps.ts`, `check-dep-bans.sh` - the serde-family lockfile ban,
@@ -61,11 +65,15 @@ wholesale orchestrator, nothing loose at the tree root.
 - `scripts/dev/` - developer tools (the version manager, the measurement
   benches, the audit one-offs)
 - `scripts/ci/` - CI-lane helpers invoked by GitHub Actions workflows
-- `scripts/lib/` - shared code imported by gates (`audit-core-files.ts`)
-- `scripts/audit-allowlist.json` - gate data for the dependency-audit policy
+- `scripts/lib/` - shared code imported by gates (`audit-core-files.ts`,
+  `deno-audit.ts`)
+- `scripts/proof/`, `scripts/release/`, `scripts/tests/` - the runtime
+  proof harnesses, the release tooling, the script fixtures
+- `scripts/audit-allowlist.json`, `scripts/loc-ratchet.json` - gate data
+  (the dependency-audit policy, the LOC ratchet watermarks)
 
-New gates land in `scripts/gates/`; new CI helpers land in `scripts/ci/`.
-Nothing else lives at the `scripts/` root.
+New gates land in `scripts/gates/`; new CI helpers land in `scripts/ci/`;
+the root keeps only the three orchestrators and the two gate-data files.
 
 ## Project Name Casing
 
@@ -150,7 +158,7 @@ on every push.
   policy.
 - The pin must agree with `Cargo.toml`'s `rust-version` (MSRV), the
   maintenance sweep's `RUST_VERSION`, and the security-audit lane's
-  toolchain pin — all five surfaces move in the same change
+  toolchain pin — all four surfaces move in the same change
   (`scripts/gates/check-rust-version-sync.sh` fail-closes the drift
   on its three primary surfaces).
 

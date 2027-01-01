@@ -168,7 +168,7 @@ deno task preview   # serve the production build locally
 | `deno task format:check`                                | Prettier check (no write)                                                                                                                                                                                                          |
 | `deno task verify`                                      | Lighter local gate: format:check + 4 audits (loc, headers, branding, pwa-offline) + check + lint + test:deno-audit + test:run + build                                                                                              |
 | `./scripts/build.sh check-all`                          | Wholesale gate: the full `scripts/build.sh` `check_all` chain — format:check, the audit battery, test:deno-audit, type-check, lint, test:ci, build, `audit:artifact` closing the chain (the exact enumeration lives in the script) |
-| `./scripts/proof/run-proof.sh [report]`                 | Runtime proof harness: eighteen fail-closed runtime claims (P1a–P16, enumerated in `scripts/proof/run-proof.ts`) against the production build in a pinned browser                                                                  |
+| `./scripts/proof/run-proof.sh [report]`                 | Runtime proof harness: nineteen fail-closed runtime claims (P1a–P17, enumerated in `scripts/proof/run-proof.ts` and `scripts/proof/install-sources.ts`) against the production build in a pinned browser                           |
 | `deno task audit:deps`                                  | Policy-gated dependency audit (blocking + allowlist-aware)                                                                                                                                                                         |
 | `deno task audit:oqs-bw1`                               | oQs-BW1 (oxyzenQ-systems Bot Work 1) verdict engine: dangerous advisories classified by remediability (UPDATE-SOON vs CALL-OWNER)                                                                                                  |
 | `deno task lint:fix`                                    | ESLint auto-fix                                                                                                                                                                                                                    |
@@ -198,7 +198,7 @@ src/
 scripts/                     # build.sh gatekeeper + gates/ audits + ci/ maintenance engines + tests/ filter batteries + dev/ version tools + proof/ runtime proofs (zelynic-aligned tree)
 assets/                      # Brand master plate + BLAKE3 signature digests
 docs/                        # Long-form docs (deep dive + frozen audit records)
-.github/workflows/           # CI, proofs, pr-ship, runtime-proof, docs-ci, gate-keepers, release, security-audit, maintenance, lane-janitor, codeql, oqs-bw1
+.github/workflows/           # CI, proofs, pr-ship, runtime-proof, docs-ci, gate-keepers, release, security-audit, maintenance, lane-janitor, codeql, oqs-bw1, cla-dco, node-runtime-audit
 ```
 
 ## Architecture

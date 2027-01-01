@@ -116,8 +116,9 @@ manifest pins file bytes, not OpenPGP armor (the gate scans image
 extensions only, so the `.asc` needs no row and adds none). The fresh
 signature was cut by the owner's local signing subkey
 (`825D1B98FC8233A21FDF33266CB3A1E31A796990`, the 2-year-cycle local
-signing subkey, expiring 2028-12-01 — the same identity
-`.github/RELEASE.md` documents for the release-archive lanes) on the
+signing subkey, expiring 2028-12-01 — a sibling signing subkey of the
+same LTS master whose SIGN-CI subkey (`.github/RELEASE.md`) signs the
+release-archive lanes) on the
 owner's machine, and the master ships signed again; the three digest
 lanes below pin the exact bytes it covers. Verification needs only the
 repo-pinned key, no keyserver trip:

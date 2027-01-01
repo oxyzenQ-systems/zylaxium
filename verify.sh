@@ -19,7 +19,7 @@ main() {
 
 	printf '%s\n' \
 		'Running deep verification through Deno:' \
-		'  format:check -> check -> lint -> test:run -> build'
+		'  format:check -> audits -> check -> lint -> test:deno-audit -> test:run -> build'
 
 	"${VERIFY_CMD[@]}"
 

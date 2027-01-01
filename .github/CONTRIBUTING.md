@@ -84,7 +84,7 @@ deno task verify
 ```
 
 > [!IMPORTANT]
-> Always run `deno task verify` before pushing. This gate runs `format:check` + four audits + `check` + `lint` + `test:run` + `build` and catches regressions that individual commands may miss.
+> Always run `deno task verify` before pushing. This gate runs `format:check` + four audits + `check` + `lint` + `test:deno-audit` + `test:run` + `build` and catches regressions that individual commands may miss.
 >
 > The build law is depth-strict: **a warning is a failure**. `deno task check` runs svelte-check with `--fail-on-warnings`, `deno task lint` runs eslint with `--max-warnings 0`, and the production build turns every bundler warning (including the 700 KB chunk cap) into a hard error. Clean output is the only passing output.
 
@@ -211,8 +211,8 @@ perf(nav): disable backdrop-filter on low-tier devices
 
 Before opening a PR, complete this checklist:
 
-1. **Verify:** `deno task verify` passes entirely (format:check + check + lint + test:run + build).
-2. **Rebase:** Your branch is up to date with the latest `dev` branch.
+1. **Verify:** `deno task verify` passes entirely (format:check + audits + check + lint + test:deno-audit + test:run + build).
+2. **Rebase:** Your branch is up to date with the latest `main` branch.
 3. **Documentation:** Architecture or usage changes are reflected in `docs/furthermore.md` or this file.
 4. **i18n:** New user-facing strings exist in all 4 locale files.
 5. **Description:** Your PR explains _why_ the change is needed, not just _what_ was changed.

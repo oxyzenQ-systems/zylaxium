@@ -1466,7 +1466,7 @@ to another fixed address had not removed the bottleneck, only renamed
 it. The protocol's second half is a tested address pool the bot
 curates instead of a default the tree prays for. `repos-for-ci/` at
 the repo root holds one `.txt` per address family (`apt-mirrors.txt`
-ships: 15 addresses, canonical archive first, the runner-native azure
+ships: 13 addresses, canonical archive first, the runner-native azure
 mirror second - the owner's trust ranking, never a latency
 leaderboard), bounded 10 to 100 active lines, one address per line,
 comments on their own lines. Two stdlib-only Python commands share one
@@ -1615,7 +1615,7 @@ git path now reads it straight from `git log` (`--format=%h%x1f%s`,
 split by `parseCommitLines`), newest tag at the top of the window
 and oldest at the bottom, and a line that is not the
 digest-separator-title shape drops whole rather than shipping a
-bogus entry. Pinned by `git-changelog.test.ts` (twenty-eight cases: the tag sort
+bogus entry. Pinned by `git-changelog.test.ts` (twenty-nine cases: the tag sort
 with pre-releases below their release, the window cap and truncation
 flag, the lead section, the fallback, the shallow-clone recovery,
 the leak check, the line parser, and a real-repository window run

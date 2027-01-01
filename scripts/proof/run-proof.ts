@@ -6,7 +6,7 @@
  * Drives the production build through a real headless Chrome session and
  * proves, live, the claims the product makes about itself:
  *
- *   One line per claim; each is proven live, fail-closed (18 measured):
+ *   One line per claim; each is proven live, fail-closed (19 measured):
  *   P1a metric: BMI 22.86, Normal Weight, Prime 0.91, BMR 1649, TDEE 2556
  *   P1b imperial: BMI 22.85 for 30y/68.9in/154.3lb
  *   P1c body fat: Deurenberg 18.1% for male, 30y, BMI 22.86
