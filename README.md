@@ -535,6 +535,8 @@ _Support is completely optional, and the project will forever remain open-source
 - Business, licensing, collaboration, and inquiries:
   **[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)**. The owner's personal
   wallets stay separate from this project's infrastructure.
+- The full official-channel map, and everything this project declines by
+  design, live in [PUBLICATION_POLICY.md](PUBLICATION_POLICY.md).
 
 ## Commercial Licensing
 
