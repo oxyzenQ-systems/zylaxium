@@ -12,7 +12,7 @@ rust-version = "1.101.0"
 # The commercial seat rides the ISO SPDX LicenseRef- form: bare
 # "Commercial" is not a valid SPDX term and this field is machine-
 # validated as an SPDX expression (cargo-deny, the registry). The file
-# headers keep the human-readable "OR Commercial" spelling.
+# headers spell the same expression, byte-aligned with the estate law.
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
 description = "The zylaxium Argon2id key-derivation engine compiled to WebAssembly"
 authors = ["rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>"]

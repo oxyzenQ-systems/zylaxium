@@ -141,8 +141,14 @@ for (const file of files) {
 		.slice(0, WINDOW)
 		.map((line) => line.trim());
 	const expected = blockFor(file.extension, license);
-	const copyrightLine = expected[0].trim();
-	const licenseLine = expected[1].trim();
+	// The document block wraps the pair in <!-- and -->, so the
+	// copyright and license lines sit one seat deeper there; the code
+	// block carries them bare. Reading seat 0 for a document seated
+	// '<!--' in the copyright chair and left the license line
+	// unchecked - the night-cleaning index fix.
+	const holderIndex = file.extension === '.md' || file.extension === '.html' ? 1 : 0;
+	const copyrightLine = expected[holderIndex].trim();
+	const licenseLine = expected[holderIndex + 1].trim();
 	const copyrightFound = lines.findIndex((line) => line === copyrightLine);
 	const licenseFound = lines.findIndex((line) => line === licenseLine);
 	if (
